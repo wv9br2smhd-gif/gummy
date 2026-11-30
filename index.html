@@ -237,7 +237,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
   animation: boom .9s cubic-bezier(.2, 1.6, .4, 1) 1.05s forwards; white-space: nowrap; }
 .opening .skip { position: absolute; z-index: 5; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   background: rgba(255,255,255,.75); border: 0; border-radius: 999px; padding: 6px 14px; color: #8A3A6A; font: 700 13px var(--font-body); cursor: pointer; }
-#main.emerge { position: relative; z-index: 60; transform-origin: 50% 0; animation: emerge 1s cubic-bezier(.2, .9, .25, 1) 1.75s both; }
+.wrap.emerge { position: relative; z-index: 60; pointer-events: none; transform-origin: 50% 0; animation: emerge 1s cubic-bezier(.2, .9, .25, 1) 1.75s both; }
 @keyframes rays { to { transform: rotate(360deg); } }
 @keyframes holo { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
 @keyframes twinkle { 0%, 100% { transform: scale(.4) rotate(0deg); opacity: .2; } 50% { transform: scale(1.15) rotate(25deg); opacity: 1; } }
@@ -254,7 +254,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
   100% { opacity: 1; transform: translateX(-50%) translateY(-30px) scale(1) rotate(-6deg); } }
 @keyframes emerge { from { opacity: 0; transform: translateY(32vh) scale(.45); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
 @keyframes op-fade { to { opacity: 0; visibility: hidden; } }
-@media (prefers-reduced-motion: reduce) { .opening { display: none; } #main.emerge { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .opening { display: none; } .wrap.emerge { animation: none; } }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 20;
   max-width: calc(100% - 32px); background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 14px; font-weight: 700; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
 .toast.bad { background: var(--bad); color: #fff; }
@@ -509,12 +509,12 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
       const d = await api("POST", { action: "catalog" });
       if (!d.ok) throw d;
       pwStore.set(v); $("g-pw").value = "";
-      S.error = false; apply(d); showView("main"); playOpening();
+      S.error = false; apply(d); showView("main");
     } catch (e) {
       if (!(e && e.error === "password")) { msg("g-msg", "bad", "つながりませんでした。通信を確認して、もう一度押してください。"); if (INAPP) showInApp(true); }
     } finally { $("g-btn").disabled = false; }
   }
-  // パスワードで入ったときの演出：グミの袋が開いて、中からサイトが出てくる（タップでとばせる）
+  // サイトを開いたときの演出：グミの袋が開いて、中からサイトが出てくる（タップでとばせる）
   function playOpening() {
     try { if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (_) {}
     const old = document.querySelector(".opening"); if (old) old.remove();
@@ -528,7 +528,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     const confetti = Array.from({ length: 14 }, (_, i) => h("i", { class: "confetti", style: `--g:${pops[(i + 2) % pops.length]};--dx:${rnd(-180, 180).toFixed(0)}px;--dy:${rnd(-280, -20).toFixed(0)}px;--r:${rnd(-200, 200).toFixed(0)}deg;--d:${rnd(1.1, 1.5).toFixed(2)}s` }));
     const twinkles = [[-40, 60, 26, 0], [205, 40, 20, .3], [-20, 250, 18, .6], [215, 230, 24, .15], [100, -30, 16, .45], [30, 175, 14, .75]]
       .map(([x, y, sz, d]) => h("span", { class: "twinkle", style: `left:${x}px;top:${y}px;--s:${sz}px;--d:${d}s`, text: "✦" }));
-    const main = $("main");
+    const main = document.querySelector(".wrap");
     const ov = h("div", { class: "opening", "aria-hidden": "true" },
       h("div", { class: "stage" },
         gummies.map(([c, dx, dy, r, d]) => h("i", { class: "og", style: `--g:${c};--dx:${dx}px;--dy:${dy}px;--r:${r}deg;--d:${d}s` })),
@@ -1002,6 +1002,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
   S.pw = pwStore.get();
   S.last = store.get();
   render();
+  playOpening();
   loadCatalog();
 })();
 </script>
