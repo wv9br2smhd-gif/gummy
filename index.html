@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>グミ予約</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+:root {
+  --bg: #FBF6F8; --surface: #FFFFFF; --sunk: #F4ECF0; --ink: #2A1B2E; --muted: #76687B; --line: #E8DCE3;
+  --accent: #D21F4C; --accent-ink: #FFFFFF;
+  --ok: #1D7F55; --ok-bg: #E3F4EA; --warn: #9A6410; --warn-bg: #FBF0DA; --bad: #B3261E; --bad-bg: #FBE6E4;
+  --font-display: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Noto Sans JP", system-ui, sans-serif;
+  --font-body: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --r: 14px; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17111A; --surface: #221A26; --sunk: #1C151F; --ink: #F3EAF1; --muted: #A898A9; --line: #3A2E40;
+    --accent: #FF5C80; --accent-ink: #1B0E14; --ok: #5AD39A; --ok-bg: #173226; --warn: #E8B85A; --warn-bg: #33270F;
+    --bad: #FF8A80; --bad-bg: #3A1A1A; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.6; }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: max(28px, env(safe-area-inset-top, 0px)) 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 22px; }
+h1, h2 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.3; }
+h1 { font-size: clamp(28px, 6vw, 40px); font-weight: 800; }
+h2 { font-size: 20px; font-weight: 800; }
+p { margin: 0; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+
+header.top { display: flex; align-items: center; gap: 14px; }
+header .stack { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: .04em; padding: 3px 10px; border-radius: 999px; white-space: nowrap; width: fit-content; }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pill.ok { background: var(--ok-bg); color: var(--ok); }
+.pill.warn { background: var(--warn-bg); color: var(--warn); }
+.pill.bad { background: var(--bad-bg); color: var(--bad); }
+
+.pickup { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start; }
+.pickup .yen { flex: none; white-space: nowrap; font: 800 13px var(--font-display); background: var(--accent); color: var(--accent-ink); border-radius: 8px; padding: 2px 8px; margin-top: 2px; }
+.pickup p { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+.notice { border-radius: var(--r); padding: 12px 16px; font-size: 14px; }
+.notice.warn { background: var(--warn-bg); color: var(--warn); }
+.notice.bad { background: var(--bad-bg); color: var(--bad); }
+.notice.ok { background: var(--ok-bg); color: var(--ok); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card.soldout { opacity: .62; }
+.card .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.card .name { font: 700 17px var(--font-display); overflow-wrap: anywhere; }
+.card .desc { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.price { font: 800 18px var(--font-display); font-variant-numeric: tabular-nums; }
+.price small { font-size: 12px; margin-left: 2px; }
+.left { font-size: 13px; color: var(--muted); }
+.left b { color: var(--ink); }
+.left.low b { color: var(--warn); }
+.empty { text-align: center; padding: 28px 16px; color: var(--muted); grid-column: 1 / -1; }
+
+.photo { width: 100%; aspect-ratio: 4 / 3; max-width: 100%; object-fit: cover; border-radius: 12px; background: var(--sunk); display: block; }
+.gummy { width: 54px; height: 50px; flex: none; border-radius: 46% 54% 48% 52% / 58% 52% 48% 42%;
+  background: radial-gradient(ellipse 22% 16% at 32% 28%, rgba(255,255,255,.85), rgba(255,255,255,0) 70%),
+              radial-gradient(circle at 70% 80%, rgba(0,0,0,.18), rgba(0,0,0,0) 55%), var(--g, #FF4F6D);
+  box-shadow: inset 0 -4px 8px rgba(0,0,0,.12), 0 4px 10px -4px var(--g, #FF4F6D); transform: rotate(-6deg); }
+.gummy.big { width: 64px; height: 58px; }
+@media (prefers-reduced-motion: no-preference) { .card:hover .gummy { transform: rotate(4deg) scale(1.05); transition: transform .2s ease; } }
+
+.stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.stepper button { width: 40px; height: 38px; border: 0; background: var(--sunk); color: var(--ink); font: 800 18px var(--font-display); cursor: pointer; }
+.stepper button:disabled { opacity: .35; cursor: not-allowed; }
+.stepper output { min-width: 36px; text-align: center; font: 800 16px var(--font-display); font-variant-numeric: tabular-nums; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: var(--muted); min-width: 0; }
+label.f .req { color: var(--accent); margin-left: 4px; }
+input[type="text"] { font: 500 16px var(--font-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; min-width: 0; }
+input[aria-invalid="true"] { border-color: var(--bad); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.orderbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px dashed var(--line); padding-top: 14px; }
+.total { font: 800 22px var(--font-display); font-variant-numeric: tabular-nums; }
+.total span { font-size: 14px; color: var(--muted); margin-right: 8px; }
+.btn { border: 0; border-radius: 999px; padding: 11px 22px; font: 800 15px var(--font-display); cursor: pointer; background: var(--accent); color: var(--accent-ink); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.btn.danger { background: transparent; color: var(--bad); border: 1px solid currentColor; }
+.btn.sm { padding: 7px 14px; font-size: 13px; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.ticket { border: 2px solid var(--accent); }
+.ticket .codes { display: flex; flex-wrap: wrap; gap: 12px; }
+.ticket .code { background: var(--sunk); border-radius: 12px; padding: 10px 16px; display: flex; flex-direction: column; }
+.ticket .code b { font: 800 30px var(--font-display); letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+.ticket .code span { font-size: 12px; color: var(--muted); font-weight: 700; }
+.ticket ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.ticket li { display: flex; justify-content: space-between; gap: 10px; }
+details.panel summary { cursor: pointer; font: 800 17px var(--font-display); }
+#ticket:empty, #banner:empty { display: none; }
+.gate { max-width: 420px; width: 100%; margin: 4vh auto 0; align-items: stretch; }
+.gate .lock { width: 44px; height: 44px; border-radius: 12px; background: var(--sunk); display: grid; place-items: center; }
+.gate .lock svg { width: 22px; height: 22px; stroke: var(--accent); }
+.gate .pwrow { display: flex; gap: 8px; align-items: center; }
+.gate .pwrow .btn { flex: none; white-space: nowrap; }
+.gate .pwrow input { flex: 1 1 auto; }
+input[type="password"] { font: 500 16px var(--font-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; min-width: 0; }
+#main { display: flex; flex-direction: column; gap: 22px; }
+.loading { text-align: center; color: var(--muted); padding: 40px 0; }
+footer { font-size: 12px; color: var(--muted); text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.linkbtn { background: none; border: 0; color: var(--muted); font: 500 13px var(--font-body); text-decoration: underline; cursor: pointer; padding: 6px; }
+
+/* ---------- 管理画面 ---------- */
+h3 { margin: 0; font-size: 16px; line-height: 1.4; }
+.dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; background: var(--g, var(--accent)); }
+#admin { display: flex; flex-direction: column; gap: 18px; }
+.abar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.abar h2 { font-size: 22px; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 640px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; min-width: 0; }
+.stat .k { font-size: 12px; font-weight: 700; color: var(--muted); }
+.stat .v { font: 800 24px var(--font-display); font-variant-numeric: tabular-nums; }
+.stat .v small { font-size: 13px; color: var(--muted); margin-left: 2px; }
+.stat .s { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.stat.hot { border-color: var(--accent); }
+.stat.hot .v { color: var(--accent); }
+.bring { display: flex; flex-wrap: wrap; gap: 8px; }
+.bring > span { background: var(--sunk); border-radius: 999px; padding: 5px 12px; font-size: 14px; display: inline-flex; gap: 6px; align-items: center; }
+.bring b { font-variant-numeric: tabular-nums; }
+.atabs { display: flex; gap: 4px; background: var(--sunk); border-radius: 999px; padding: 4px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; }
+.atabs button { flex: 1; border: 0; background: transparent; color: var(--muted); font: 800 15px var(--font-display); padding: 10px 6px; border-radius: 999px; cursor: pointer; }
+.atabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+.asec { display: flex; flex-direction: column; gap: 12px; }
+.search { font: 500 16px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; width: 100%; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chips button { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 7px 14px; font: 700 14px var(--font-body); cursor: pointer; }
+.chips button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.ocard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.ocard.done { opacity: .7; }
+.ocard .no { font: 800 26px var(--font-display); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.ocard .who { font-weight: 700; overflow-wrap: anywhere; }
+.ocard .what { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.ocard .amt { font: 800 20px var(--font-display); font-variant-numeric: tabular-nums; }
+.ocard .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ocard .acts .btn { padding: 12px 10px; }
+.btn.pp { background: #E0245E; }
+.btn.cash { background: var(--ok); color: #fff; }
+.row2 { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pcard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.pcard.off { opacity: .65; }
+.pcard .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pcard input[type="text"], .pcard input[type="number"], .pcard select, #ad-settings input[type="text"], #ad-settings input[type="number"], #ad-settings textarea {
+  font: 500 16px var(--font-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; width: 100%; min-width: 0; }
+#ad-settings textarea { min-height: 80px; resize: vertical; }
+.stock { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.stock button { width: 44px; border: 0; background: var(--sunk); color: var(--ink); font: 800 20px var(--font-display); cursor: pointer; }
+.stock input { border: 0 !important; border-radius: 0 !important; text-align: center; }
+.nums { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.nums b { color: var(--ink); }
+.sw { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; cursor: pointer; }
+.sw input { width: 20px; height: 20px; accent-color: var(--accent); }
+.openbox { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.openbox .state { font: 800 20px var(--font-display); }
+.danger { border-color: var(--bad); }
+.danger h3 { color: var(--bad); font-family: var(--font-display); }
+.ocard.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.pick { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; }
+.pick input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
+.pill.dup { background: var(--bad-bg); color: var(--bad); }
+.minor { display: flex; justify-content: flex-end; gap: 4px; flex-wrap: wrap; }
+.selbar { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 6; background: var(--ink); color: var(--bg);
+  border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+.selbar .btns .btn { flex: 1 1 auto; padding: 10px 12px; font-size: 14px; }
+.selbar .btn.ghost { color: var(--bg); border-color: rgba(255,255,255,.35); }
+.selbar .btn.danger { color: #FF9C93; border-color: #FF9C93; }
+.inapp { background: var(--warn-bg); color: var(--warn); border-radius: var(--r); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.inapp .btn { align-self: stretch; text-align: center; text-decoration: none; }
+.inapp small { color: var(--muted); }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 20;
+  max-width: calc(100% - 32px); background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 14px; font-weight: 700; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+.toast.bad { background: var(--bad); color: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="gummy big" style="--g:#FF4F6D" aria-hidden="true"></div>
+    <div class="stack">
+      <h1 id="title">グミ予約</h1>
+      <div id="status"></div>
+    </div>
+  </header>
+
+  <div class="inapp" id="inapp" hidden></div>
+  <p class="loading" id="loading">読み込んでいます…</p>
+
+  <form class="panel gate" id="gate" novalidate hidden>
+    <div class="lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+    <h2>パスワードを入れてください</h2>
+    <p class="small muted">このページは、販売している人から教えてもらったパスワードを知っている人だけが使えます。</p>
+    <label class="f" for="g-pw">パスワード</label>
+    <div class="pwrow">
+      <input type="password" id="g-pw" autocomplete="current-password" maxlength="64" autocapitalize="off" spellcheck="false">
+      <button type="submit" class="btn" id="g-btn">入る</button>
+    </div>
+    <div id="g-msg" aria-live="polite"></div>
+    <button type="button" class="linkbtn admin-open">販売する人の管理画面</button>
+  </form>
+
+  <form class="panel gate" id="alogin" novalidate hidden>
+    <div class="lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+    <h2>管理画面</h2>
+    <p class="small muted">管理画面のパスワードを入れてください。スプレッドシートの「設定」シートの 7 行目に書いてあります。</p>
+    <label class="f" for="a-pw">管理画面のパスワード</label>
+    <div class="pwrow">
+      <input type="password" id="a-pw" autocomplete="current-password" maxlength="64" autocapitalize="off" spellcheck="false">
+      <button type="submit" class="btn" id="a-btn">入る</button>
+    </div>
+    <div id="a-msg" aria-live="polite"></div>
+    <button type="button" class="linkbtn" id="a-back">予約ページにもどる</button>
+  </form>
+
+  <div id="admin" hidden>
+    <div class="abar">
+      <h2>管理画面</h2>
+      <div class="btns">
+        <button type="button" class="btn ghost sm" id="ad-refresh">更新</button>
+        <button type="button" class="btn ghost sm" id="ad-exit">予約ページへ</button>
+      </div>
+    </div>
+    <div class="stats" id="ad-stats"></div>
+    <div class="panel" id="ad-bring-box"><h3 style="font-family:var(--font-display)">持っていく数（まだ渡していない分）</h3><div class="bring" id="ad-bring"></div></div>
+    <div class="atabs" role="tablist">
+      <button type="button" role="tab" data-tab="orders" aria-selected="true">受け取り</button>
+      <button type="button" role="tab" data-tab="products" aria-selected="false">商品・在庫</button>
+      <button type="button" role="tab" data-tab="settings" aria-selected="false">設定</button>
+    </div>
+    <section class="asec" id="ad-orders">
+      <input type="search" class="search" id="ad-q" placeholder="受付番号・名前・クラスで探す" autocomplete="off">
+      <div class="chips" id="ad-filter">
+        <button type="button" data-f="reserved" aria-pressed="true">まだ渡していない</button>
+        <button type="button" data-f="picked" aria-pressed="false">受取済み</button>
+        <button type="button" data-f="cancelled" aria-pressed="false">取消</button>
+        <button type="button" data-f="all" aria-pressed="false">すべて</button>
+      </div>
+      <div class="row2"><span class="small muted" id="ad-count"></span>
+        <button type="button" class="linkbtn" id="ad-selall">表示している予約を全部えらぶ</button></div>
+      <div class="asec" id="ad-olist"></div>
+      <div class="selbar" id="ad-selbar" hidden></div>
+    </section>
+    <section class="asec" id="ad-products" hidden>
+      <div class="row2"><p class="small muted">数を変えたら「保存」を押してください。在庫数は「売れる全部の数」です。</p>
+        <button type="button" class="btn sm" id="ad-padd">＋ 商品を追加</button></div>
+      <div class="asec" id="ad-plist"></div>
+    </section>
+    <section class="asec" id="ad-settings" hidden></section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <div id="main" hidden>
+  <div id="banner"></div>
+  <div class="pickup"><span class="yen">PayPay・現金</span><p id="pickup">代金は受け取りのときに PayPay か現金でお願いします。</p></div>
+
+  <div id="ticket"></div>
+
+  <div class="grid" id="grid"><div class="empty">商品を読み込んでいます…</div></div>
+
+  <form class="panel" id="form" novalidate>
+    <h2>予約する人</h2>
+    <div class="fields">
+      <label class="f"><span>名前<span class="req" aria-hidden="true">必須</span></span>
+        <input type="text" id="f-name" autocomplete="name" placeholder="例：山田 花子" maxlength="40" required>
+      </label>
+      <label class="f">クラス
+        <input type="text" id="f-klass" placeholder="例：2年3組" maxlength="20">
+      </label>
+    </div>
+    <div class="orderbar">
+      <div class="total" id="total"><span>合計</span>0個・0円</div>
+      <button type="submit" class="btn" id="submit" disabled>予約する</button>
+    </div>
+    <p class="small muted" id="limitnote"></p>
+    <div id="formmsg" aria-live="polite"></div>
+  </form>
+
+  <details class="panel" id="lookup">
+    <summary>予約の確認・取り消し</summary>
+    <p class="small muted">予約したときに出た「受付番号」と「確認コード」を入れてください。</p>
+    <form id="lookup-form" class="fields" novalidate>
+      <label class="f">受付番号<input type="text" id="l-no" placeholder="例：G012" maxlength="10" autocapitalize="characters"></label>
+      <label class="f">確認コード<input type="text" id="l-code" inputmode="numeric" placeholder="4けたの数字" maxlength="4"></label>
+      <div class="btns" style="align-self:end"><button type="submit" class="btn ghost" id="l-btn">確認する</button></div>
+    </form>
+    <div id="lookup-result" aria-live="polite"></div>
+  </details>
+
+  <footer><span>代金は受け取りのときに PayPay か現金で払います。このサイトでお金を払うことはありません。</span>
+    <button type="button" class="linkbtn admin-open">販売する人の管理画面</button></footer>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+(() => {
+  const API = (window.GUMMY_API_URL || "").trim();
+  // Apps Script から直接表示されたときは google.script.run で話す
+  const GAS = typeof google !== "undefined" && google.script && google.script.run ? google.script.run : null;
+  const DEMO = !API && !GAS;
+
+  // ---- インスタ・LINE などのアプリの中のブラウザで開いたとき ----
+  // Apps Script から出すときは、Apps Script がこのページの URL に書きかえる。GitHub Pages などではこのページ自身の URL
+  const APP_URL = /^https:\/\//.test("__APP_URL__") ? "__APP_URL__" : (GAS ? "" : String(location.href).split("#")[0]);
+  const UA = navigator.userAgent || "";
+  const INAPP = /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly|Twitter/i.test(UA);
+  const IOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const ANDROID = /Android/i.test(UA);
+  function outsideUrl() {
+    if (!/^https:\/\//.test(APP_URL)) return "";
+    if (IOS) return "x-safari-" + APP_URL; // iPhone（iOS 17 以降）で Safari を開く
+    if (ANDROID) return "intent://" + APP_URL.replace(/^https:\/\//, "") + "#Intent;scheme=https;action=android.intent.action.VIEW;end";
+    return APP_URL;
+  }
+  function showInApp(failed) {
+    if (!INAPP && !failed) return;
+    if (!failed && !GAS) return; // GitHub Pages などではインスタの中でも動くので、失敗したときだけ出す
+    const box = document.getElementById("inapp");
+    const url = outsideUrl();
+    const browser = IOS ? "Safari" : ANDROID ? "Chrome などのブラウザ" : "ブラウザ";
+    box.replaceChildren();
+    const p = document.createElement("div");
+    p.textContent = failed
+      ? "アプリの中のブラウザだと、うまく開けないことがあります。下のボタンで " + browser + " に切りかえてください。"
+      : "インスタなどのアプリの中で開いています。うまく動かないときは、" + browser + " で開いてください。";
+    box.append(p);
+    if (url) {
+      const a = document.createElement("a");
+      a.className = "btn"; a.href = url; a.target = "_top"; a.rel = "noopener";
+      a.textContent = browser.replace(" などのブラウザ", "") + " で開く";
+      box.append(a);
+    }
+    const tip = document.createElement("small");
+    tip.textContent = "ボタンで開けないときは、画面の右上（か右下）の「⋯」を押して「外部ブラウザで開く」を選んでください。";
+    box.append(tip);
+    box.hidden = false;
+  }
+  showInApp(false);
+  const COLORS = { strawberry: "#FF4F6D", grape: "#8E4FD6", lemon: "#F2C014", melon: "#43BF63", soda: "#3BA8F0", orange: "#FF8A2B", peach: "#FF9DB5", cola: "#8A4B2A" };
+  const SAMPLE = {
+    ok: true,
+    settings: { title: "グミ予約", open: true, limit: 5, pickup: "（見本）受け取りの日時と場所がここに出ます。代金は受け取りのときに PayPay か現金でお願いします。" },
+    products: [
+      { id: "grape", name: "ぶどうグミ（見本）", desc: "画像を入れるとこのように表示されます", price: 120, color: "grape", left: 24, image: "images/sample-grape.svg" },
+      { id: "strawberry", name: "いちごグミ（見本）", desc: "", price: 120, color: "strawberry", left: 3 },
+      { id: "soda", name: "ソーダグミ（見本）", desc: "", price: 150, color: "soda", left: 0 },
+    ],
+  };
+  const S = { pw: "", settings: SAMPLE.settings, products: [], cart: {}, loaded: false, error: false, busy: false, confirm: false, last: null };
+
+  const $ = (id) => document.getElementById(id);
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k === "text") el.textContent = v;
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else if (k === "disabled") el.disabled = true;
+      else el.setAttribute(k, v === true ? "" : String(v));
+    }
+    for (const c of kids.flat()) if (c != null && c !== false) el.append(c instanceof Node ? c : String(c));
+    return el;
+  }
+  const yen = (n) => (Number(n) || 0).toLocaleString("ja-JP") + "円";
+  const pwStore = {
+    get() { try { return localStorage.getItem("gummy-pw") || ""; } catch (_) { return ""; } },
+    set(v) { try { v ? localStorage.setItem("gummy-pw", v) : localStorage.removeItem("gummy-pw"); } catch (_) {} },
+  };
+  const store = {
+    get() { try { return JSON.parse(localStorage.getItem("gummy-last") || "null"); } catch (_) { return null; } },
+    set(v) { try { v ? localStorage.setItem("gummy-last", JSON.stringify(v)) : localStorage.removeItem("gummy-last"); } catch (_) {} },
+  };
+
+  // パスワードはURLに出ないように、いつも POST の本文で送る。
+  // text/plain にすると、Apps Script でも余計な事前確認なしで送れる。
+  async function api(_method, payload) {
+    const body = { ...payload, pw: S.pw };
+    let d;
+    if (GAS) {
+      d = await new Promise((res, rej) => GAS.withSuccessHandler(res).withFailureHandler(rej).api(body));
+    } else {
+      const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+      d = await r.json();
+    }
+    if (d && d.error === "password") { lock(S.pw ? "パスワードがちがいます。" : ""); throw d; }
+    return d;
+  }
+
+  function showView(v) { // "loading" | "gate" | "main" | "alogin" | "admin"
+    S.view = v;
+    for (const id of ["loading", "gate", "main", "alogin", "admin"]) $(id).hidden = id !== v;
+  }
+  function lock(text) {
+    S.pw = ""; pwStore.set("");
+    showView("gate");
+    if (text) msg("g-msg", "bad", text);
+    $("g-btn").disabled = false;
+    setTimeout(() => $("g-pw").focus(), 0);
+  }
+
+  async function loadCatalog() {
+    if (S.view === "admin" || S.view === "alogin") return;
+    if (DEMO) { apply(SAMPLE); showView("main"); return; }
+    try {
+      const d = await api("POST", { action: "catalog" });
+      if (!d.ok) throw d;
+      S.error = false; apply(d); showView("main");
+    } catch (e) {
+      if (e && e.error === "password") return;
+      S.error = true; S.loaded = true; render(); showView("main"); if (INAPP) showInApp(true);
+    }
+  }
+
+  async function unlock(ev) {
+    ev.preventDefault();
+    const v = $("g-pw").value.trim();
+    if (!v) return msg("g-msg", "bad", "パスワードを入れてください。");
+    $("g-btn").disabled = true; msg("g-msg", "", "");
+    S.pw = v;
+    try {
+      const d = await api("POST", { action: "catalog" });
+      if (!d.ok) throw d;
+      pwStore.set(v); $("g-pw").value = "";
+      S.error = false; apply(d); showView("main");
+    } catch (e) {
+      if (!(e && e.error === "password")) { msg("g-msg", "bad", "つながりませんでした。通信を確認して、もう一度押してください。"); if (INAPP) showInApp(true); }
+    } finally { $("g-btn").disabled = false; }
+  }
+  function apply(d) {
+    S.settings = d.settings || S.settings;
+    S.products = d.products || [];
+    S.loaded = true;
+    // 在庫が減ったら、選んでいた個数もそれ以下にする
+    for (const p of S.products) if ((S.cart[p.id] || 0) > p.left) S.cart[p.id] = p.left;
+    render();
+  }
+
+  const open = () => S.loaded && !S.error && S.settings.open !== false;
+  const canOrder = () => open() && !DEMO;
+  function cartSum() {
+    let qty = 0, total = 0;
+    for (const p of S.products) { const q = S.cart[p.id] || 0; qty += q; total += q * p.price; }
+    return { qty, total };
+  }
+
+  function render() {
+    const s = S.settings;
+    $("title").textContent = s.title || "グミ予約";
+    document.title = s.title || "グミ予約";
+    $("pickup").textContent = s.pickup || "代金は受け取りのときに PayPay か現金でお願いします。";
+    const st = $("status"); st.replaceChildren();
+    if (S.loaded && !S.error) st.append(s.open !== false ? h("span", { class: "pill ok", text: "予約受付中" }) : h("span", { class: "pill bad", text: "受付終了" }));
+
+    const b = $("banner"); b.replaceChildren();
+    if (DEMO) b.append(h("div", { class: "notice warn", text: "見本モードです。config.js に Apps Script のURLを入れると、本当に予約できるようになります。" }));
+    else if (S.error) b.append(h("div", { class: "notice bad" }, "予約の情報を読み込めませんでした。通信を確認してください。 ", h("button", { type: "button", class: "btn ghost sm", onclick: loadCatalog }, "もう一度読み込む")));
+    else if (S.loaded && s.open === false) b.append(h("div", { class: "notice warn", text: "いまは予約を受け付けていません。" }));
+
+    renderGrid(); renderTotal(); renderTicket();
+    const lim = Number(s.limit) || 0;
+    $("limitnote").textContent = (lim ? `1回の予約で ${lim} 個まで選べます。` : "") + "予約すると受付番号と確認コードが出るので、スクショかメモをしておいてください。";
+  }
+
+  function renderGrid() {
+    const g = $("grid"); g.replaceChildren();
+    if (!S.loaded) { g.append(h("div", { class: "empty", text: "商品を読み込んでいます…" })); return; }
+    if (!S.products.length) { g.append(h("div", { class: "empty", text: S.error ? "商品を表示できません。" : "まだ商品がありません。" })); return; }
+    const lim = Number(S.settings.limit) || 0;
+    const { qty } = cartSum();
+    for (const p of S.products) {
+      const q = S.cart[p.id] || 0;
+      const sold = p.left <= 0;
+      const plusOk = canOrder() && q < p.left && (!lim || qty < lim);
+      const img = photo(p);
+      g.append(h("div", { class: "card" + (sold ? " soldout" : "") },
+        img,
+        h("div", { class: "row" },
+          img ? h("span") : blob(p),
+          sold ? h("span", { class: "pill bad", text: "売り切れ" })
+               : h("span", { class: "left" + (p.left <= 5 ? " low" : "") }, "残り ", h("b", { class: "num", text: String(p.left) }), " 個")),
+        h("div", { class: "name", text: p.name }),
+        p.desc ? h("div", { class: "desc", text: p.desc }) : null,
+        h("div", { class: "row", style: "margin-top:auto" },
+          h("div", { class: "price" }, p.price.toLocaleString("ja-JP"), h("small", { text: "円" })),
+          h("div", { class: "stepper" },
+            h("button", { type: "button", "aria-label": `${p.name}を1個減らす`, disabled: !canOrder() || q <= 0, onclick: () => setQty(p.id, q - 1) }, "−"),
+            h("output", { text: String(q) }),
+            h("button", { type: "button", "aria-label": `${p.name}を1個増やす`, disabled: !plusOk, onclick: () => setQty(p.id, q + 1) }, "＋")))));
+    }
+  }
+  const blob = (p) => h("div", { class: "gummy", style: `--g:${COLORS[p.color] || COLORS.strawberry}`, "aria-hidden": "true" });
+  function photo(p) {
+    const src = String(p.image || "");
+    // https のURLか、リポジトリ内の画像ファイル名だけを使う
+    if (!/^https:\/\//i.test(src) && !/^[\w\-./]+\.(png|jpe?g|gif|webp|svg)$/i.test(src)) return null;
+    const img = h("img", { class: "photo", alt: p.name, loading: "lazy", decoding: "async", referrerpolicy: "no-referrer" });
+    img.src = src;
+    // 画像が読めなかったら、いつものグミの絵にもどす
+    img.addEventListener("error", () => {
+      const row = img.nextElementSibling;
+      if (row && row.firstElementChild) row.firstElementChild.replaceWith(blob(p));
+      img.remove();
+    });
+    return img;
+  }
+  function setQty(id, q) { S.cart[id] = Math.max(0, q); renderGrid(); renderTotal(); }
+  function renderTotal() {
+    const { qty, total } = cartSum();
+    $("total").replaceChildren(h("span", { text: "合計" }), `${qty}個・${yen(total)}`);
+    $("submit").textContent = S.busy ? "送信中…" : "予約する";
+    $("submit").disabled = S.busy || !canOrder() || qty === 0;
+  }
+  function msg(box, kind, text) { const m = $(box); m.replaceChildren(); if (text) m.append(h("div", { class: "notice " + kind, text })); }
+
+  function renderTicket() {
+    const box = $("ticket"); box.replaceChildren();
+    const t = S.last;
+    if (!t) return;
+    box.append(h("div", { class: "panel ticket" },
+      h("h2", { text: "予約できました" }),
+      h("p", {}, `${t.klass ? t.klass + "　" : ""}${t.name} さん。受け取りのときに、この画面か受付番号を見せてください。`),
+      h("div", { class: "codes" },
+        h("div", { class: "code" }, h("span", { text: "受付番号" }), h("b", { text: t.no })),
+        h("div", { class: "code" }, h("span", { text: "確認コード（取り消しに使います）" }), h("b", { text: t.code }))),
+      h("p", { class: "small", text: t.summary }),
+      h("div", { class: "total" }, h("span", { text: "受け取り時に払う金額" }), yen(t.total)),
+      h("div", { class: "btns" }, h("button", { type: "button", class: "btn ghost sm", onclick: () => { S.last = null; store.set(null); renderTicket(); } }, "この表示を消す"))));
+  }
+
+  async function submit(ev) {
+    ev.preventDefault();
+    if (!canOrder() || S.busy) return;
+    const nameEl = $("f-name");
+    const name = nameEl.value.trim(), klass = $("f-klass").value.trim();
+    if (!name) { nameEl.setAttribute("aria-invalid", "true"); nameEl.focus(); return msg("formmsg", "bad", "名前を入力してください。"); }
+    nameEl.removeAttribute("aria-invalid");
+    const items = {};
+    for (const p of S.products) if (S.cart[p.id] > 0) items[p.id] = S.cart[p.id];
+    if (!Object.keys(items).length) return msg("formmsg", "bad", "ほしいグミの個数を選んでください。");
+    S.busy = true; msg("formmsg", "", ""); renderTotal();
+    try {
+      const d = await api("POST", { action: "reserve", name, klass, items });
+      if (d.ok) {
+        S.last = d; store.set(d); S.cart = {};
+        msg("formmsg", "ok", `予約できました。受付番号は ${d.no} です。`);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (d.error === "short") {
+        msg("formmsg", "bad", "在庫が足りないものがあります：" + d.short.map((x) => `${x.name}（残り${x.left}個）`).join("、") + "。個数を減らしてもう一度押してください。");
+      } else if (d.error === "limit") msg("formmsg", "bad", `1回の予約で ${d.limit} 個までです。個数を減らしてください。`);
+      else if (d.error === "closed") msg("formmsg", "bad", "いまは予約を受け付けていません。");
+      else if (d.error === "no_name") msg("formmsg", "bad", "名前を入力してください。");
+      else if (d.error === "busy") msg("formmsg", "bad", "混み合っています。少し待ってからもう一度押してください。");
+      else msg("formmsg", "bad", "予約できませんでした。もう一度押してください。");
+    } catch (_) {
+      msg("formmsg", "bad", "予約を送れませんでした。通信を確認して、もう一度押してください。");
+    } finally { S.busy = false; await loadCatalog(); }
+  }
+
+  async function lookup(ev) {
+    ev && ev.preventDefault();
+    const no = $("l-no").value.trim().toUpperCase(), code = $("l-code").value.trim();
+    if (!no || !code) return msg("lookup-result", "bad", "受付番号と確認コードを入れてください。");
+    if (DEMO) return msg("lookup-result", "warn", "見本モードでは確認できません。");
+    $("l-btn").disabled = true;
+    try {
+      const d = await api("POST", { action: "lookup", no, code });
+      S.confirm = false;
+      if (!d.ok) return msg("lookup-result", "bad", "見つかりませんでした。受付番号と確認コードをたしかめてください。");
+      showLookup(d, no, code);
+    } catch (_) { msg("lookup-result", "bad", "確認できませんでした。通信を確認してください。"); }
+    finally { $("l-btn").disabled = false; }
+  }
+  function showLookup(d, no, code) {
+    const box = $("lookup-result"); box.replaceChildren();
+    const label = { reserved: ["warn", "予約中・未受取"], picked: ["ok", "受け取り済み"], cancelled: ["bad", "取り消し済み"] }[d.status];
+    const actions = d.status !== "reserved" ? null : S.confirm
+      ? h("div", { class: "btns" },
+          h("span", { class: "small", text: "本当に取り消しますか？" }),
+          h("button", { type: "button", class: "btn danger sm", onclick: () => doCancel(no, code) }, "取り消す"),
+          h("button", { type: "button", class: "btn ghost sm", onclick: () => { S.confirm = false; showLookup(d, no, code); } }, "やめる"))
+      : h("button", { type: "button", class: "btn danger sm", onclick: () => { S.confirm = true; showLookup(d, no, code); } }, "この予約を取り消す");
+    box.append(h("div", { class: "panel ticket" },
+      h("div", { class: "btns", style: "justify-content:space-between" }, h("b", { text: `${d.no}　${d.klass ? d.klass + "　" : ""}${d.name}` }), h("span", { class: "pill " + label[0], text: label[1] })),
+      h("ul", {}, d.lines.map((l) => h("li", {}, h("span", { text: l.name }), h("span", { class: "num", text: `${l.qty}個` })))),
+      h("div", { class: "total" }, h("span", { text: "金額" }), yen(d.total)),
+      actions));
+  }
+  async function doCancel(no, code) {
+    try {
+      const d = await api("POST", { action: "cancel", no, code });
+      if (d.ok) {
+        msg("lookup-result", "ok", `${no} の予約を取り消しました。`);
+        if (S.last && S.last.no === no) { S.last = null; store.set(null); }
+        loadCatalog();
+      } else if (d.error === "picked") msg("lookup-result", "bad", "受け取り済みの予約は取り消せません。");
+      else if (d.error === "already_cancelled") msg("lookup-result", "warn", "この予約はもう取り消されています。");
+      else msg("lookup-result", "bad", "取り消せませんでした。もう一度ためしてください。");
+    } catch (_) { msg("lookup-result", "bad", "取り消せませんでした。通信を確認してください。"); }
+  }
+
+
+  /* ================= 管理画面 ================= */
+  const A = { apw: "", data: null, tab: "orders", filter: "reserved", q: "", confirm: null, busy: false, drafts: {}, sdraft: null, sel: new Map() };
+  const okey = (o) => o.row + ":" + o.no;
+  const apwStore = {
+    get() { try { return localStorage.getItem("gummy-admin") || ""; } catch (_) { return ""; } },
+    set(v) { try { v ? localStorage.setItem("gummy-admin", v) : localStorage.removeItem("gummy-admin"); } catch (_) {} },
+  };
+  let toastTimer = 0;
+  function toast(text, bad) {
+    const t = $("toast");
+    t.textContent = text; t.className = "toast" + (bad ? " bad" : ""); t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3200);
+  }
+
+  function openAdmin() {
+    if (DEMO) { toast("見本モードでは管理画面は使えません。", true); return; }
+    A.apw = apwStore.get();
+    if (A.apw) adminLoad(); else { showView("alogin"); msg("a-msg", "", ""); setTimeout(() => $("a-pw").focus(), 0); }
+  }
+  async function adminCall(action, extra, quiet) {
+    if (A.busy) return null;
+    A.busy = true; renderAdminBusy();
+    try {
+      const d = await api("POST", { action, apw: A.apw, ...(extra || {}) });
+      if (d.error === "admin_password") { apwStore.set(""); A.apw = ""; showView("alogin"); msg("a-msg", "bad", "管理画面のパスワードがちがいます。"); return null; }
+      if (d.error === "admin_locked") { showView("alogin"); msg("a-msg", "bad", "パスワードを何回もまちがえたので、10分くらい入れません。少し待ってからためしてください。"); return null; }
+      if (d.error === "busy") { toast("混み合っています。もう一度押してください。", true); return null; }
+      if (d.products) { A.data = d; }
+      if (d.error === "rejected") toast(d.message, true);
+      else if (!d.ok) { toast("うまくいきませんでした。「更新」を押してからためしてください。", true); return null; }
+      else if (d.message && !quiet) toast(d.message);
+      return d;
+    } catch (e) {
+      toast("つながりませんでした。通信を確認してください。", true);
+      return null;
+    } finally { A.busy = false; if (A.data && S.view === "admin") renderAdmin(); else renderAdminBusy(); }
+  }
+  async function adminLoad(quiet) {
+    const d = await adminCall("adminData", {}, true);
+    if (d && d.products) { apwStore.set(A.apw); showView("admin"); renderAdmin(); if (!quiet) window.scrollTo(0, 0); }
+  }
+  async function adminLogin(ev) {
+    ev.preventDefault();
+    const v = $("a-pw").value.trim();
+    if (!v) return msg("a-msg", "bad", "パスワードを入れてください。");
+    A.apw = v; msg("a-msg", "", "");
+    $("a-btn").disabled = true;
+    await adminLoad();
+    $("a-btn").disabled = false;
+    if (S.view === "admin") $("a-pw").value = "";
+  }
+  function renderAdminBusy() {
+    for (const b of document.querySelectorAll("#admin button")) if (b.dataset.keep !== "1") b.disabled = A.busy;
+  }
+
+  const productName = (id) => (A.data.products.find((p) => p.id === id) || {}).name || "（削除された商品）";
+  function orderState(o) { return o.status === "cancelled" ? "cancelled" : o.picked ? "picked" : "reserved"; }
+
+  function renderAdmin() {
+    if (!A.data) return;
+    const os = A.data.orders, live = os.filter((o) => o.status !== "cancelled"), got = live.filter((o) => o.picked);
+    const sum = (l) => l.reduce((a, o) => a + (Number(o.total) || 0), 0);
+    const pp = sum(got.filter((o) => o.pay === "PayPay")), cash = sum(got.filter((o) => o.pay === "現金"));
+    const stat = (k, v, unit, sub, hot) => h("div", { class: "stat" + (hot ? " hot" : "") }, h("div", { class: "k", text: k }), h("div", { class: "v" }, v, h("small", { text: unit })), sub ? h("div", { class: "s", text: sub }) : null);
+    $("ad-stats").replaceChildren(
+      stat("まだ渡していない", String(live.length - got.length), "件", `全部で ${live.length} 件の予約`, live.length - got.length > 0),
+      stat("受取済み", String(got.length), "件", ""),
+      stat("集金済み", sum(got).toLocaleString("ja-JP"), "円", `PayPay ${pp.toLocaleString("ja-JP")}円・現金 ${cash.toLocaleString("ja-JP")}円`),
+      stat("売上の予定", sum(live).toLocaleString("ja-JP"), "円", `あと ${(sum(live) - sum(got)).toLocaleString("ja-JP")}円`));
+    const bring = $("ad-bring"); bring.replaceChildren();
+    for (const p of A.data.products) {
+      const n = p.reserved - p.picked;
+      if (!p.active && !n) continue;
+      bring.append(h("span", {}, h("span", { class: "dot", style: `--g:${COLORS[p.color] || COLORS.strawberry}` }), p.name, h("b", { text: `${n}個` })));
+    }
+    if (!bring.childElementCount) bring.append(h("span", { text: "商品がありません" }));
+    for (const b of document.querySelectorAll(".atabs button")) b.setAttribute("aria-selected", String(b.dataset.tab === A.tab));
+    $("ad-orders").hidden = A.tab !== "orders"; $("ad-products").hidden = A.tab !== "products"; $("ad-settings").hidden = A.tab !== "settings";
+    for (const b of document.querySelectorAll("#ad-filter button")) b.setAttribute("aria-pressed", String(b.dataset.f === A.filter));
+    if (A.tab === "orders") renderOrders();
+    if (A.tab === "products") renderProducts();
+    if (A.tab === "settings") renderSettings();
+    renderAdminBusy();
+  }
+
+  function visibleOrders() {
+    const q = A.q.trim().toLowerCase();
+    return A.data.orders
+      .filter((o) => A.filter === "all" || orderState(o) === A.filter)
+      .filter((o) => !q || `${o.no} ${o.name} ${o.klass}`.toLowerCase().includes(q))
+      .sort((a, b) => String(a.no).localeCompare(String(b.no), "ja", { numeric: true }));
+  }
+  function renderOrders() {
+    // 消えた予約や受取済みになった予約は、えらんだものから外す
+    const byKey = new Map(A.data.orders.map((o) => [okey(o), o]));
+    for (const k of [...A.sel.keys()]) { const o = byKey.get(k); if (!o || o.picked) A.sel.delete(k); }
+    // 同じ名前（とクラス）で何件も入っている予約に印をつける（迷惑予約を見つけやすく）
+    const norm = (o) => (o.name + "|" + o.klass).replace(/\s+/g, "").toLowerCase();
+    const dup = {};
+    for (const o of A.data.orders) if (o.status !== "cancelled") dup[norm(o)] = (dup[norm(o)] || 0) + 1;
+
+    const list = visibleOrders();
+    $("ad-count").textContent = `${list.length} 件`;
+    $("ad-selall").hidden = !list.some((o) => !o.picked);
+    const box = $("ad-olist"); box.replaceChildren();
+    if (!list.length) {
+      const none = { reserved: "まだ渡していない予約はありません。", picked: "受取済みの予約はまだありません。", cancelled: "取り消した予約はありません。", all: "まだ予約はありません。" }[A.filter];
+      box.append(h("div", { class: "empty", text: A.q.trim() ? "見つかりませんでした。" : none }));
+    }
+    for (const o of list) {
+      const st = orderState(o);
+      const k = okey(o), key = { row: o.row, no: o.no };
+      const pill = st === "picked" ? h("span", { class: "pill ok", text: "受取済み" + (o.pay ? `（${o.pay}）` : "") })
+        : st === "cancelled" ? h("span", { class: "pill bad", text: "取消" }) : h("span", { class: "pill warn", text: "まだ渡していない" });
+      const what = Object.keys(o.items || {}).map((id) => `${productName(id)}×${o.items[id]}`).join("、") || o.summary;
+      const n = dup[norm(o)] || 0;
+      const when = o.date ? new Date(o.date).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+
+      let acts = null;
+      if (A.confirm === "c:" + k || A.confirm === "d:" + k) {
+        const del = A.confirm === "d:" + k;
+        acts = h("div", { class: "asec", style: "gap:8px" },
+          h("p", { class: "small", text: del ? "この予約を完全に消します。記録も残りません。" : "この予約を取り消します。在庫がもどります。" }),
+          h("div", { class: "acts" },
+            h("button", { type: "button", class: "btn danger", onclick: () => { A.confirm = null; adminCall(del ? "adminDelete" : "adminCancel", key); } }, del ? "完全に消す" : "取り消す"),
+            h("button", { type: "button", class: "btn ghost", onclick: () => { A.confirm = null; renderOrders(); } }, "やめる")));
+      } else if (st === "reserved") {
+        acts = h("div", { class: "asec", style: "gap:6px" },
+          h("div", { class: "acts" },
+            h("button", { type: "button", class: "btn pp", onclick: () => adminCall("adminPick", { ...key, picked: true, pay: "PayPay" }) }, "PayPayで受取"),
+            h("button", { type: "button", class: "btn cash", onclick: () => adminCall("adminPick", { ...key, picked: true, pay: "現金" }) }, "現金で受取")),
+          h("div", { class: "minor" },
+            h("button", { type: "button", class: "linkbtn", onclick: () => { A.confirm = "c:" + k; renderOrders(); } }, "取り消す"),
+            h("button", { type: "button", class: "linkbtn", onclick: () => { A.confirm = "d:" + k; renderOrders(); } }, "完全に消す")));
+      } else if (st === "cancelled") {
+        acts = h("div", { class: "minor" },
+          h("button", { type: "button", class: "btn ghost sm", onclick: () => { A.confirm = "d:" + k; renderOrders(); } }, "完全に消す"));
+      } else {
+        acts = h("button", { type: "button", class: "btn ghost sm", style: "align-self:flex-start", onclick: () => adminCall("adminPick", { ...key, picked: false }) }, "まちがえた（未受取にもどす）");
+      }
+      const check = st === "picked" ? null : h("input", { type: "checkbox", checked: A.sel.has(k), "aria-label": `${o.no} をえらぶ`,
+        onchange: (ev) => { if (ev.target.checked) A.sel.set(k, key); else A.sel.delete(k); renderOrders(); } });
+      box.append(h("div", { class: "ocard" + (st !== "reserved" ? " done" : "") + (A.sel.has(k) ? " sel" : "") },
+        h("div", { class: "row2" },
+          check ? h("label", { class: "pick" }, check, h("span", { class: "no", text: o.no })) : h("span", { class: "no", text: o.no }),
+          pill),
+        h("div", { class: "row2" },
+          h("div", { class: "who", text: `${o.name}${o.klass ? "　" + o.klass : ""}` }),
+          n >= 2 ? h("span", { class: "pill dup", text: `同じ名前で${n}件` }) : null),
+        h("div", { class: "what", text: what + (when ? `　（${when}）` : "") }),
+        h("div", { class: "amt", text: yen(o.total) }),
+        acts));
+    }
+    renderSelbar();
+  }
+
+  function renderSelbar() {
+    const bar = $("ad-selbar");
+    const n = A.sel.size;
+    bar.hidden = n === 0;
+    if (!n) { bar.replaceChildren(); return; }
+    const targets = [...A.sel.values()];
+    const run = (action) => async () => { A.confirm = null; const r = await adminCall(action, { targets }); if (r && r.ok) { A.sel.clear(); renderOrders(); } };
+    if (A.confirm === "bulk-c" || A.confirm === "bulk-d") {
+      const del = A.confirm === "bulk-d";
+      bar.replaceChildren(
+        h("strong", { text: del ? `えらんだ ${n} 件を完全に消しますか？記録も残りません。` : `えらんだ ${n} 件を取り消しますか？在庫がもどります。` }),
+        h("div", { class: "btns" },
+          h("button", { type: "button", class: "btn danger", onclick: run(del ? "adminDelete" : "adminCancel") }, del ? "完全に消す" : "取り消す"),
+          h("button", { type: "button", class: "btn ghost", onclick: () => { A.confirm = null; renderSelbar(); } }, "やめる")));
+      return;
+    }
+    bar.replaceChildren(
+      h("strong", { text: `${n} 件えらんでいます` }),
+      h("div", { class: "btns" },
+        h("button", { type: "button", class: "btn ghost", onclick: () => { A.confirm = "bulk-c"; renderSelbar(); } }, "まとめて取り消す"),
+        h("button", { type: "button", class: "btn danger", onclick: () => { A.confirm = "bulk-d"; renderSelbar(); } }, "まとめて消す"),
+        h("button", { type: "button", class: "btn ghost", onclick: () => { A.sel.clear(); A.confirm = null; renderOrders(); } }, "えらぶのをやめる")));
+  }
+
+  function renderProducts() {
+    const box = $("ad-plist"); box.replaceChildren();
+    const list = [...A.data.products];
+    if (A.drafts.__new) list.unshift({ id: "__new", name: "", desc: "", price: 100, stock: 0, color: "soda", active: true, image: "", reserved: 0, picked: 0, left: 0 });
+    if (!list.length) { box.append(h("div", { class: "empty", text: "商品がありません。「＋ 商品を追加」から追加してください。" })); return; }
+    for (const p of list) {
+      // 書きかえた商品だけ、下書きとして覚えておく（更新しても消えない）
+      const d = A.drafts[p.id] || { ...p };
+      const touch = () => { A.drafts[p.id] = d; };
+      const set = (k) => (ev) => { d[k] = ev.target.type === "checkbox" ? ev.target.checked : ev.target.value; touch(); };
+      const stockIn = h("input", { type: "number", inputmode: "numeric", min: "0", value: String(d.stock), "aria-label": "在庫数", oninput: set("stock") });
+      const bump = (n) => () => { d.stock = Math.max(0, (parseInt(stockIn.value, 10) || 0) + n); stockIn.value = String(d.stock); touch(); };
+      const colorSel = h("select", { "aria-label": "色", onchange: set("color") },
+        Object.entries({ strawberry: "いちご", grape: "ぶどう", lemon: "レモン", melon: "メロン", soda: "ソーダ", orange: "オレンジ", peach: "もも", cola: "コーラ" }).map(([k, l]) => h("option", { value: k, text: l })));
+      colorSel.value = d.color in COLORS ? d.color : "strawberry";
+      const isNew = p.id === "__new";
+      box.append(h("div", { class: "pcard" + (d.active ? "" : " off") },
+        h("div", { class: "row2" },
+          h("strong", { style: "font-family:var(--font-display);font-size:17px", text: isNew ? "新しい商品" : p.name }),
+          isNew ? null : h("span", { class: "nums" }, "予約 ", h("b", { text: String(p.reserved) }), "・渡した ", h("b", { text: String(p.picked) }), "・残り ", h("b", { text: String(p.left) }))),
+        h("label", { class: "f" }, "商品名", h("input", { type: "text", maxlength: "30", value: d.name, placeholder: "例：ぶどうグミ", oninput: set("name") })),
+        h("div", { class: "grid2" },
+          h("label", { class: "f" }, "値段（円）", h("input", { type: "number", inputmode: "numeric", min: "0", step: "10", value: String(d.price), oninput: set("price") })),
+          h("label", { class: "f" }, "在庫数（全部の数）", h("div", { class: "stock" },
+            h("button", { type: "button", "aria-label": "1つ減らす", onclick: bump(-1) }, "−"), stockIn,
+            h("button", { type: "button", "aria-label": "1つ増やす", onclick: bump(1) }, "＋")))),
+        h("div", { class: "grid2" },
+          h("label", { class: "f" }, "色", colorSel),
+          h("label", { class: "sw", style: "align-self:end;padding-bottom:8px" }, h("input", { type: "checkbox", checked: d.active, onchange: set("active") }), "サイトに出す")),
+        h("label", { class: "f" }, "説明（なくてもOK）", h("input", { type: "text", maxlength: "60", value: d.desc, oninput: set("desc") })),
+        h("label", { class: "f" }, "画像のリンク（なくてもOK）", h("input", { type: "text", maxlength: "500", value: d.image, placeholder: "Googleドライブの共有リンクなど", oninput: set("image") })),
+        h("div", { class: "btns", style: "justify-content:flex-end" },
+          isNew ? h("button", { type: "button", class: "btn ghost sm", onclick: () => { delete A.drafts.__new; renderProducts(); } }, "やめる") : null,
+          h("button", { type: "button", class: "btn sm", onclick: async () => {
+            const r = await adminCall("adminSaveProduct", { product: { ...d, id: isNew ? "" : p.id } });
+            if (r && r.ok) { delete A.drafts[p.id]; renderAdmin(); }
+          } }, isNew ? "追加する" : "保存"))));
+    }
+  }
+
+  function renderSettings() {
+    const st = A.data.settings;
+    const d = A.sdraft || (A.sdraft = { title: st.title, limit: st.limit, pickup: st.pickup, password: st.password, adminPassword: st.adminPassword });
+    const set = (k) => (ev) => { d[k] = ev.target.value; };
+    const box = $("ad-settings"); box.replaceChildren(
+      h("div", { class: "panel openbox" },
+        h("div", {}, h("div", { class: "small muted", text: "いまの状態" }), h("div", { class: "state", text: st.open ? "予約を受け付けています" : "受付を終わりにしています" })),
+        h("button", { type: "button", class: st.open ? "btn danger" : "btn", onclick: () => adminCall("adminSaveSettings", { settings: { open: !st.open } }) }, st.open ? "受付を終わりにする" : "受付をはじめる")),
+      h("form", { class: "panel", onsubmit: async (ev) => {
+          ev.preventDefault();
+          const r = await adminCall("adminSaveSettings", { settings: { ...d } });
+          if (r && r.ok) { A.sdraft = null; if (d.adminPassword !== A.apw) { A.apw = d.adminPassword; apwStore.set(A.apw); } renderAdmin(); }
+        } },
+        h("h3", { style: "font-family:var(--font-display)", text: "サイトの設定" }),
+        h("label", { class: "f" }, "サイトの名前", h("input", { type: "text", maxlength: "40", value: d.title, oninput: set("title") })),
+        h("label", { class: "f" }, "受け取りのお知らせ（日時・場所・払い方）", h("textarea", { maxlength: "400", oninput: set("pickup") }, d.pickup)),
+        h("label", { class: "f" }, "1回の予約の最大個数（0 は制限なし）", h("input", { type: "number", inputmode: "numeric", min: "0", value: String(d.limit), oninput: set("limit") })),
+        h("label", { class: "f" }, "生徒に教えるパスワード（空にするとパスワードなし）", h("input", { type: "text", maxlength: "64", autocapitalize: "off", value: d.password, oninput: set("password") })),
+        h("label", { class: "f" }, "管理画面のパスワード（4文字以上・自分だけ）", h("input", { type: "text", maxlength: "64", autocapitalize: "off", value: d.adminPassword, oninput: set("adminPassword") })),
+        h("div", { class: "btns", style: "justify-content:flex-end" }, h("button", { type: "submit", class: "btn" }, "設定を保存"))),
+      resetPanel(),
+      h("div", { class: "btns", style: "justify-content:center" },
+        h("button", { type: "button", class: "linkbtn", "data-keep": "1", onclick: () => { apwStore.set(""); A.apw = ""; A.data = null; A.drafts = {}; A.sdraft = null; showView("loading"); S.view = ""; loadCatalog(); } }, "この端末から管理画面をログアウト")));
+  }
+  function resetPanel() {
+    const input = h("input", { type: "text", placeholder: "リセット", autocomplete: "off", "aria-label": "確認のための文字" });
+    return h("div", { class: "panel danger" },
+      h("h3", { text: "予約を全部消す（リセット）" }),
+      h("p", { class: "small muted", text: "ためしに入れた予約を消すときに使います。消した予約は元にもどせません。商品と設定は消えません。" }),
+      h("label", { class: "f" }, "消すときは「リセット」と入力", input),
+      h("div", { class: "btns", style: "justify-content:flex-end" },
+        h("button", { type: "button", class: "btn danger", onclick: () => {
+          if (input.value.trim() !== "リセット") { toast("「リセット」と入力してから押してください。", true); return; }
+          adminCall("adminReset", { confirm: "リセット" });
+        } }, "予約を全部消す")));
+  }
+
+  for (const b of document.querySelectorAll(".admin-open")) b.addEventListener("click", openAdmin);
+  $("alogin").addEventListener("submit", adminLogin);
+  $("a-back").addEventListener("click", () => { S.view = ""; showView("loading"); S.view = ""; loadCatalog(); });
+  $("ad-refresh").addEventListener("click", () => adminLoad(true));
+  $("ad-exit").addEventListener("click", () => { S.view = ""; showView("loading"); S.view = ""; loadCatalog(); });
+  for (const b of document.querySelectorAll(".atabs button")) b.addEventListener("click", () => { A.tab = b.dataset.tab; A.confirm = null; renderAdmin(); });
+  for (const b of document.querySelectorAll("#ad-filter button")) b.addEventListener("click", () => { A.filter = b.dataset.f; A.confirm = null; renderAdmin(); });
+  $("ad-q").addEventListener("input", (ev) => { A.q = ev.target.value; renderOrders(); });
+  $("ad-selall").addEventListener("click", () => { for (const o of visibleOrders()) if (!o.picked) A.sel.set(okey(o), { row: o.row, no: o.no }); renderOrders(); });
+  $("ad-padd").addEventListener("click", () => { A.drafts.__new = { id: "__new", name: "", desc: "", price: 100, stock: 0, color: "soda", active: true, image: "" }; renderProducts(); });
+
+  $("form").addEventListener("submit", submit);
+  $("lookup-form").addEventListener("submit", lookup);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible" || S.busy) return;
+    if (S.view === "admin") adminLoad(true); else loadCatalog();
+  });
+  $("gate").addEventListener("submit", unlock);
+  S.pw = pwStore.get();
+  S.last = store.get();
+  render();
+  loadCatalog();
+})();
+</script>
+</body>
+</html>
