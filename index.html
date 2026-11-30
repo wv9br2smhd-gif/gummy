@@ -156,7 +156,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
 .bring > span { background: var(--sunk); border-radius: 999px; padding: 5px 12px; font-size: 14px; display: inline-flex; gap: 6px; align-items: center; }
 .bring b { font-variant-numeric: tabular-nums; }
 .atabs { display: flex; gap: 4px; background: var(--sunk); border-radius: 999px; padding: 4px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; }
-.atabs button { flex: 1; border: 0; background: transparent; color: var(--muted); font: 800 15px var(--font-display); padding: 10px 6px; border-radius: 999px; cursor: pointer; }
+.atabs button { flex: 1; min-width: 0; white-space: nowrap; border: 0; background: transparent; color: var(--muted); font: 800 15px var(--font-display); padding: 10px 6px; border-radius: 999px; cursor: pointer; }
 .atabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
 .asec { display: flex; flex-direction: column; gap: 12px; }
 .search { font: 500 16px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; width: 100%; }
@@ -274,6 +274,34 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
 @keyframes emerge { from { opacity: 0; transform: translateY(32vh) scale(.45); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
 @keyframes op-fade { to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .opening { display: none; } .wrap.emerge { animation: none; } }
+.survey { border: 3px solid #C58BFF; }
+.survey .shead { display: flex; gap: 10px; align-items: center; }
+.survey .shead .star { color: #C58BFF; font-size: 22px; line-height: 1; }
+.survey .q { display: flex; flex-direction: column; gap: 8px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.survey .q legend, .survey .q .qt { font-weight: 700; padding: 0; margin-bottom: 4px; overflow-wrap: anywhere; }
+.survey .q .req { color: var(--accent); font-size: 12px; margin-left: 6px; }
+.survey .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.survey .opt { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 8px 14px; cursor: pointer; font-weight: 500; }
+.survey .opt input { width: 18px; height: 18px; accent-color: #9B5CF0; margin: 0; }
+.survey .opt:has(input:checked) { border-color: #9B5CF0; background: rgba(155, 92, 240, .1); font-weight: 700; }
+.survey textarea { font: 500 16px var(--font-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; min-height: 80px; resize: vertical; }
+.survey .btn { background: #9B5CF0; color: #fff; }
+.survey.flash { animation: card-flash 1.4s ease 2; }
+.ticket .survey-cta { background: rgba(155, 92, 240, .1); border-radius: 14px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.ticket .survey-cta .btn { background: #9B5CF0; color: #fff; }
+.qcard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.qcard.off { opacity: .65; }
+.qcard input[type="text"], .qcard select, .qcard textarea, #ad-survey .stitle input, #ad-survey .stitle textarea {
+  font: 500 16px var(--font-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; width: 100%; min-width: 0; }
+.qcard textarea, #ad-survey .stitle textarea { min-height: 90px; resize: vertical; }
+.bars { display: flex; flex-direction: column; gap: 8px; }
+.bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; font-size: 14px; }
+.bar .track { grid-column: 1 / -1; height: 10px; border-radius: 999px; background: var(--sunk); overflow: hidden; }
+.bar .fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #C58BFF, #FF7EB6); }
+.bar .cnt { font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+.texts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto; }
+.texts li { background: var(--sunk); border-radius: 10px; padding: 8px 12px; font-size: 14px; overflow-wrap: anywhere; }
+.texts li small { display: block; color: var(--muted); font-size: 11px; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 20;
   max-width: calc(100% - 32px); background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 14px; font-weight: 700; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
 .toast.bad { background: var(--bad); color: #fff; }
@@ -330,7 +358,8 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     <div class="panel" id="ad-bring-box"><h3 style="font-family:var(--font-display)">持っていく数（まだ渡していない分）</h3><div class="bring" id="ad-bring"></div></div>
     <div class="atabs" role="tablist">
       <button type="button" role="tab" data-tab="orders" aria-selected="true">受け取り</button>
-      <button type="button" role="tab" data-tab="products" aria-selected="false">商品・在庫</button>
+      <button type="button" role="tab" data-tab="products" aria-selected="false">商品</button>
+      <button type="button" role="tab" data-tab="survey" aria-selected="false">アンケート</button>
       <button type="button" role="tab" data-tab="settings" aria-selected="false">設定</button>
     </div>
     <section class="asec" id="ad-orders">
@@ -351,6 +380,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
         <button type="button" class="btn sm" id="ad-padd">＋ 商品を追加</button></div>
       <div class="asec" id="ad-plist"></div>
     </section>
+    <section class="asec" id="ad-survey" hidden></section>
     <section class="asec" id="ad-settings" hidden></section>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -381,16 +411,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     <div id="formmsg" aria-live="polite"></div>
   </form>
 
-  <details class="panel" id="lookup">
-    <summary>予約の確認・取り消し</summary>
-    <p class="small muted">予約したときに出た「受付番号」と「確認コード」を入れてください。</p>
-    <form id="lookup-form" class="fields" novalidate>
-      <label class="f">受付番号<input type="text" id="l-no" placeholder="例：G012" maxlength="10" autocapitalize="characters"></label>
-      <label class="f">確認コード<input type="text" id="l-code" inputmode="numeric" placeholder="4けたの数字" maxlength="4"></label>
-      <div class="btns" style="align-self:end"><button type="submit" class="btn ghost" id="l-btn">確認する</button></div>
-    </form>
-    <div id="lookup-result" aria-live="polite"></div>
-  </details>
+  <section class="panel survey" id="survey" hidden></section>
 
   <footer><span>代金は受け取りのときに PayPay か現金で払います。このサイトでお金を払うことはありません。</span>
     <button type="button" class="linkbtn admin-open">販売する人の管理画面</button></footer>
@@ -618,11 +639,13 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
   function apply(d) {
     S.settings = d.settings || S.settings;
     S.products = d.products || [];
+    S.survey = d.survey || null;
     S.loaded = true;
     checkNewProducts();
     // 在庫が減ったら、選んでいた個数もそれ以下にする
     for (const p of S.products) if ((S.cart[p.id] || 0) > p.left) S.cart[p.id] = p.left;
     render();
+    if (S.surveyAsk) setTimeout(maybeAskSurvey, 500);
   }
 
   const open = () => S.loaded && !S.error && S.settings.open !== false;
@@ -646,9 +669,9 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     else if (S.error) b.append(h("div", { class: "notice bad" }, "予約の情報を読み込めませんでした。通信を確認してください。 ", h("button", { type: "button", class: "btn ghost sm", onclick: loadCatalog }, "もう一度読み込む")));
     else if (S.loaded && s.open === false) b.append(h("div", { class: "notice warn", text: "いまは予約を受け付けていません。" }));
 
-    renderGrid(); renderTotal(); renderTicket();
+    renderGrid(); renderTotal(); renderTicket(); renderSurvey();
     const lim = Number(s.limit) || 0;
-    $("limitnote").textContent = (lim ? `1回の予約で ${lim} 個まで選べます。` : "") + "予約すると受付番号と確認コードが出るので、スクショかメモをしておいてください。";
+    $("limitnote").textContent = (lim ? `1回の予約で ${lim} 個まで選べます。` : "") + "受け取りのときは、予約した名前を伝えてください。";
   }
 
   function renderGrid() {
@@ -710,12 +733,10 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     if (!t) return;
     box.append(h("div", { class: "panel ticket" },
       h("h2", { text: "予約できました" }),
-      h("p", {}, `${t.klass ? t.klass + "　" : ""}${t.name} さん。受け取りのときに、この画面か受付番号を見せてください。`),
-      h("div", { class: "codes" },
-        h("div", { class: "code" }, h("span", { text: "受付番号" }), h("b", { text: t.no })),
-        h("div", { class: "code" }, h("span", { text: "確認コード（取り消しに使います）" }), h("b", { text: t.code }))),
+      h("p", {}, `${t.klass ? t.klass + "　" : ""}${t.name} さん、ありがとうございます。受け取りのときに、名前を伝えてください。`),
       h("p", { class: "small", text: t.summary }),
       h("div", { class: "total" }, h("span", { text: "受け取り時に払う金額" }), yen(t.total)),
+      surveyOpen() ? h("div", { class: "survey-cta" }, h("span", { text: "アンケートにも答えてね！" }), h("button", { type: "button", class: "btn sm", onclick: goSurvey }, "アンケートに答える")) : null,
       h("div", { class: "btns" }, h("button", { type: "button", class: "btn ghost sm", onclick: () => { S.last = null; store.set(null); renderTicket(); } }, "この表示を消す"))));
   }
 
@@ -734,8 +755,9 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
       const d = await api("POST", { action: "reserve", name, klass, items });
       if (d.ok) {
         S.last = d; store.set(d); S.cart = {};
-        msg("formmsg", "ok", `予約できました。受付番号は ${d.no} です。`);
+        msg("formmsg", "ok", "予約できました。");
         window.scrollTo({ top: 0, behavior: "smooth" });
+        S.surveyAsk = true;
       } else if (d.error === "short") {
         msg("formmsg", "bad", "在庫が足りないものがあります：" + d.short.map((x) => `${x.name}（残り${x.left}個）`).join("、") + "。個数を減らしてもう一度押してください。");
       } else if (d.error === "limit") msg("formmsg", "bad", `1回の予約で ${d.limit} 個までです。個数を減らしてください。`);
@@ -748,48 +770,89 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     } finally { S.busy = false; await loadCatalog(); }
   }
 
-  async function lookup(ev) {
-    ev && ev.preventDefault();
-    const no = $("l-no").value.trim().toUpperCase(), code = $("l-code").value.trim();
-    if (!no || !code) return msg("lookup-result", "bad", "受付番号と確認コードを入れてください。");
-    if (DEMO) return msg("lookup-result", "warn", "見本モードでは確認できません。");
-    $("l-btn").disabled = true;
+  /* ---- アンケート ---- */
+  const surveyStore = {
+    get() { try { return localStorage.getItem("gummy-survey") || ""; } catch (_) { return ""; } },
+    set(v) { try { localStorage.setItem("gummy-survey", v); } catch (_) {} },
+  };
+  const surveyOpen = () => !!(S.survey && S.survey.questions && S.survey.questions.length && surveyStore.get() !== S.survey.version);
+  S.sAns = {};
+  function goSurvey() {
+    document.querySelector(".newsheet")?.remove();
+    const box = $("survey");
+    if (box.hidden) return;
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+    box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash");
+  }
+  function renderSurvey() {
+    const box = $("survey");
+    const sv = S.survey;
+    box.hidden = !(sv && sv.questions && sv.questions.length) || DEMO;
+    if (box.hidden) { box.replaceChildren(); return; }
+    if (surveyStore.get() === sv.version) {
+      box.replaceChildren(h("div", { class: "shead" }, h("span", { class: "star", "aria-hidden": "true", text: "✦" }), h("h2", { text: "アンケート" })),
+        h("p", { text: "回答ありがとうございました！参考にさせてもらいます。" }));
+      return;
+    }
+    if (box.dataset.version === sv.version && box.childElementCount) return; // 入力中は作り直さない
+    box.dataset.version = sv.version;
+    const form = h("form", { class: "asec", novalidate: true, onsubmit: sendSurvey });
+    sv.questions.forEach((q, i) => {
+      const reqMark = q.required ? h("span", { class: "req", text: "必須" }) : null;
+      if (q.type === "text") {
+        form.append(h("label", { class: "q" }, h("span", { class: "qt" }, `Q${i + 1}. ${q.text}`, reqMark),
+          h("textarea", { maxlength: "500", placeholder: "自由に書いてください", oninput: (ev) => { S.sAns[q.id] = ev.target.value; } })));
+      } else {
+        const multi = q.type === "multi";
+        form.append(h("fieldset", { class: "q" }, h("legend", {}, `Q${i + 1}. ${q.text}`, reqMark, multi ? h("span", { class: "small muted", text: "（いくつでも）" }) : null),
+          h("div", { class: "opts" }, q.options.map((o) => h("label", { class: "opt" },
+            h("input", { type: multi ? "checkbox" : "radio", name: "sq-" + q.id, value: o, onchange: () => {
+              if (multi) S.sAns[q.id] = [...form.querySelectorAll(`input[name="sq-${CSS.escape(q.id)}"]:checked`)].map((x) => x.value);
+              else S.sAns[q.id] = o;
+            } }), o)))));
+      }
+    });
+    form.append(h("div", { id: "s-msg", "aria-live": "polite" }),
+      h("div", { class: "btns", style: "justify-content:flex-end" }, h("button", { type: "submit", class: "btn", id: "s-btn" }, "アンケートを送る")));
+    box.replaceChildren(
+      h("div", { class: "shead" }, h("span", { class: "star", "aria-hidden": "true", text: "✦" }), h("h2", { text: sv.title || "アンケート" })),
+      sv.intro ? h("p", { class: "small muted", text: sv.intro }) : null,
+      form);
+  }
+  async function sendSurvey(ev) {
+    ev.preventDefault();
+    const sv = S.survey; if (!sv) return;
+    for (const q of sv.questions) {
+      const v = S.sAns[q.id];
+      const empty = v == null || (Array.isArray(v) ? !v.length : !String(v).trim());
+      if (q.required && empty) return msg("s-msg", "bad", `「${q.text}」に答えてください。`);
+    }
+    if (!sv.questions.some((q) => { const v = S.sAns[q.id]; return v != null && (Array.isArray(v) ? v.length : String(v).trim()); }))
+      return msg("s-msg", "bad", "どれか1つは答えてください。");
+    $("s-btn").disabled = true; msg("s-msg", "", "");
     try {
-      const d = await api("POST", { action: "lookup", no, code });
-      S.confirm = false;
-      if (!d.ok) return msg("lookup-result", "bad", "見つかりませんでした。受付番号と確認コードをたしかめてください。");
-      showLookup(d, no, code);
-    } catch (_) { msg("lookup-result", "bad", "確認できませんでした。通信を確認してください。"); }
-    finally { $("l-btn").disabled = false; }
+      const d = await api("POST", { action: "survey", answers: S.sAns });
+      if (d.ok) { surveyStore.set(sv.version); S.sAns = {}; renderSurvey(); renderTicket(); toast("アンケートを送りました。ありがとう！"); }
+      else if (d.error === "required") msg("s-msg", "bad", `「${d.question}」に答えてください。`);
+      else if (d.error === "closed") { msg("s-msg", "bad", "アンケートは終わりました。"); }
+      else msg("s-msg", "bad", "送れませんでした。もう一度押してください。");
+    } catch (e) {
+      if (!(e && e.error === "password")) msg("s-msg", "bad", "送れませんでした。通信を確認してください。");
+    } finally { const b = $("s-btn"); if (b) b.disabled = false; }
   }
-  function showLookup(d, no, code) {
-    const box = $("lookup-result"); box.replaceChildren();
-    const label = { reserved: ["warn", "予約中・未受取"], picked: ["ok", "受け取り済み"], cancelled: ["bad", "取り消し済み"] }[d.status];
-    const actions = d.status !== "reserved" ? null : S.confirm
-      ? h("div", { class: "btns" },
-          h("span", { class: "small", text: "本当に取り消しますか？" }),
-          h("button", { type: "button", class: "btn danger sm", onclick: () => doCancel(no, code) }, "取り消す"),
-          h("button", { type: "button", class: "btn ghost sm", onclick: () => { S.confirm = false; showLookup(d, no, code); } }, "やめる"))
-      : h("button", { type: "button", class: "btn danger sm", onclick: () => { S.confirm = true; showLookup(d, no, code); } }, "この予約を取り消す");
-    box.append(h("div", { class: "panel ticket" },
-      h("div", { class: "btns", style: "justify-content:space-between" }, h("b", { text: `${d.no}　${d.klass ? d.klass + "　" : ""}${d.name}` }), h("span", { class: "pill " + label[0], text: label[1] })),
-      h("ul", {}, d.lines.map((l) => h("li", {}, h("span", { text: l.name }), h("span", { class: "num", text: `${l.qty}個` })))),
-      h("div", { class: "total" }, h("span", { text: "金額" }), yen(d.total)),
-      actions));
+  // 予約が終わった人に、アンケートに答えるようにすすめる
+  function maybeAskSurvey() {
+    if (!S.surveyAsk || !surveyOpen() || S.view !== "main") return;
+    S.surveyAsk = false;
+    document.querySelector(".newsheet")?.remove();
+    const sheet = h("div", { class: "newsheet", role: "dialog", "aria-label": "アンケートのお願い", style: "border-color:#9B5CF0;box-shadow:0 6px 0 #6B2FC0, 0 18px 40px rgba(60,20,120,.3)" },
+      h("div", { class: "head" }, h("span", { class: "star", "aria-hidden": "true", text: "✦", style: "color:#9B5CF0" }), h("h3", { text: "予約ありがとう！アンケートに答えてね" })),
+      h("p", { class: "small muted", text: "1分くらいで終わります。名前は記録されません。" }),
+      h("div", { class: "btns" },
+        h("button", { type: "button", class: "btn", style: "background:#9B5CF0;color:#fff", onclick: goSurvey }, "アンケートに答える"),
+        h("button", { type: "button", class: "btn ghost", onclick: () => sheet.remove() }, "あとで")));
+    document.body.append(sheet);
   }
-  async function doCancel(no, code) {
-    try {
-      const d = await api("POST", { action: "cancel", no, code });
-      if (d.ok) {
-        msg("lookup-result", "ok", `${no} の予約を取り消しました。`);
-        if (S.last && S.last.no === no) { S.last = null; store.set(null); }
-        loadCatalog();
-      } else if (d.error === "picked") msg("lookup-result", "bad", "受け取り済みの予約は取り消せません。");
-      else if (d.error === "already_cancelled") msg("lookup-result", "warn", "この予約はもう取り消されています。");
-      else msg("lookup-result", "bad", "取り消せませんでした。もう一度ためしてください。");
-    } catch (_) { msg("lookup-result", "bad", "取り消せませんでした。通信を確認してください。"); }
-  }
-
 
   /* ================= 管理画面 ================= */
   const A = { apw: "", data: null, tab: "orders", filter: "reserved", q: "", confirm: null, busy: false, drafts: {}, sdraft: null, sel: new Map() };
@@ -868,11 +931,12 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     }
     if (!bring.childElementCount) bring.append(h("span", { text: "商品がありません" }));
     for (const b of document.querySelectorAll(".atabs button")) b.setAttribute("aria-selected", String(b.dataset.tab === A.tab));
-    $("ad-orders").hidden = A.tab !== "orders"; $("ad-products").hidden = A.tab !== "products"; $("ad-settings").hidden = A.tab !== "settings";
+    $("ad-orders").hidden = A.tab !== "orders"; $("ad-products").hidden = A.tab !== "products"; $("ad-settings").hidden = A.tab !== "settings"; $("ad-survey").hidden = A.tab !== "survey";
     for (const b of document.querySelectorAll("#ad-filter button")) b.setAttribute("aria-pressed", String(b.dataset.f === A.filter));
     if (A.tab === "orders") renderOrders();
     if (A.tab === "products") renderProducts();
     if (A.tab === "settings") renderSettings();
+    if (A.tab === "survey") renderSurveyAdmin();
     renderAdminBusy();
   }
 
@@ -1048,6 +1112,117 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
         } }, "予約を全部消す")));
   }
 
+
+  /* ---- 管理画面：アンケート ---- */
+  const QTYPES = { choice: "1つ選ぶ", multi: "いくつでも選ぶ", text: "自由に書く" };
+  A.qdrafts = {};
+  A.stdraft = null;
+  function renderSurveyAdmin() {
+    const box = $("ad-survey");
+    const st = A.data.settings, sv = A.data.survey || { total: 0, questions: [], results: {} };
+    const usable = sv.questions.filter((q) => q.active && (q.type === "text" || q.options.length >= 2));
+    const d = A.stdraft || (A.stdraft = { surveyTitle: st.surveyTitle || "", surveyIntro: st.surveyIntro || "" });
+    const state = st.surveyOn ? (usable.length ? "アンケートを出しています" : "出す設定ですが、質問がないので出ていません") : "アンケートは止めています";
+
+    const head = h("div", { class: "panel openbox" },
+      h("div", {}, h("div", { class: "small muted", text: "いまの状態" }), h("div", { class: "state", text: state }),
+        h("div", { class: "small muted", text: `回答 ${sv.total} 件` })),
+      h("button", { type: "button", class: st.surveyOn ? "btn danger" : "btn", onclick: () => adminCall("adminSaveSettings", { settings: { surveyOn: !st.surveyOn } }) }, st.surveyOn ? "アンケートを止める" : "アンケートを出す"));
+
+    const titleForm = h("form", { class: "panel stitle", onsubmit: async (ev) => {
+        ev.preventDefault();
+        const r = await adminCall("adminSaveSettings", { settings: { surveyTitle: d.surveyTitle, surveyIntro: d.surveyIntro } });
+        if (r && r.ok) { A.stdraft = null; renderAdmin(); }
+      } },
+      h("h3", { text: "タイトルと説明" }),
+      h("label", { class: "f" }, "タイトル", h("input", { type: "text", maxlength: "60", value: d.surveyTitle, oninput: (ev) => { d.surveyTitle = ev.target.value; } })),
+      h("label", { class: "f" }, "説明（なくてもOK）", h("textarea", { maxlength: "300", oninput: (ev) => { d.surveyIntro = ev.target.value; } }, d.surveyIntro)),
+      h("div", { class: "btns", style: "justify-content:flex-end" }, h("button", { type: "submit", class: "btn sm" }, "保存")));
+
+    const qlist = h("div", { class: "asec" });
+    const list = [...sv.questions];
+    if (A.qdrafts.__new) list.push({ id: "__new", text: "", type: "choice", options: [], required: false, active: true });
+    if (!list.length) qlist.append(h("div", { class: "empty", text: "まだ質問がありません。「＋ 質問を追加」から作ってください。" }));
+    list.forEach((q, i) => {
+      const isNew = q.id === "__new";
+      const dq = A.qdrafts[q.id] || { ...q, optionsText: q.options.join("\n") };
+      const touch = () => { A.qdrafts[q.id] = dq; };
+      const optBox = h("label", { class: "f" }, "選択肢（1行に1つ。2つ以上）",
+        h("textarea", { maxlength: "1200", placeholder: "例：\nぶどう\nレモン\nいちご", oninput: (ev) => { dq.optionsText = ev.target.value; touch(); } }, dq.optionsText || ""));
+      optBox.hidden = dq.type === "text";
+      const typeSel = h("select", { onchange: (ev) => { dq.type = ev.target.value; optBox.hidden = dq.type === "text"; touch(); } },
+        Object.entries(QTYPES).map(([k, l]) => h("option", { value: k, text: l })));
+      typeSel.value = dq.type;
+      const confirmDel = A.confirm === "q:" + q.id;
+      qlist.append(h("div", { class: "qcard" + (dq.active ? "" : " off") },
+        h("div", { class: "row2" },
+          h("strong", { style: "font-family:var(--font-display)", text: isNew ? "新しい質問" : `Q${i + 1}` }),
+          isNew ? null : h("div", { class: "btns" },
+            h("button", { type: "button", class: "btn ghost sm", "aria-label": "上へ", disabled: i === 0, onclick: () => adminCall("adminMoveQuestion", { id: q.id, dir: "up" }) }, "↑"),
+            h("button", { type: "button", class: "btn ghost sm", "aria-label": "下へ", disabled: i === sv.questions.length - 1, onclick: () => adminCall("adminMoveQuestion", { id: q.id, dir: "down" }) }, "↓"))),
+        h("label", { class: "f" }, "質問", h("input", { type: "text", maxlength: "200", value: dq.text, placeholder: "例：次に売ってほしい味は？", oninput: (ev) => { dq.text = ev.target.value; touch(); } })),
+        h("label", { class: "f" }, "答え方", typeSel),
+        optBox,
+        h("div", { class: "btns" },
+          h("label", { class: "sw" }, h("input", { type: "checkbox", checked: dq.required, onchange: (ev) => { dq.required = ev.target.checked; touch(); } }), "必須にする"),
+          h("label", { class: "sw" }, h("input", { type: "checkbox", checked: dq.active, onchange: (ev) => { dq.active = ev.target.checked; touch(); } }), "サイトに出す")),
+        confirmDel
+          ? h("div", { class: "btns", style: "justify-content:flex-end" },
+              h("span", { class: "small", text: "この質問を消しますか？（回答は残ります）" }),
+              h("button", { type: "button", class: "btn danger sm", onclick: () => { A.confirm = null; delete A.qdrafts[q.id]; adminCall("adminDeleteQuestion", { id: q.id }); } }, "消す"),
+              h("button", { type: "button", class: "btn ghost sm", onclick: () => { A.confirm = null; renderSurveyAdmin(); } }, "やめる"))
+          : h("div", { class: "btns", style: "justify-content:flex-end" },
+              isNew ? h("button", { type: "button", class: "btn ghost sm", onclick: () => { delete A.qdrafts.__new; renderSurveyAdmin(); } }, "やめる")
+                    : h("button", { type: "button", class: "btn ghost sm", onclick: () => { A.confirm = "q:" + q.id; renderSurveyAdmin(); } }, "消す"),
+              h("button", { type: "button", class: "btn sm", onclick: async () => {
+                const r = await adminCall("adminSaveQuestion", { question: { id: isNew ? "" : q.id, text: dq.text, type: dq.type, options: String(dq.optionsText || "").split("\n"), required: dq.required, active: dq.active } });
+                if (r && r.ok) { delete A.qdrafts[q.id]; renderAdmin(); }
+              } }, isNew ? "追加する" : "保存"))));
+    });
+
+    const results = h("div", { class: "asec" });
+    if (!sv.total) results.append(h("div", { class: "empty", text: "まだ回答はありません。" }));
+    else sv.questions.forEach((q, i) => {
+      const r = sv.results[q.id] || {};
+      let bodyEl;
+      if (q.type === "text") {
+        const t = r.texts || [];
+        bodyEl = t.length ? h("ul", { class: "texts" }, t.map((x) => h("li", {}, x.at ? h("small", { text: new Date(x.at).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) }) : null, x.text)))
+          : h("p", { class: "small muted", text: "まだ回答はありません。" });
+      } else {
+        const counts = r.counts || {}, n = r.answered || 0;
+        const opts = [...q.options, ...Object.keys(counts).filter((k) => !q.options.includes(k))];
+        const max = Math.max(1, ...opts.map((o) => counts[o] || 0));
+        bodyEl = h("div", { class: "bars" }, opts.map((o) => {
+          const c = counts[o] || 0;
+          return h("div", { class: "bar" }, h("span", { text: o }), h("span", { class: "cnt", text: `${c}人${n ? `（${Math.round((c / n) * 100)}%）` : ""}` }),
+            h("div", { class: "track" }, h("div", { class: "fill", style: `width:${(c / max) * 100}%` })));
+        }));
+      }
+      results.append(h("div", { class: "qcard" }, h("strong", { text: `Q${i + 1}. ${q.text}` }),
+        q.type === "text" ? null : h("span", { class: "small muted", text: `${(r.answered || 0)}人が回答` }), bodyEl));
+    });
+
+    const resetInput = h("input", { type: "text", placeholder: "リセット", autocomplete: "off", "aria-label": "確認のための文字" });
+    box.replaceChildren(
+      head, titleForm,
+      h("div", { class: "row2" }, h("h3", { text: "質問" }),
+        h("button", { type: "button", class: "btn sm", onclick: () => { A.qdrafts.__new = { id: "__new", text: "", type: "choice", options: [], optionsText: "", required: false, active: true }; renderSurveyAdmin(); } }, "＋ 質問を追加")),
+      qlist,
+      h("h3", { text: `結果（回答 ${sv.total} 件）` }),
+      results,
+      h("div", { class: "panel danger" },
+        h("h3", { text: "回答を全部消す" }),
+        h("p", { class: "small muted", text: "ためしに答えた回答を消すときに使います。質問は消えません。" }),
+        h("label", { class: "f" }, "消すときは「リセット」と入力", resetInput),
+        h("div", { class: "btns", style: "justify-content:flex-end" },
+          h("button", { type: "button", class: "btn danger", onclick: () => {
+            if (resetInput.value.trim() !== "リセット") { toast("「リセット」と入力してから押してください。", true); return; }
+            adminCall("adminSurveyReset", { confirm: "リセット" });
+          } }, "回答を全部消す"))));
+    renderAdminBusy();
+  }
+
   for (const b of document.querySelectorAll(".admin-open")) b.addEventListener("click", openAdmin);
   $("alogin").addEventListener("submit", adminLogin);
   $("a-back").addEventListener("click", () => { S.view = ""; showView("loading"); S.view = ""; loadCatalog(); });
@@ -1060,7 +1235,6 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
   $("ad-padd").addEventListener("click", () => { A.drafts.__new = { id: "__new", name: "", desc: "", price: 100, stock: 0, color: "soda", active: true, image: "" }; renderProducts(); });
 
   $("form").addEventListener("submit", submit);
-  $("lookup-form").addEventListener("submit", lookup);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible" || S.busy) return;
     if (S.view === "admin") adminLoad(true); else loadCatalog();
