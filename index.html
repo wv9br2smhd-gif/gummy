@@ -155,7 +155,9 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
 .bring { display: flex; flex-wrap: wrap; gap: 8px; }
 .bring > span { background: var(--sunk); border-radius: 999px; padding: 5px 12px; font-size: 14px; display: inline-flex; gap: 6px; align-items: center; }
 .bring b { font-variant-numeric: tabular-nums; }
-.atabs { display: flex; gap: 4px; background: var(--sunk); border-radius: 999px; padding: 4px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; }
+.atabs { display: flex; gap: 4px; background: var(--sunk); border-radius: 999px; padding: 4px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; overflow-x: auto; scrollbar-width: none; }
+.atabs::-webkit-scrollbar { display: none; }
+.atabs button { flex: 1 0 auto !important; padding: 10px 12px !important; font-size: 14px !important; }
 .atabs button { flex: 1; min-width: 0; white-space: nowrap; border: 0; background: transparent; color: var(--muted); font: 800 15px var(--font-display); padding: 10px 6px; border-radius: 999px; cursor: pointer; }
 .atabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
 .asec { display: flex; flex-direction: column; gap: 12px; }
@@ -302,6 +304,53 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
 .texts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto; }
 .texts li { background: var(--sunk); border-radius: 10px; padding: 8px 12px; font-size: 14px; overflow-wrap: anywhere; }
 .texts li small { display: block; color: var(--muted); font-size: 11px; }
+/* ---------- ログインイベント ---------- */
+.event { border: 3px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(120deg, #FF7EB6, #C58BFF, #7FD8FF, #FFE36E) border-box; }
+.event .ehead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.event .ehead h2 { font-size: 20px; }
+.event .period { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.event .prize { background: linear-gradient(120deg, rgba(255,126,182,.14), rgba(197,139,255,.14)); border-radius: 14px; padding: 10px 14px; font-weight: 700; }
+.event .prize b { color: #E0247A; }
+.event .mine { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.event .pts { font: 900 32px var(--font-display); font-variant-numeric: tabular-nums; }
+.event .pts small { font-size: 14px; color: var(--muted); margin-left: 4px; }
+.event .btn.go { background: linear-gradient(120deg, #FF4F99, #9B5CF0); color: #fff; }
+.rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.rank li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 10px; font-size: 14px; }
+.rank li:nth-child(odd) { background: var(--sunk); }
+.rank li.me { outline: 2px solid #9B5CF0; background: rgba(155, 92, 240, .1); }
+.rank .no { font: 900 15px var(--font-display); text-align: center; font-variant-numeric: tabular-nums; }
+.rank li:nth-child(1) .no { color: #E0A400; } .rank li:nth-child(2) .no { color: #8C96A3; } .rank li:nth-child(3) .no { color: #C0783A; }
+.rank .nk { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.rank .pt { font-variant-numeric: tabular-nums; font-weight: 700; }
+.evmodal { position: fixed; inset: 0; z-index: 48; display: grid; place-items: center; background: rgba(40, 10, 40, .55);
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.evcard { width: 100%; max-width: 380px; max-height: 100%; overflow-y: auto; background: var(--surface); color: var(--ink); border-radius: 26px; padding: 22px 20px;
+  display: flex; flex-direction: column; gap: 12px; align-items: stretch; text-align: center; box-shadow: 0 8px 0 #9B5CF0, 0 24px 60px rgba(0,0,0,.35);
+  animation: sheet-in .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+.evcard h2 { font-size: 22px; }
+.evcard .f { text-align: left; }
+.evcard input[type="text"] { font: 500 16px var(--font-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; }
+.evcard .btns { justify-content: center; }
+.evcard .btn.go { background: linear-gradient(120deg, #FF4F99, #9B5CF0); color: #fff; }
+.wheelbox { position: relative; width: 250px; height: 250px; margin: 6px auto 0; max-width: 100%; }
+.wheel { position: absolute; inset: 0; border-radius: 50%; border: 6px solid #fff; box-shadow: 0 0 0 4px #FF4F99, 0 10px 24px rgba(0,0,0,.2);
+  background: conic-gradient(#FF7EB6 0deg 72deg, #FFD23F 72deg 144deg, #7FD8FF 144deg 216deg, #8CF5C8 216deg 288deg, #C58BFF 288deg 360deg);
+  transition: transform 3.6s cubic-bezier(.15, .85, .25, 1); }
+.wheel span { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; display: grid; place-items: center;
+  font: 900 26px var(--font-display); color: #3A0B2E; transform: rotate(var(--a)) translateY(-78px) rotate(calc(var(--a) * -1)); }
+.wheelbox .pin { position: absolute; left: 50%; top: -14px; width: 0; height: 0; margin-left: -16px; z-index: 2;
+  border-left: 16px solid transparent; border-right: 16px solid transparent; border-top: 30px solid #FF2F86; filter: drop-shadow(0 3px 0 #B0207A); }
+.wheelbox .hub { position: absolute; left: 50%; top: 50%; width: 62px; height: 62px; margin: -31px 0 0 -31px; border-radius: 50%; background: #fff; z-index: 1;
+  display: grid; place-items: center; font: 900 13px var(--font-display); color: #FF2F86; box-shadow: 0 3px 10px rgba(0,0,0,.2); }
+.gain { font: 900 40px var(--font-display); color: #FF2F86; text-shadow: 0 4px 0 #FFD1E8; animation: boom2 .6s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes boom2 { from { transform: scale(0); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .wheel { transition-duration: .01s; } .gain, .evcard { animation: none; } }
+.ev-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ev-table th, .ev-table td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.ev-table td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.ev-table tr.top td { background: rgba(255, 210, 63, .18); font-weight: 700; }
+.ev-wrap { overflow-x: auto; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 20;
   max-width: calc(100% - 32px); background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 14px; font-weight: 700; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
 .toast.bad { background: var(--bad); color: #fff; }
@@ -360,6 +409,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
       <button type="button" role="tab" data-tab="orders" aria-selected="true">受け取り</button>
       <button type="button" role="tab" data-tab="products" aria-selected="false">商品</button>
       <button type="button" role="tab" data-tab="survey" aria-selected="false">アンケート</button>
+      <button type="button" role="tab" data-tab="event" aria-selected="false">イベント</button>
       <button type="button" role="tab" data-tab="settings" aria-selected="false">設定</button>
     </div>
     <section class="asec" id="ad-orders">
@@ -381,12 +431,14 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
       <div class="asec" id="ad-plist"></div>
     </section>
     <section class="asec" id="ad-survey" hidden></section>
+    <section class="asec" id="ad-event" hidden></section>
     <section class="asec" id="ad-settings" hidden></section>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <div id="main" hidden>
   <div id="banner"></div>
+  <section class="panel event" id="event" hidden></section>
   <div class="pickup"><span class="yen">PayPay・現金</span><p id="pickup">代金は受け取りのときに PayPay か現金でお願いします。</p></div>
 
   <div id="ticket"></div>
@@ -425,6 +477,20 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
   // Apps Script から直接表示されたときは google.script.run で話す
   const GAS = typeof google !== "undefined" && google.script && google.script.run ? google.script.run : null;
   const DEMO = !API && !GAS;
+
+  // このスマホの ID（ログインイベントのポイントを数えるため。名前ではない）
+  const UID = (() => {
+    try {
+      let v = localStorage.getItem("gummy-uid");
+      if (!/^[A-Za-z0-9]{16,40}$/.test(v || "")) {
+        const abc = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+        const r = new Uint32Array(24); crypto.getRandomValues(r);
+        v = Array.from(r, (x) => abc[x % abc.length]).join("");
+        localStorage.setItem("gummy-uid", v);
+      }
+      return v;
+    } catch (_) { return ""; }
+  })();
 
   // ---- インスタ・LINE などのアプリの中のブラウザで開いたとき ----
   // Apps Script から出すときは、Apps Script がこのページの URL に書きかえる。GitHub Pages などではこのページ自身の URL
@@ -490,6 +556,8 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     return el;
   }
   const yen = (n) => (Number(n) || 0).toLocaleString("ja-JP") + "円";
+  // 中身を入れかえる（null や false は入れない）
+  function put(el, ...kids) { el.replaceChildren(...kids.flat().filter((k) => k != null && k !== false)); }
   const pwStore = {
     get() { try { return localStorage.getItem("gummy-pw") || ""; } catch (_) { return ""; } },
     set(v) { try { v ? localStorage.setItem("gummy-pw", v) : localStorage.removeItem("gummy-pw"); } catch (_) {} },
@@ -502,7 +570,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
   // パスワードはURLに出ないように、いつも POST の本文で送る。
   // text/plain にすると、Apps Script でも余計な事前確認なしで送れる。
   async function api(_method, payload) {
-    const body = { ...payload, pw: S.pw };
+    const body = { ...payload, pw: S.pw, uid: UID };
     let d;
     if (GAS) {
       d = await new Promise((res, rej) => GAS.withSuccessHandler(res).withFailureHandler(rej).api(body));
@@ -517,7 +585,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
   function showView(v) { // "loading" | "gate" | "main" | "alogin" | "admin"
     S.view = v;
     for (const id of ["loading", "gate", "main", "alogin", "admin"]) $(id).hidden = id !== v;
-    if (v === "main") setTimeout(maybeShowNotice, 0);
+    if (v === "main") setTimeout(() => { maybeEvent(); maybeShowNotice(); }, 0);
   }
   function lock(text) {
     S.pw = ""; pwStore.set("");
@@ -585,7 +653,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
         h("div", { class: "boom", text: "OPEN!" })),
       h("button", { type: "button", class: "skip" }, "スキップ"));
     let ended = false;
-    const end = () => { if (ended) return; ended = true; ov.remove(); main.classList.remove("emerge"); setTimeout(maybeShowNotice, 250); };
+    const end = () => { if (ended) return; ended = true; ov.remove(); main.classList.remove("emerge"); setTimeout(() => { maybeEvent(); maybeShowNotice(); }, 250); };
     ov.addEventListener("click", end);
     main.classList.add("emerge");
     document.body.append(ov);
@@ -616,6 +684,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
   }
   function maybeShowNotice() {
     if (!S.noticePending || S.view !== "main" || document.querySelector(".opening")) return;
+    if (maybeEvent()) return; // ルーレットが先。とじたあとにお知らせを出す
     S.noticePending = false;
     const items = S.products.filter((p) => S.newIds.has(p.id));
     if (!items.length) return;
@@ -640,6 +709,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     S.settings = d.settings || S.settings;
     S.products = d.products || [];
     S.survey = d.survey || null;
+    S.event = d.event || null;
     S.loaded = true;
     checkNewProducts();
     // 在庫が減ったら、選んでいた個数もそれ以下にする
@@ -669,7 +739,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     else if (S.error) b.append(h("div", { class: "notice bad" }, "予約の情報を読み込めませんでした。通信を確認してください。 ", h("button", { type: "button", class: "btn ghost sm", onclick: loadCatalog }, "もう一度読み込む")));
     else if (S.loaded && s.open === false) b.append(h("div", { class: "notice warn", text: "いまは予約を受け付けていません。" }));
 
-    renderGrid(); renderTotal(); renderTicket(); renderSurvey();
+    renderGrid(); renderTotal(); renderTicket(); renderSurvey(); renderEvent();
     const lim = Number(s.limit) || 0;
     $("limitnote").textContent = (lim ? `1回の予約で ${lim} 個まで選べます。` : "") + "受け取りのときは、予約した名前を伝えてください。";
   }
@@ -770,6 +840,159 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     } finally { S.busy = false; await loadCatalog(); }
   }
 
+  /* ---- ログインイベント（1日1回ルーレット） ---- */
+  const RULE_TEXT = "ニックネームに下ネタや、人がいやな気持ちになることば・禁止ワードを使った場合は、運営が無効にして消します（ポイントもなくなり、そのスマホからは参加できなくなります）。";
+  const evSkip = {
+    get() { try { return localStorage.getItem("gummy-ev-skip") || ""; } catch (_) { return ""; } },
+    set(v) { try { localStorage.setItem("gummy-ev-skip", v); } catch (_) {} },
+  };
+  function mdw(day) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day || ""); if (!m) return day || "";
+    const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    return `${+m[2]}/${+m[3]}（${"日月火水木金土"[d.getUTCDay()]}）`;
+  }
+  const evMe = () => (S.event && S.event.me) || null;
+  const evJoined = () => !!(evMe() && evMe().joined);
+  const evCanSpin = () => { const m = evMe(); return !!(m && m.joined && (!m.spunToday || m.bonusLeft)); };
+
+  function renderEvent() {
+    const box = $("event"), ev = S.event;
+    box.hidden = !ev || DEMO;
+    if (box.hidden) { box.replaceChildren(); return; }
+    const me = evMe();
+    const state = ev.active ? h("span", { class: "pill ok", text: "開催中" }) : ev.ended ? h("span", { class: "pill bad", text: "終了" }) : h("span", { class: "pill warn", text: "もうすぐ" });
+    let mine;
+    if (me && me.banned) {
+      mine = h("p", { class: "small", text: "このスマホの参加は、運営が無効にしました。" });
+    } else if (ev.active && evJoined()) {
+      const left = (me.spunToday ? 0 : 1) + (me.bonusLeft ? 1 : 0);
+      mine = h("div", { class: "mine" },
+        h("div", {}, h("div", { class: "small muted", text: `${me.nick} さんのポイント` }),
+          h("div", { class: "pts" }, String(me.points), h("small", { text: me.rank ? `pt・いま ${me.rank} 位` : "pt" }))),
+        left ? h("button", { type: "button", class: "btn go", onclick: () => openRoulette() }, me.spunToday ? "ボーナスで回す" : "今日のルーレットを回す")
+             : h("span", { class: "small muted", text: me.bonusGot ? "今日はもう回しました。また明日！" : "今日は回しました。グミを受け取ると、もう1回回せます！" }));
+    } else if (ev.active) {
+      mine = h("div", { class: "mine" }, h("span", { text: "毎日ルーレットを回して、ポイントをためよう！" }),
+        h("button", { type: "button", class: "btn go", onclick: () => openJoin() }, "参加する"));
+    } else if (ev.ended) {
+      mine = h("p", { class: "small", text: "イベントは終わりました。参加してくれてありがとう！" + (me && me.joined && me.rank ? `（${me.nick} さんは ${me.rank} 位でした）` : "") });
+    } else {
+      mine = h("p", { class: "small", text: `${mdw(ev.start)} から始まります。` });
+    }
+    put(box, 
+      h("div", { class: "ehead" }, h("h2", {}, ev.name + " ", state), h("span", { class: "period", text: `${mdw(ev.start)} 〜 ${mdw(ev.end)}` })),
+      h("div", { class: "prize" }, "期間中にいちばんポイントが多い人に ", h("b", { text: ev.prize || "プレゼント" }), "！"),
+      h("p", { class: "small muted", text: "1日1回、サイトを開くとルーレットで 1〜5 ポイント。グミを受け取った日は、もう1回回せます。" }),
+      mine,
+      ev.ranking && ev.ranking.length
+        ? h("div", { class: "asec", style: "gap:6px" }, h("strong", { text: ev.ended ? "結果" : `ランキング（${ev.players}人参加）` }),
+            h("ol", { class: "rank" }, ev.ranking.map((r) => h("li", { class: r.me ? "me" : "" }, h("span", { class: "no", text: String(r.rank) }), h("span", { class: "nk", text: r.nick }), h("span", { class: "pt", text: `${r.points} pt` })))))
+        : null,
+      h("p", { class: "small muted", text: "同じポイントのときは、先にそのポイントになった人が上です。" + RULE_TEXT }));
+  }
+
+  // サイトを開いたときに、回せるならルーレットを出す。出したら true
+  function maybeEvent() {
+    if (document.querySelector(".evmodal")) return true;
+    const ev = S.event;
+    if (!ev || !ev.active || DEMO || S.view !== "main" || document.querySelector(".opening")) return false;
+    const me = evMe();
+    if (me && me.banned) return false;
+    if (evCanSpin()) { if (S.evAsked === "spin") return false; S.evAsked = "spin"; openRoulette(); return true; }
+    if (!evJoined() && evSkip.get() !== ev.today && !S.evAsked) { S.evAsked = "join"; openJoin(); return true; }
+    return false;
+  }
+  function closeEvModal() {
+    document.querySelector(".evmodal")?.remove();
+    renderEvent();
+    setTimeout(() => { maybeShowNotice(); maybeAskSurvey(); }, 200);
+  }
+  function evModal(...kids) {
+    document.querySelector(".evmodal")?.remove();
+    const m = h("div", { class: "evmodal", role: "dialog", "aria-modal": "true" }, h("div", { class: "evcard" }, ...kids));
+    document.body.append(m);
+    return m;
+  }
+
+  function openJoin() {
+    const ev = S.event; if (!ev) return;
+    const me = evMe();
+    const last = S.last || {};
+    const nick = h("input", { type: "text", id: "ev-nick", maxlength: "12", placeholder: "例：グミ大好き", value: (me && me.nick) || "" });
+    const name = h("input", { type: "text", id: "ev-name", maxlength: "40", autocomplete: "name", placeholder: "例：山田 花子", value: $("f-name").value || last.name || "" });
+    const klass = h("input", { type: "text", id: "ev-klass", maxlength: "20", placeholder: "例：2年3組", value: $("f-klass").value || last.klass || "" });
+    const msgBox = h("div", { "aria-live": "polite" });
+    const go = h("button", { type: "submit", class: "btn go" }, "参加してルーレットを回す");
+    const form = h("form", { class: "asec", style: "gap:10px", novalidate: true, onsubmit: async (e) => {
+        e.preventDefault();
+        if (!nick.value.trim()) { msgBox.replaceChildren(h("div", { class: "notice bad", text: "ニックネームを入れてください。" })); return; }
+        if (!name.value.trim()) { msgBox.replaceChildren(h("div", { class: "notice bad", text: "名前を入れてください。" })); return; }
+        go.disabled = true;
+        try {
+          const d = await api("POST", { action: "eventJoin", nick: nick.value.trim(), name: name.value.trim(), klass: klass.value.trim() });
+          if (d.ok) { S.event = d.event; renderEvent(); if (evCanSpin()) openRoulette(); else closeEvModal(); return; }
+          const t = { banned: "このスマホの参加は、運営が無効にしました。", event_closed: "イベントは開催していません。", busy: "混み合っています。もう一度押してください。" }[d.error] || "参加できませんでした。もう一度押してください。";
+          msgBox.replaceChildren(h("div", { class: "notice bad", text: t }));
+        } catch (_) { msgBox.replaceChildren(h("div", { class: "notice bad", text: "通信を確認して、もう一度押してください。" })); }
+        finally { go.disabled = false; }
+      } },
+      h("label", { class: "f" }, "ニックネーム（ランキングに出ます）", nick),
+      h("label", { class: "f" }, "名前（1位の人にグミを渡すためだけに使います。ほかの人には見えません）", name),
+      h("label", { class: "f" }, "クラス", klass),
+      h("p", { class: "small", style: "text-align:left;color:var(--bad)", text: RULE_TEXT }),
+      msgBox,
+      h("div", { class: "btns" }, go,
+        h("button", { type: "button", class: "btn ghost", onclick: () => { evSkip.set(ev.today); closeEvModal(); } }, "今日は参加しない")));
+    evModal(
+      h("h2", { text: `${ev.name} 開催中！` }),
+      h("p", { text: `${mdw(ev.start)}〜${mdw(ev.end)}、毎日1回ルーレットで 1〜5 ポイント。いちばんポイントが多い人に「${ev.prize || "プレゼント"}」！` }),
+      form);
+  }
+
+  function openRoulette() {
+    const ev = S.event, me = evMe(); if (!ev || !me) return;
+    const bonus = me.spunToday && me.bonusLeft;
+    const wheel = h("div", { class: "wheel" }, [1, 2, 3, 4, 5].map((n, i) => h("span", { style: `--a:${i * 72 + 36}deg`, text: String(n) })));
+    const result = h("div", { class: "asec", style: "gap:8px;min-height:84px;align-items:center;justify-content:center", "aria-live": "polite" },
+      h("p", { class: "small muted", text: "回しています…" }));
+    const closeBtn = h("button", { type: "button", class: "btn ghost", disabled: true, onclick: closeEvModal }, "とじる");
+    evModal(
+      h("h2", { text: bonus ? "グミを受け取ってくれてありがとう！" : "今日のルーレット" }),
+      h("p", { class: "small muted", text: bonus ? "ボーナスでもう1回！" : `${me.nick} さん、1〜5ポイントが当たります` }),
+      h("div", { class: "wheelbox" }, h("div", { class: "pin" }), wheel, h("div", { class: "hub", text: "SPIN" })),
+      result,
+      h("div", { class: "btns" }, closeBtn));
+    let turned = 0;
+    const show = (els) => { put(result, ...els); closeBtn.disabled = false; };
+    (async () => {
+      await new Promise((r) => setTimeout(r, 450));
+      wheel.style.transition = "transform 1.2s linear"; wheel.style.transform = "rotate(720deg)"; turned = 720; // 待っているあいだも回す
+      let d;
+      try { d = await api("POST", { action: "eventSpin" }); } catch (_) { d = null; }
+      if (!d || !d.ok) {
+        wheel.style.transition = ""; wheel.style.transform = "";
+        if (d && d.event) { S.event = d.event; }
+        const t = !d ? "通信を確認して、あとでもう一度ためしてください。" : { already: "今日はもう回しました。また明日！", banned: "このスマホの参加は、運営が無効にしました。", event_closed: "イベントは開催していません。", not_joined: "先に参加してください。" }[d.error] || "回せませんでした。あとでもう一度ためしてください。";
+        show([h("p", { text: t })]);
+        return;
+      }
+      const gain = d.gain;
+      const center = (gain - 1) * 72 + 36;
+      const jitter = Math.random() * 40 - 20;
+      const target = turned + 360 * 4 + (360 - center) + jitter;
+      wheel.style.transition = "transform 3.6s cubic-bezier(.15,.85,.25,1)";
+      wheel.style.transform = `rotate(${target}deg)`;
+      await new Promise((r) => setTimeout(r, window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches ? 50 : 3700));
+      S.event = d.event;
+      const m2 = evMe();
+      show([h("div", { class: "gain", text: `+${gain} ポイント！` }),
+        h("p", {}, `合計 ${m2.points} ポイント` + (m2.rank ? `・いま ${m2.rank} 位` : "")),
+        m2.bonusLeft ? h("p", { class: "small muted", text: "まだボーナスで回せます！" }) : (!m2.bonusGot ? h("p", { class: "small muted", text: "グミを受け取った日は、もう1回回せます。" }) : null)]);
+      if (m2.bonusLeft) S.evAsked = "";
+      renderEvent();
+    })();
+  }
+
   /* ---- アンケート ---- */
   const surveyStore = {
     get() { try { return localStorage.getItem("gummy-survey") || ""; } catch (_) { return ""; } },
@@ -814,7 +1037,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     });
     form.append(h("div", { id: "s-msg", "aria-live": "polite" }),
       h("div", { class: "btns", style: "justify-content:flex-end" }, h("button", { type: "submit", class: "btn", id: "s-btn" }, "アンケートを送る")));
-    box.replaceChildren(
+    put(box, 
       h("div", { class: "shead" }, h("span", { class: "star", "aria-hidden": "true", text: "✦" }), h("h2", { text: sv.title || "アンケート" })),
       sv.intro ? h("p", { class: "small muted", text: sv.intro }) : null,
       form);
@@ -842,7 +1065,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
   }
   // 予約が終わった人に、アンケートに答えるようにすすめる
   function maybeAskSurvey() {
-    if (!S.surveyAsk || !surveyOpen() || S.view !== "main") return;
+    if (!S.surveyAsk || !surveyOpen() || S.view !== "main" || document.querySelector(".evmodal")) return;
     S.surveyAsk = false;
     document.querySelector(".newsheet")?.remove();
     const sheet = h("div", { class: "newsheet", role: "dialog", "aria-label": "アンケートのお願い", style: "border-color:#9B5CF0;box-shadow:0 6px 0 #6B2FC0, 0 18px 40px rgba(60,20,120,.3)" },
@@ -931,12 +1154,13 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     }
     if (!bring.childElementCount) bring.append(h("span", { text: "商品がありません" }));
     for (const b of document.querySelectorAll(".atabs button")) b.setAttribute("aria-selected", String(b.dataset.tab === A.tab));
-    $("ad-orders").hidden = A.tab !== "orders"; $("ad-products").hidden = A.tab !== "products"; $("ad-settings").hidden = A.tab !== "settings"; $("ad-survey").hidden = A.tab !== "survey";
+    $("ad-orders").hidden = A.tab !== "orders"; $("ad-products").hidden = A.tab !== "products"; $("ad-settings").hidden = A.tab !== "settings"; $("ad-survey").hidden = A.tab !== "survey"; $("ad-event").hidden = A.tab !== "event";
     for (const b of document.querySelectorAll("#ad-filter button")) b.setAttribute("aria-pressed", String(b.dataset.f === A.filter));
     if (A.tab === "orders") renderOrders();
     if (A.tab === "products") renderProducts();
     if (A.tab === "settings") renderSettings();
     if (A.tab === "survey") renderSurveyAdmin();
+    if (A.tab === "event") renderEventAdmin();
     renderAdminBusy();
   }
 
@@ -1079,7 +1303,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     const st = A.data.settings;
     const d = A.sdraft || (A.sdraft = { title: st.title, limit: st.limit, pickup: st.pickup, password: st.password, adminPassword: st.adminPassword });
     const set = (k) => (ev) => { d[k] = ev.target.value; };
-    const box = $("ad-settings"); box.replaceChildren(
+    const box = $("ad-settings"); put(box, 
       h("div", { class: "panel openbox" },
         h("div", {}, h("div", { class: "small muted", text: "いまの状態" }), h("div", { class: "state", text: st.open ? "予約を受け付けています" : "受付を終わりにしています" })),
         h("button", { type: "button", class: st.open ? "btn danger" : "btn", onclick: () => adminCall("adminSaveSettings", { settings: { open: !st.open } }) }, st.open ? "受付を終わりにする" : "受付をはじめる")),
@@ -1204,7 +1428,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     });
 
     const resetInput = h("input", { type: "text", placeholder: "リセット", autocomplete: "off", "aria-label": "確認のための文字" });
-    box.replaceChildren(
+    put(box, 
       head, titleForm,
       h("div", { class: "row2" }, h("h3", { text: "質問" }),
         h("button", { type: "button", class: "btn sm", onclick: () => { A.qdrafts.__new = { id: "__new", text: "", type: "choice", options: [], optionsText: "", required: false, active: true }; renderSurveyAdmin(); } }, "＋ 質問を追加")),
@@ -1220,6 +1444,75 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
             if (resetInput.value.trim() !== "リセット") { toast("「リセット」と入力してから押してください。", true); return; }
             adminCall("adminSurveyReset", { confirm: "リセット" });
           } }, "回答を全部消す"))));
+    renderAdminBusy();
+  }
+
+
+  /* ---- 管理画面：ログインイベント ---- */
+  A.edraft = null;
+  function renderEventAdmin() {
+    const box = $("ad-event");
+    const ev = A.data.event;
+    if (!ev) { box.replaceChildren(h("div", { class: "empty", text: "Apps Script を新しいまとめ版に貼りかえると使えます。" })); return; }
+    const d = A.edraft || (A.edraft = { eventName: ev.name, eventStart: ev.start, eventEnd: ev.end, eventPrize: ev.prize });
+    const set = (k) => (e) => { d[k] = e.target.value; };
+    const state = !ev.on ? "イベントは止めています" : ev.active ? "開催中です" : ev.ended ? "終わりました" : "まだ始まっていません";
+    const top = ev.players[0];
+    const ties = top ? ev.players.filter((p) => p.points === top.points).length : 0;
+    const table = ev.players.length
+      ? h("div", { class: "ev-wrap" }, h("table", { class: "ev-table" },
+          h("thead", {}, h("tr", {}, ["順位", "ニックネーム", "ポイント", "回数", "名前", "クラス", ""].map((t) => h("th", { text: t })))),
+          h("tbody", {}, ev.players.map((p) => {
+            const k = "ban:" + p.row;
+            const act = A.confirm === k
+              ? h("div", { class: "btns", style: "flex-wrap:nowrap" },
+                  h("button", { type: "button", class: "btn danger sm", onclick: () => { A.confirm = null; adminCall("adminEventBan", { row: p.row, nick: p.nick }); } }, "無効にする"),
+                  h("button", { type: "button", class: "btn ghost sm", onclick: () => { A.confirm = null; renderEventAdmin(); } }, "やめる"))
+              : h("button", { type: "button", class: "linkbtn", onclick: () => { A.confirm = k; renderEventAdmin(); } }, "無効にする");
+            return h("tr", { class: p.rank === 1 ? "top" : "" },
+              h("td", { class: "n", text: String(p.rank) }), h("td", { text: p.nick }),
+              h("td", { class: "n", text: String(p.points) }), h("td", { class: "n", text: String(p.spins) }),
+              h("td", { text: p.name }), h("td", { text: p.klass }), h("td", {}, act));
+          }))))
+      : h("div", { class: "empty", text: "まだ参加した人はいません。" });
+    const resetInput = h("input", { type: "text", placeholder: "リセット", autocomplete: "off", "aria-label": "確認のための文字" });
+    put(box, 
+      h("div", { class: "panel openbox" },
+        h("div", {}, h("div", { class: "small muted", text: "いまの状態" }), h("div", { class: "state", text: state }),
+          h("div", { class: "small muted", text: `今日 ${mdw(ev.today)}・参加 ${ev.players.length} 人` })),
+        h("button", { type: "button", class: ev.on ? "btn danger" : "btn", onclick: () => adminCall("adminSaveSettings", { settings: { eventOn: !ev.on } }) }, ev.on ? "イベントを止める" : "イベントを開く")),
+      top ? h("div", { class: "panel", style: "border-color:#FFD23F" },
+        h("h3", { text: ev.ended ? "1位（グミを渡す人）" : "いまの1位" }),
+        h("p", { style: "font-weight:700" }, `${top.nick}（${top.name}${top.klass ? "・" + top.klass : ""}）`, h("span", { class: "muted", text: `　${top.points} ポイント` })),
+        ties > 1 ? h("p", { class: "small muted", text: `同じポイントの人が ${ties} 人います。先にそのポイントになった人を上にしています。` }) : null) : null,
+      h("h3", { text: "ランキング（全員）" }),
+      h("p", { class: "small muted", text: "ニックネームが下ネタや禁止ワードの人は「無効にする」を押すと、ランキングから消えて、そのスマホからは参加し直せなくなります。" }),
+      table,
+      ev.banned && ev.banned.length ? h("div", { class: "panel" },
+        h("h3", { text: `無効にした人（${ev.banned.length}人）` }),
+        h("ul", { class: "texts" }, ev.banned.map((p) => h("li", {}, `${p.nick}（${p.name}${p.klass ? "・" + p.klass : ""}）${p.points}pt　`,
+          h("button", { type: "button", class: "linkbtn", onclick: () => adminCall("adminEventUnban", { row: p.row, nick: p.nick }) }, "もとにもどす"))))) : null,
+      h("form", { class: "panel stitle", onsubmit: async (e) => {
+          e.preventDefault();
+          const r = await adminCall("adminSaveSettings", { settings: { ...d } });
+          if (r && r.ok) { A.edraft = null; renderAdmin(); }
+        } },
+        h("h3", { text: "イベントの設定" }),
+        h("label", { class: "f" }, "イベントの名前", h("input", { type: "text", maxlength: "40", value: d.eventName, oninput: set("eventName") })),
+        h("div", { class: "grid2", style: "display:grid;grid-template-columns:1fr 1fr;gap:10px" },
+          h("label", { class: "f" }, "開始日", h("input", { type: "date", value: d.eventStart, oninput: set("eventStart"), style: "font:500 16px var(--font-body);padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%" })),
+          h("label", { class: "f" }, "終了日（この日まで）", h("input", { type: "date", value: d.eventEnd, oninput: set("eventEnd"), style: "font:500 16px var(--font-body);padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%" }))),
+        h("label", { class: "f" }, "1位の賞品", h("input", { type: "text", maxlength: "60", value: d.eventPrize, oninput: set("eventPrize") })),
+        h("div", { class: "btns", style: "justify-content:flex-end" }, h("button", { type: "submit", class: "btn sm" }, "保存"))),
+      h("div", { class: "panel danger" },
+        h("h3", { text: "ポイントを全部消す" }),
+        h("p", { class: "small muted", text: "ためしに参加したデータを消すときに使います。参加した人も全部消えます。" }),
+        h("label", { class: "f" }, "消すときは「リセット」と入力", resetInput),
+        h("div", { class: "btns", style: "justify-content:flex-end" },
+          h("button", { type: "button", class: "btn danger", onclick: () => {
+            if (resetInput.value.trim() !== "リセット") { toast("「リセット」と入力してから押してください。", true); return; }
+            adminCall("adminEventReset", { confirm: "リセット" });
+          } }, "ポイントを全部消す"))));
     renderAdminBusy();
   }
 
