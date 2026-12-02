@@ -604,7 +604,8 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
   // パスワードはURLに出ないように、いつも POST の本文で送る。
   // text/plain にすると、Apps Script でも余計な事前確認なしで送れる。
   async function api(_method, payload) {
-    const body = { ...payload, pw: S.pw, uid: UID };
+    // uid はこのスマホの ID。管理画面が「送り先の生徒」として uid を渡したときは、そちらを使う
+    const body = { uid: UID, ...payload, pw: S.pw };
     let d;
     if (GAS) {
       d = await new Promise((res, rej) => GAS.withSuccessHandler(res).withFailureHandler(rej).api(body));
