@@ -351,6 +351,24 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
 .ev-table td.n { text-align: right; font-variant-numeric: tabular-nums; }
 .ev-table tr.top td { background: rgba(255, 210, 63, .18); font-weight: 700; }
 .ev-wrap { overflow-x: auto; }
+/* ---------- メッセージ ---------- */
+.chat { border: 3px solid #9B5CF0; }
+.chat .chead { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.chat .chead h2 { display: flex; align-items: center; gap: 8px; }
+.badge { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: #E0245E; color: #fff; font: 800 12px var(--font-display); }
+.msgs { display: flex; flex-direction: column; gap: 8px; max-height: 50vh; overflow-y: auto; padding: 6px 2px; overscroll-behavior: contain; }
+.bubble { max-width: 82%; padding: 9px 13px; border-radius: 16px; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
+.bubble.me { align-self: flex-end; background: #9B5CF0; color: #fff; border-bottom-right-radius: 4px; }
+.bubble.them { align-self: flex-start; background: var(--sunk); color: var(--ink); border-bottom-left-radius: 4px; }
+.bubble .meta { display: block; font-size: 11px; opacity: .75; margin-top: 3px; }
+.bubble.del { font-style: italic; opacity: .6; }
+.bubble .delbtn { background: none; border: 0; color: inherit; text-decoration: underline; font-size: 11px; cursor: pointer; padding: 0 0 0 8px; opacity: .85; }
+.composer { display: flex; gap: 8px; align-items: flex-end; }
+.composer textarea { flex: 1; min-width: 0; font: 500 16px var(--font-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-height: 46px; max-height: 140px; resize: vertical; }
+.composer .btn { background: #9B5CF0; color: #fff; flex: none; }
+.thread-item { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; text-align: left; font: inherit; color: inherit; width: 100%; }
+.thread-item.unread { border-color: #E0245E; box-shadow: 0 0 0 2px rgba(224, 36, 94, .15); }
+.thread-item .last { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 20;
   max-width: calc(100% - 32px); background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 14px; font-weight: 700; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
 .toast.bad { background: var(--bad); color: #fff; }
@@ -408,6 +426,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     <div class="atabs" role="tablist">
       <button type="button" role="tab" data-tab="orders" aria-selected="true">受け取り</button>
       <button type="button" role="tab" data-tab="products" aria-selected="false">商品</button>
+      <button type="button" role="tab" data-tab="chat" aria-selected="false" id="tab-chat">メッセージ</button>
       <button type="button" role="tab" data-tab="survey" aria-selected="false">アンケート</button>
       <button type="button" role="tab" data-tab="event" aria-selected="false">イベント</button>
       <button type="button" role="tab" data-tab="settings" aria-selected="false">設定</button>
@@ -430,6 +449,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
         <button type="button" class="btn sm" id="ad-padd">＋ 商品を追加</button></div>
       <div class="asec" id="ad-plist"></div>
     </section>
+    <section class="asec" id="ad-chat" hidden></section>
     <section class="asec" id="ad-survey" hidden></section>
     <section class="asec" id="ad-event" hidden></section>
     <section class="asec" id="ad-settings" hidden></section>
@@ -442,6 +462,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
   <div class="pickup"><span class="yen">PayPay・現金</span><p id="pickup">代金は受け取りのときに PayPay か現金でお願いします。</p></div>
 
   <div id="ticket"></div>
+  <section class="panel chat" id="chat" hidden></section>
 
   <div class="grid" id="grid"><div class="empty">商品を読み込んでいます…</div></div>
 
@@ -683,6 +704,9 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     if (S.newIds.size) { S.noticePending = true; maybeShowNotice(); }
   }
   function maybeShowNotice() {
+    if (S.chat && S.chat.unread && !S.chatToasted && S.view === "main" && !document.querySelector(".opening") && !document.querySelector(".evmodal")) {
+      S.chatToasted = true; toast("運営からメッセージが届いています。「運営とメッセージ」を見てね。");
+    }
     if (!S.noticePending || S.view !== "main" || document.querySelector(".opening")) return;
     if (maybeEvent()) return; // ルーレットが先。とじたあとにお知らせを出す
     S.noticePending = false;
@@ -710,6 +734,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     S.products = d.products || [];
     S.survey = d.survey || null;
     S.event = d.event || null;
+    S.chat = d.chat || null;
     S.loaded = true;
     checkNewProducts();
     // 在庫が減ったら、選んでいた個数もそれ以下にする
@@ -739,7 +764,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     else if (S.error) b.append(h("div", { class: "notice bad" }, "予約の情報を読み込めませんでした。通信を確認してください。 ", h("button", { type: "button", class: "btn ghost sm", onclick: loadCatalog }, "もう一度読み込む")));
     else if (S.loaded && s.open === false) b.append(h("div", { class: "notice warn", text: "いまは予約を受け付けていません。" }));
 
-    renderGrid(); renderTotal(); renderTicket(); renderSurvey(); renderEvent();
+    renderGrid(); renderTotal(); renderTicket(); renderSurvey(); renderEvent(); renderChat();
     const lim = Number(s.limit) || 0;
     $("limitnote").textContent = (lim ? `1回の予約で ${lim} 個まで選べます。` : "") + "受け取りのときは、予約した名前を伝えてください。";
   }
@@ -838,6 +863,74 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     } catch (_) {
       msg("formmsg", "bad", "予約を送れませんでした。通信を確認して、もう一度押してください。");
     } finally { S.busy = false; await loadCatalog(); }
+  }
+
+  /* ---- メッセージ（運営と 1 対 1。受け取りが終わるまで） ---- */
+  const CHAT_RULE = "グミの受け取りまでの連絡に使ってください。住所や電話番号などは書かないでね。悪口や迷惑なメッセージは運営が消して、送れなくすることがあります。";
+  let chatTimer = 0;
+  const fmtTime = (t) => t ? new Date(t).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+  function renderChat() {
+    const box = $("chat"), c = S.chat;
+    box.hidden = !c || DEMO;
+    if (box.hidden) { box.replaceChildren(); stopChatPoll(); return; }
+    if (!box.firstChild) {
+      box.append(
+        h("div", { class: "chead" }, h("h2", { id: "chat-title" }), h("button", { type: "button", class: "btn ghost sm", id: "chat-toggle", onclick: toggleChat })),
+        h("p", { class: "small muted", id: "chat-note" }),
+        h("div", { id: "chat-body", hidden: true },
+          h("div", { class: "msgs", id: "chat-msgs", "aria-live": "polite" }),
+          h("div", { id: "chat-state" }),
+          h("form", { class: "composer", id: "chat-form", novalidate: true, onsubmit: sendChat },
+            h("textarea", { id: "chat-text", maxlength: "300", rows: "1", placeholder: "メッセージを書く（300文字まで）", "aria-label": "メッセージ" }),
+            h("button", { type: "submit", class: "btn", id: "chat-send" }, "送る")),
+          h("p", { class: "small muted", text: CHAT_RULE })));
+    }
+    put($("chat-title"), "運営とメッセージ", c.unread && !S.chatOpen ? h("span", { class: "badge", text: String(c.unread) }) : null);
+    $("chat-toggle").textContent = S.chatOpen ? "とじる" : "ひらく";
+    $("chat-note").textContent = c.open ? "受け取りが終わるまで、運営に連絡できます。" : "受け取りが終わったので、メッセージは終わりです。";
+    $("chat-body").hidden = !S.chatOpen;
+  }
+  function renderChatBody() {
+    const list = $("chat-msgs"); if (!list) return;
+    const atBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 40;
+    const ms = S.msgs || [];
+    put(list, ms.length ? ms.map((m) => h("div", { class: "bubble " + (m.from === "me" ? "me" : "them") + (m.deleted ? " del" : "") },
+        m.deleted ? "（運営が消したメッセージ）" : m.text, h("span", { class: "meta", text: (m.from === "me" ? "あなた" : "運営") + "・" + fmtTime(m.at) })))
+      : [h("p", { class: "small muted", style: "text-align:center", text: "まだメッセージはありません。" })]);
+    if (atBottom || S.msgScroll) { list.scrollTop = list.scrollHeight; S.msgScroll = false; }
+    const can = S.chat && S.chat.open && !S.chatBlocked;
+    $("chat-form").hidden = !can;
+    put($("chat-state"), !S.chat ? null : S.chatBlocked ? h("div", { class: "notice bad", text: "運営が、このスマホからのメッセージを止めています。" })
+      : !S.chat.open ? h("div", { class: "notice warn", text: "受け取りが終わったので、メッセージは送れません。" }) : null);
+  }
+  function toggleChat() {
+    S.chatOpen = !S.chatOpen;
+    renderChat();
+    if (S.chatOpen) { S.msgScroll = true; loadChat(); startChatPoll(); } else stopChatPoll();
+  }
+  async function loadChat() {
+    try {
+      const d = await api("POST", { action: "msgList" });
+      if (!d.ok) return;
+      S.msgs = d.messages; S.chatBlocked = d.blocked;
+      if (S.chat) { S.chat.open = d.open; S.chat.unread = 0; }
+      renderChat(); renderChatBody();
+    } catch (_) {}
+  }
+  function startChatPoll() { stopChatPoll(); chatTimer = setInterval(() => { if (document.visibilityState === "visible" && S.chatOpen && S.view === "main") loadChat(); }, 15000); }
+  function stopChatPoll() { clearInterval(chatTimer); chatTimer = 0; }
+  async function sendChat(ev) {
+    ev.preventDefault();
+    const ta = $("chat-text"), text = ta.value.trim();
+    if (!text) return;
+    $("chat-send").disabled = true;
+    try {
+      const d = await api("POST", { action: "msgSend", text });
+      if (d.ok) { ta.value = ""; S.msgs = d.messages; S.msgScroll = true; renderChatBody(); }
+      else toast({ closed: "受け取りが終わったので、メッセージは送れません。", blocked: "このスマホからはメッセージを送れません。", too_fast: "少し待ってから送ってください。", too_many: "今日はもうたくさん送りました。また明日送ってください。", empty: "メッセージを書いてください。" }[d.error] || "送れませんでした。もう一度押してください。", true);
+      if (d.error === "closed" || d.error === "blocked") loadChat();
+    } catch (e) { if (!(e && e.error === "password")) toast("送れませんでした。通信を確認してください。", true); }
+    finally { $("chat-send").disabled = false; }
   }
 
   /* ---- ログインイベント（1日1回ルーレット） ---- */
@@ -1154,13 +1247,16 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     }
     if (!bring.childElementCount) bring.append(h("span", { text: "商品がありません" }));
     for (const b of document.querySelectorAll(".atabs button")) b.setAttribute("aria-selected", String(b.dataset.tab === A.tab));
-    $("ad-orders").hidden = A.tab !== "orders"; $("ad-products").hidden = A.tab !== "products"; $("ad-settings").hidden = A.tab !== "settings"; $("ad-survey").hidden = A.tab !== "survey"; $("ad-event").hidden = A.tab !== "event";
+    $("ad-orders").hidden = A.tab !== "orders"; $("ad-products").hidden = A.tab !== "products"; $("ad-settings").hidden = A.tab !== "settings"; $("ad-survey").hidden = A.tab !== "survey"; $("ad-event").hidden = A.tab !== "event"; $("ad-chat").hidden = A.tab !== "chat";
     for (const b of document.querySelectorAll("#ad-filter button")) b.setAttribute("aria-pressed", String(b.dataset.f === A.filter));
     if (A.tab === "orders") renderOrders();
     if (A.tab === "products") renderProducts();
     if (A.tab === "settings") renderSettings();
     if (A.tab === "survey") renderSurveyAdmin();
     if (A.tab === "event") renderEventAdmin();
+    if (A.tab === "chat") renderChatAdmin();
+    const unread = ((A.data.chat || []).reduce((a, t) => a + (t.unread || 0), 0));
+    $("tab-chat").textContent = unread ? `メッセージ（${unread}）` : "メッセージ";
     renderAdminBusy();
   }
 
@@ -1515,6 +1611,98 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
           } }, "ポイントを全部消す"))));
     renderAdminBusy();
   }
+
+
+  /* ---- 管理画面：メッセージ ---- */
+  A.chatUid = ""; A.thread = null; A.mdraft = "";
+  let adminChatTimer = 0;
+  function renderChatAdmin() {
+    const box = $("ad-chat");
+    const threads = (A.data.chat || []).slice().sort((a, b) => (b.unread > 0) - (a.unread > 0) || b.lastAt - a.lastAt);
+    if (!A.chatUid) {
+      stopAdminChatPoll(); startAdminChatPoll();
+      put(box,
+        h("p", { class: "small muted", text: "予約してくれた人と、受け取りが終わるまでメッセージができます。新しいメッセージは15秒ごとに読みこみます。" }),
+        threads.length ? threads.map((t) => h("button", { type: "button", class: "thread-item" + (t.unread ? " unread" : ""), onclick: () => openThread(t.uid) },
+            h("div", { class: "row2" },
+              h("strong", { text: `${t.name}${t.klass ? "　" + t.klass : ""}` }),
+              h("span", { class: "btns", style: "gap:6px" },
+                t.unread ? h("span", { class: "badge", text: String(t.unread) }) : null,
+                t.blocked ? h("span", { class: "pill bad", text: "止めている" }) : null,
+                t.open ? h("span", { class: "pill warn", text: "受け取り前" }) : h("span", { class: "pill ok", text: "受け取り済み" }))),
+            h("span", { class: "last", text: t.lastText ? `${t.lastFrom === "shop" ? "運営：" : ""}${t.lastText}` : "まだメッセージはありません" })))
+          : h("div", { class: "empty", text: "まだ会話はありません。" }));
+      return;
+    }
+    if (!adminChatTimer) startAdminChatPoll();
+    const t = threads.find((x) => x.uid === A.chatUid) || { name: "", klass: "", open: false, blocked: false };
+    if (!box.querySelector("#ad-msgs") || box.dataset.uid !== A.chatUid) {
+      box.dataset.uid = A.chatUid;
+      put(box,
+        h("div", { class: "row2" },
+          h("button", { type: "button", class: "btn ghost sm", "data-keep": "1", onclick: () => { A.chatUid = ""; A.thread = null; A.confirm = null; renderChatAdmin(); } }, "← 一覧へ"),
+          h("span", { id: "ad-thread-pills" })),
+        h("h3", { id: "ad-thread-name" }),
+        h("div", { class: "panel", style: "padding:12px" }, h("div", { class: "msgs", id: "ad-msgs" })),
+        h("div", { id: "ad-thread-state" }),
+        h("form", { class: "composer", id: "ad-chat-form", novalidate: true, onsubmit: async (e) => {
+            e.preventDefault();
+            const ta = $("ad-chat-text"), text = ta.value.trim(); if (!text) return;
+            const r = await adminCall("adminMsgSend", { uid: A.chatUid, text });
+            if (r && r.ok) { ta.value = ""; A.mdraft = ""; A.msgScroll = true; await loadThread(); }
+          } },
+          h("textarea", { id: "ad-chat-text", maxlength: "300", rows: "2", placeholder: "返事を書く（300文字まで）", "aria-label": "返事", oninput: (e) => { A.mdraft = e.target.value; } }, A.mdraft),
+          h("button", { type: "submit", class: "btn" }, "送る")),
+        h("div", { class: "btns", style: "justify-content:flex-end" }, h("button", { type: "button", class: "linkbtn", id: "ad-block" })));
+    }
+    $("ad-thread-name").textContent = `${t.name}${t.klass ? "　" + t.klass : ""}`;
+    put($("ad-thread-pills"), t.blocked ? h("span", { class: "pill bad", text: "止めている" }) : null, " ", t.open ? h("span", { class: "pill warn", text: "受け取り前" }) : h("span", { class: "pill ok", text: "受け取り済み" }));
+    $("ad-chat-form").hidden = !t.open;
+    put($("ad-thread-state"), t.open ? null : h("div", { class: "notice warn", text: "受け取りが終わったので、メッセージは送れません。" }));
+    const blk = $("ad-block");
+    blk.textContent = t.blocked ? "この人がまた送れるようにする" : "この人がメッセージを送れないようにする";
+    blk.onclick = () => adminCall("adminMsgBlock", { uid: A.chatUid, block: !t.blocked });
+    renderThreadMsgs();
+    renderAdminBusy();
+  }
+  function renderThreadMsgs() {
+    const list = $("ad-msgs"); if (!list) return;
+    const atBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 40;
+    const ms = (A.thread && A.thread.messages) || [];
+    put(list, ms.length ? ms.map((m) => {
+      const k = "md:" + m.row;
+      return h("div", { class: "bubble " + (m.from === "shop" ? "me" : "them") + (m.deleted ? " del" : "") },
+        m.deleted ? "（消したメッセージ）" : m.text,
+        h("span", { class: "meta" }, (m.from === "shop" ? "運営" : "生徒") + "・" + fmtTime(m.at),
+          m.deleted ? null : A.confirm === k
+            ? [h("button", { type: "button", class: "delbtn", onclick: () => { A.confirm = null; adminCall("adminMsgDelete", { uid: A.chatUid, row: m.row }).then(loadThread); } }, "本当に消す"),
+               h("button", { type: "button", class: "delbtn", onclick: () => { A.confirm = null; renderThreadMsgs(); } }, "やめる")]
+            : h("button", { type: "button", class: "delbtn", onclick: () => { A.confirm = k; renderThreadMsgs(); } }, "消す")));
+    }) : [h("p", { class: "small muted", style: "text-align:center", text: "まだメッセージはありません。" })]);
+    if (atBottom || A.msgScroll) { list.scrollTop = list.scrollHeight; A.msgScroll = false; }
+  }
+  async function loadThread(quiet) {
+    if (!A.chatUid) return;
+    try {
+      const d = await api("POST", { action: "adminMsgList", apw: A.apw, uid: A.chatUid });
+      if (!d.ok) { if (!quiet) toast(d.message || "読みこめませんでした。", true); return; }
+      A.thread = d.thread; if (A.data) A.data.chat = d.chat;
+      if (A.tab === "chat" && S.view === "admin") {
+        renderChatAdmin();
+        const unread = (A.data.chat || []).reduce((a, x) => a + (x.unread || 0), 0);
+        $("tab-chat").textContent = unread ? `メッセージ（${unread}）` : "メッセージ";
+      }
+    } catch (_) { if (!quiet) toast("読みこめませんでした。通信を確認してください。", true); }
+  }
+  function openThread(uid) { A.chatUid = uid; A.thread = null; A.mdraft = ""; A.confirm = null; A.msgScroll = true; renderChatAdmin(); loadThread(); }
+  function startAdminChatPoll() {
+    stopAdminChatPoll();
+    adminChatTimer = setInterval(() => {
+      if (document.visibilityState !== "visible" || S.view !== "admin" || A.tab !== "chat" || A.busy) return;
+      if (A.chatUid) loadThread(true); else adminLoad(true);
+    }, 15000);
+  }
+  function stopAdminChatPoll() { clearInterval(adminChatTimer); adminChatTimer = 0; }
 
   for (const b of document.querySelectorAll(".admin-open")) b.addEventListener("click", openAdmin);
   $("alogin").addEventListener("submit", adminLogin);
