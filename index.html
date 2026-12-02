@@ -208,8 +208,8 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
 .inapp small { color: var(--muted); }
 /* ---------- 入ったときの演出：キラキラのグミ袋が開いて、サイトが出てくる ---------- */
 .opening { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; overflow: hidden; cursor: pointer;
-  background: radial-gradient(circle at 50% 45%, #FFF4FA, #FFE3F0 45%, #FFD3E6 100%);
-  animation: op-fade .45s ease 2.5s forwards; }
+  background: radial-gradient(circle at 50% 45%, #FFF4FA, #FFE3F0 45%, #FFD3E6 100%); }
+.opening.opened { animation: op-fade .45s ease 1.65s forwards; }
 .opening::before { content: ""; position: absolute; width: 220vmax; height: 220vmax; left: 50%; top: 45%; margin: -110vmax 0 0 -110vmax;
   background: repeating-conic-gradient(rgba(255,255,255,.75) 0deg 7deg, rgba(255,255,255,0) 7deg 18deg);
   animation: rays 7s linear infinite; opacity: .8; }
@@ -217,7 +217,12 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
   background-image: radial-gradient(circle, rgba(255,120,170,.35) 2px, transparent 3px), radial-gradient(circle, rgba(140,100,255,.28) 2px, transparent 3px);
   background-size: 46px 46px, 70px 70px; background-position: 0 0, 23px 35px; }
 .opening .stage { position: relative; z-index: 1; width: 230px; height: 300px; }
-.bag { position: absolute; inset: 0; animation: bag-in .6s cubic-bezier(.2, 1.5, .4, 1) both, bag-shake .42s ease-in-out .62s, bag-out .75s cubic-bezier(.5, 0, .9, .4) 1.8s forwards; }
+.bag { position: absolute; inset: 0; animation: bag-in .6s cubic-bezier(.2, 1.5, .4, 1) both, bag-idle 1.4s ease-in-out .6s infinite; }
+.opening.opened .bag { animation: bag-shake .3s ease-in-out both, bag-out .75s cubic-bezier(.5, 0, .9, .4) .85s forwards; }
+.tap-hint { position: absolute; z-index: 4; left: 50%; bottom: -64px; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+  font: 900 20px var(--font-display); color: #fff; background: #FF2F86; padding: 8px 18px; border-radius: 999px; box-shadow: 0 5px 0 #B0207A;
+  animation: hint-pulse 1s ease-in-out .7s infinite both; }
+.opening.opened .tap-hint { display: none; }
 .bag .body { position: absolute; left: 0; right: 0; top: 40px; bottom: 0; border-radius: 0 0 32px 32px; overflow: hidden;
   background: linear-gradient(120deg, #FF7EB6, #C58BFF, #7FD8FF, #8CF5C8, #FFE36E, #FF7EB6); background-size: 400% 400%;
   animation: holo 2.4s linear infinite;
@@ -228,7 +233,8 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
   background: linear-gradient(180deg, rgba(255,255,255,.8), rgba(255,255,255,0)); }
 .bag .strip { position: absolute; left: 0; right: 0; top: 0; height: 52px; border-radius: 22px 22px 0 0;
   background: linear-gradient(120deg, #FFB3D4, #D9B8FF, #A8E9FF); box-shadow: inset 0 0 0 4px rgba(255,255,255,.6);
-  animation: bag-tear .6s cubic-bezier(.3, 0, .6, 1) 1.02s forwards; transform-origin: 85% 100%; }
+  transform-origin: 85% 100%; }
+.opening.opened .bag .strip { animation: bag-tear .6s cubic-bezier(.3, 0, .6, 1) .08s forwards; }
 .bag .strip::after { content: ""; position: absolute; left: 12px; right: 12px; top: 22px; border-top: 3px dashed rgba(255,255,255,.95); }
 .bag .label { position: absolute; z-index: 1; left: 20px; right: 20px; top: 88px; padding: 16px 10px 14px; border-radius: 26px; background: #FFFFFF; text-align: center;
   border: 4px solid #FF4F99; box-shadow: 0 7px 0 #B0207A; display: flex; flex-direction: column; gap: 6px; align-items: center; transform: rotate(-3deg); }
@@ -248,20 +254,27 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     radial-gradient(circle at 26% 55%, rgba(255,255,255,.8) 0 2%, transparent 3%),
     radial-gradient(ellipse 30% 20% at 34% 26%, rgba(255,255,255,.7), transparent 70%),
     radial-gradient(circle at 70% 85%, rgba(0,0,0,.18), transparent 55%), var(--g);
-  animation: og-pop 1.15s cubic-bezier(.2, .9, .3, 1) var(--d, 1.2s) forwards; }
+}
+.opening.opened .og { animation: og-pop 1.15s cubic-bezier(.2, .9, .3, 1) calc(var(--d, 1.2s) - 1s) forwards; }
 .spark { position: absolute; z-index: 3; left: 50%; top: 60px; width: 14px; height: 14px; margin-left: -7px; opacity: 0; background: var(--g, #FFE36E);
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: og-pop 1s ease-out var(--d, 1.15s) forwards; }
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.opening.opened .spark { animation: og-pop 1s ease-out calc(var(--d, 1.15s) - 1s) forwards; }
 .confetti { position: absolute; z-index: 3; left: 50%; top: 60px; width: 8px; height: 14px; margin-left: -4px; border-radius: 2px; opacity: 0; background: var(--g);
-  animation: og-pop 1.2s ease-out var(--d, 1.15s) forwards; }
+}
+.opening.opened .confetti { animation: og-pop 1.2s ease-out calc(var(--d, 1.15s) - 1s) forwards; }
 .boom { position: absolute; z-index: 4; left: 50%; top: -20px; transform: translateX(-50%) scale(0) rotate(-8deg); opacity: 0;
   font: 900 46px var(--font-display); color: #FFE36E; -webkit-text-stroke: 3px #FF2F86; paint-order: stroke fill; text-shadow: 0 5px 0 #B0207A; letter-spacing: .04em;
-  animation: boom .9s cubic-bezier(.2, 1.6, .4, 1) 1.05s forwards; white-space: nowrap; }
+  white-space: nowrap; }
+.opening.opened .boom { animation: boom .9s cubic-bezier(.2, 1.6, .4, 1) .1s forwards; }
 .opening .skip { position: absolute; z-index: 5; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   background: rgba(255,255,255,.75); border: 0; border-radius: 999px; padding: 6px 14px; color: #8A3A6A; font: 700 13px var(--font-body); cursor: pointer; }
-.wrap.emerge { position: relative; z-index: 60; pointer-events: none; transform-origin: 50% 0; animation: emerge 1s cubic-bezier(.2, .9, .25, 1) 1.75s both; }
+.wrap.emerge { position: relative; z-index: 60; pointer-events: none; transform-origin: 50% 0; opacity: 0; transform: translateY(32vh) scale(.45); }
+.wrap.emerge.go { animation: emerge 1s cubic-bezier(.2, .9, .25, 1) .8s both; }
 @keyframes rays { to { transform: rotate(360deg); } }
 @keyframes holo { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
 @keyframes twinkle { 0%, 100% { transform: scale(.4) rotate(0deg); opacity: .2; } 50% { transform: scale(1.15) rotate(25deg); opacity: 1; } }
+@keyframes bag-idle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-3deg) translateY(-4px); } 75% { transform: rotate(3deg) translateY(-4px); } }
+@keyframes hint-pulse { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.08); } }
 @keyframes bag-in { from { transform: translateY(-70vh) rotate(-8deg); } to { transform: none; } }
 @keyframes bag-shake { 0%, 100% { transform: none; } 20% { transform: rotate(-5deg) scale(1.03); } 45% { transform: rotate(5deg) scale(1.03); } 70% { transform: rotate(-3deg); } }
 @keyframes bag-tear { 0% { transform: none; } 25% { transform: translate(6px, -4px) rotate(4deg); } 100% { transform: translate(170px, -190px) rotate(38deg); opacity: 0; } }
@@ -275,7 +288,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
   100% { opacity: 1; transform: translateX(-50%) translateY(-30px) scale(1) rotate(-6deg); } }
 @keyframes emerge { from { opacity: 0; transform: translateY(32vh) scale(.45); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
 @keyframes op-fade { to { opacity: 0; visibility: hidden; } }
-@media (prefers-reduced-motion: reduce) { .opening { display: none; } .wrap.emerge { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .opening { display: none; } .wrap.emerge, .wrap.emerge.go { animation: none; opacity: 1; transform: none; } }
 .survey { border: 3px solid #C58BFF; }
 .survey .shead { display: flex; gap: 10px; align-items: center; }
 .survey .shead .star { color: #C58BFF; font-size: 22px; line-height: 1; }
@@ -671,14 +684,63 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
               h("span", { class: "mini" }, ["#9B5CF0", "#FFD23F", "#4CD07D", "#3BB6F5"].map((c) => h("i", { style: `--g:${c}` }))))),
           h("div", { class: "strip" })),
         twinkles,
-        h("div", { class: "boom", text: "OPEN!" })),
+        h("div", { class: "boom", text: "OPEN!" }),
+        h("div", { class: "tap-hint", text: "タップして開けよう！" })),
       h("button", { type: "button", class: "skip" }, "スキップ"));
-    let ended = false;
-    const end = () => { if (ended) return; ended = true; ov.remove(); main.classList.remove("emerge"); setTimeout(() => { maybeEvent(); maybeShowNotice(); }, 250); };
-    ov.addEventListener("click", end);
+    let ended = false, opened = false, autoTimer = 0;
+    const end = () => {
+      if (ended) return; ended = true; clearTimeout(autoTimer);
+      ov.remove(); main.classList.remove("emerge", "go");
+      setTimeout(() => { maybeEvent(); maybeShowNotice(); }, 250);
+    };
+    // 袋を開ける。タップで開けたときだけ効果音を鳴らす（スマホは、タップしないと音を出せない）
+    const doOpen = (withSound) => {
+      if (opened) return; opened = true; clearTimeout(autoTimer);
+      ov.classList.add("opened"); main.classList.add("go");
+      if (withSound) playOpenSound();
+      setTimeout(end, 2150);
+    };
+    ov.addEventListener("click", (e) => {
+      if (e.target.closest(".skip")) { end(); return; }
+      if (!opened) doOpen(true); else end();
+    });
     main.classList.add("emerge");
     document.body.append(ov);
-    setTimeout(end, 3000);
+    autoTimer = setTimeout(() => doOpen(false), 3500); // タップしなかったら、音なしで自動で開く
+  }
+
+  // 袋を開ける効果音（音のファイルは使わず、その場で作る）：ビリッ → ポンッ → キラキラ
+  function playOpenSound() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ac = S.audio || (S.audio = new AC());
+      if (ac.state === "suspended") ac.resume();
+      const t = ac.currentTime + 0.02;
+      const out = ac.createGain(); out.gain.value = 0.55; out.connect(ac.destination);
+      // ビリッ：ざらざらした雑音を、高くなっていくフィルターに通す
+      const len = Math.floor(ac.sampleRate * 0.34), buf = ac.createBuffer(1, len, ac.sampleRate), ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const x = i / len, grit = Math.random() < 0.18 ? 1 : 0.3;
+        ch[i] = (Math.random() * 2 - 1) * grit * (1 - x) * Math.min(1, x * 30);
+      }
+      const rip = ac.createBufferSource(); rip.buffer = buf;
+      const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 0.8;
+      bp.frequency.setValueAtTime(1500, t); bp.frequency.linearRampToValueAtTime(4200, t + 0.32);
+      rip.connect(bp); bp.connect(out); rip.start(t);
+      // ポンッ：高い音から低い音へ一気に下げる
+      const pop = ac.createOscillator(), pg = ac.createGain();
+      pop.type = "sine"; pop.frequency.setValueAtTime(760, t + 0.3); pop.frequency.exponentialRampToValueAtTime(150, t + 0.44);
+      pg.gain.setValueAtTime(0.0001, t + 0.3); pg.gain.exponentialRampToValueAtTime(0.9, t + 0.315); pg.gain.exponentialRampToValueAtTime(0.0001, t + 0.48);
+      pop.connect(pg); pg.connect(out); pop.start(t + 0.29); pop.stop(t + 0.52);
+      // キラキラ：高い音を少しずつずらして 5 つ
+      [1568, 2093, 2637, 3136, 4186].forEach((f, i) => {
+        const st = t + 0.44 + i * 0.07, o = ac.createOscillator(), g = ac.createGain();
+        o.type = "triangle"; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(0.22, st + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, st + 0.3);
+        o.connect(g); g.connect(out); o.start(st); o.stop(st + 0.34);
+      });
+    } catch (_) { /* 音が出せないときは何もしない */ }
   }
 
   /* ---- 新しく追加された商品のお知らせ ---- */
