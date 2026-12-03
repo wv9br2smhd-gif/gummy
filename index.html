@@ -708,11 +708,9 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       <button type="button" role="tab" data-tab="orders" aria-selected="true">受け取り</button>
       <button type="button" role="tab" data-tab="products" aria-selected="false">商品</button>
       <button type="button" role="tab" data-tab="chat" aria-selected="false" id="tab-chat">メッセージ</button>
-      <button type="button" role="tab" data-tab="gacha" aria-selected="false">ガチャ</button>
-      <button type="button" role="tab" data-tab="dig" aria-selected="false">穴掘り</button>
       <button type="button" role="tab" data-tab="review" aria-selected="false">レビュー</button>
       <button type="button" role="tab" data-tab="survey" aria-selected="false">アンケート</button>
-      <button type="button" role="tab" data-tab="event" aria-selected="false">イベント</button>
+      <button type="button" role="tab" data-tab="event" aria-selected="false" id="tab-event">イベント</button>
       <button type="button" role="tab" data-tab="settings" aria-selected="false">設定</button>
     </div>
     <section class="asec" id="ad-orders">
@@ -735,10 +733,11 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     </section>
     <section class="asec" id="ad-chat" hidden></section>
     <section class="asec" id="ad-review" hidden></section>
-    <section class="asec" id="ad-gacha" hidden></section>
-    <section class="asec" id="ad-dig" hidden></section>
     <section class="asec" id="ad-survey" hidden></section>
+    <div class="evtabs" id="ad-evtabs" role="tablist" hidden></div>
     <section class="asec" id="ad-event" hidden></section>
+    <section class="asec" id="ad-dig" hidden></section>
+    <section class="asec" id="ad-gacha" hidden></section>
     <section class="asec" id="ad-settings" hidden></section>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -2006,7 +2005,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   }
 
   /* ================= 管理画面 ================= */
-  const A = { apw: "", data: null, tab: "orders", filter: "reserved", q: "", confirm: null, busy: false, drafts: {}, sdraft: null, sel: new Map() };
+  const A = { apw: "", data: null, tab: "orders", filter: "reserved", q: "", confirm: null, busy: false, drafts: {}, sdraft: null, sel: new Map(), evTab: "roulette" };
   const okey = (o) => o.row + ":" + o.no;
   const apwStore = {
     get() { try { return localStorage.getItem("gummy-admin") || ""; } catch (_) { return ""; } },
@@ -2082,17 +2081,22 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     }
     if (!bring.childElementCount) bring.append(h("span", { text: "商品がありません" }));
     for (const b of document.querySelectorAll(".atabs button")) b.setAttribute("aria-selected", String(b.dataset.tab === A.tab));
-    $("ad-orders").hidden = A.tab !== "orders"; $("ad-products").hidden = A.tab !== "products"; $("ad-settings").hidden = A.tab !== "settings"; $("ad-survey").hidden = A.tab !== "survey"; $("ad-event").hidden = A.tab !== "event"; $("ad-chat").hidden = A.tab !== "chat"; $("ad-review").hidden = A.tab !== "review"; $("ad-gacha").hidden = A.tab !== "gacha"; $("ad-dig").hidden = A.tab !== "dig";
+    $("ad-orders").hidden = A.tab !== "orders"; $("ad-products").hidden = A.tab !== "products"; $("ad-settings").hidden = A.tab !== "settings"; $("ad-survey").hidden = A.tab !== "survey"; const evOn = A.tab === "event"; $("ad-event").hidden = !evOn || A.evTab !== "roulette"; $("ad-chat").hidden = A.tab !== "chat"; $("ad-review").hidden = A.tab !== "review"; $("ad-gacha").hidden = !evOn || A.evTab !== "gacha"; $("ad-dig").hidden = !evOn || A.evTab !== "dig";
+    const digPend = ((A.data.dig && A.data.dig.invites) || []).filter((x) => x.status === "pending" || x.status === "cap").length;
+    const evBox = $("ad-evtabs"); evBox.hidden = !evOn;
+    put(evBox, [["roulette", "ルーレット", 0], ["dig", "穴掘り", digPend], ["gacha", "ガチャ", 0]].map(([id, label, n]) => h("button", { type: "button", role: "tab", class: "et-" + id, "aria-selected": String(A.evTab === id),
+      onclick: () => { A.evTab = id; renderAdmin(); } }, label, n ? h("span", { class: "badge", text: String(n) }) : null)));
+    $("tab-event").textContent = digPend ? `イベント（${digPend}）` : "イベント";
     for (const b of document.querySelectorAll("#ad-filter button")) b.setAttribute("aria-pressed", String(b.dataset.f === A.filter));
     if (A.tab === "orders") renderOrders();
     if (A.tab === "products") renderProducts();
     if (A.tab === "settings") renderSettings();
     if (A.tab === "survey") renderSurveyAdmin();
-    if (A.tab === "event") renderEventAdmin();
+    if (evOn && A.evTab === "roulette") renderEventAdmin();
     if (A.tab === "chat") renderChatAdmin();
     if (A.tab === "review") renderReviewAdmin();
-    if (A.tab === "gacha") renderGachaAdmin();
-    if (A.tab === "dig") renderDigAdmin();
+    if (evOn && A.evTab === "gacha") renderGachaAdmin();
+    if (evOn && A.evTab === "dig") renderDigAdmin();
     const unread = ((A.data.chat || []).reduce((a, t) => a + (t.unread || 0), 0));
     $("tab-chat").textContent = unread ? `メッセージ（${unread}）` : "メッセージ";
     renderAdminBusy();
