@@ -563,6 +563,8 @@ header.top .gummy.big { width: 70px; height: 64px; }
 .evtabs button[aria-selected="true"] { color: #fff; transform: translateY(1px); box-shadow: 0 2px 0 var(--edge); }
 .evtabs .et-roulette[aria-selected="true"] { background: var(--pop-purple); }
 .evtabs .et-dig[aria-selected="true"] { background: #A0612B; }
+.evtabs .et-gacha[aria-selected="true"] { background: linear-gradient(120deg, #FF8A00, #FFD23F); color: #2B1340; }
+.evtabs button { padding: 10px 6px; font-size: 15px; white-space: nowrap; }
 .evtabs .badge { position: absolute; top: -9px; right: -6px; border: 2px solid var(--edge); }
 .pnav .p-gacha[aria-current="page"] { background: linear-gradient(120deg, #FF8A00, #FFD23F); color: #2B1340; }
 .pnav .p-event[aria-current="page"] { background: var(--pop-purple); }
@@ -770,11 +772,11 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     </form>
   </div>
 
-  <div class="page" data-page="gacha" hidden><section class="panel gacha" id="gacha"></section></div>
   <div class="page" data-page="event" hidden>
     <div class="evtabs" id="evtabs" role="tablist" aria-label="イベント"></div>
     <section class="panel event" id="event" hidden></section>
     <section class="panel dig" id="dig" hidden></section>
+    <section class="panel gacha" id="gacha" hidden></section>
   </div>
   <div class="page" data-page="review" hidden><section class="panel reviews" id="reviews"></section></div>
   <div class="page" data-page="survey" hidden><section class="panel survey" id="survey" hidden></section></div>
@@ -1250,8 +1252,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   function pagesAvailable() {
     return [
       ["shop", "グミ", true],
-      ["gacha", "ガチャ", !!S.gacha],
-      ["event", "イベント", !!S.event || !!S.dig],
+      ["event", "イベント", !!S.event || !!S.dig || !!S.gacha],
       ["review", "レビュー", !!S.reviews && S.products.length > 0],
       ["survey", "アンケート", !!(S.survey && S.survey.questions && S.survey.questions.length)],
       ["chat", "メッセージ", !!S.chat],
@@ -1261,10 +1262,11 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   S.evTab = "";
   function renderEvTabs() {
     const box = $("evtabs"); if (!box) return;
-    const tabs = [["roulette", "ルーレット", !!S.event, evCanSpin()], ["dig", "穴掘り", !!S.dig, digCan() || digSpins() > 0]].filter((t) => t[2]);
+    const tabs = [["roulette", "ルーレット", !!S.event, evCanSpin()], ["dig", "穴掘り", !!S.dig, digCan() || digSpins() > 0], ["gacha", "ガチャ", !!S.gacha, false]].filter((t) => t[2]);
     if (!tabs.some((t) => t[0] === S.evTab)) S.evTab = tabs.length ? (tabs.find((t) => t[3]) || tabs[0])[0] : "";
     $("event").hidden = !S.event || S.evTab !== "roulette";
     $("dig").hidden = !S.dig || S.evTab !== "dig";
+    $("gacha").hidden = !S.gacha || S.evTab !== "gacha";
     put(box, tabs.length > 1 ? tabs.map(([id, label, , todo]) => h("button", { type: "button", role: "tab", class: "et-" + id, "aria-selected": String(S.evTab === id),
       onclick: () => { S.evTab = id; S.digSel = -1; renderEvTabs(); } }, label, todo ? h("span", { class: "badge", text: "!" }) : null)) : []);
     box.hidden = tabs.length < 2;
@@ -1784,7 +1786,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
 
   function renderEvent() {
     const box = $("event"), ev = S.event;
-    box.hidden = !ev || DEMO || S.evTab === "dig";
+    box.hidden = !ev || DEMO || (S.evTab && S.evTab !== "roulette");
     if (box.hidden) { box.replaceChildren(); return; }
     const me = evMe();
     const state = ev.active ? h("span", { class: "pill ok", text: "開催中" }) : ev.ended ? h("span", { class: "pill bad", text: "終了" }) : h("span", { class: "pill warn", text: "もうすぐ" });
