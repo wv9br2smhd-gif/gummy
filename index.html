@@ -478,6 +478,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
 .dig-meter i { display: block; height: 100%; background: repeating-linear-gradient(45deg, #C8874D 0 8px, #A0612B 8px 16px); }
 .dig-stats { display: flex; flex-wrap: wrap; gap: 8px; }
 .dig-stats span { background: var(--sunk); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 700; }
+.dig-stats .players { background: #A0612B; color: #fff; }
 .field { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; padding: 8px; border-radius: 16px; border: 3px solid var(--edge);
   background: linear-gradient(#7DCB5E, #7DCB5E 6px, #8B5A2B 6px); touch-action: manipulation; }
 .tile { aspect-ratio: 1; border: 0; border-radius: 6px; padding: 0; cursor: pointer; position: relative; overflow: hidden;
@@ -1375,7 +1376,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       h("div", { class: "dig-head" }, h("h2", { text: d.name }), h("span", { class: "gc-price", text: `${d.dug} / ${d.total} 掘った` })),
       h("div", { class: "dig-meter", "aria-hidden": "true" }, h("i", { style: `width:${(d.dug / d.total) * 100}%` })),
       h("p", { class: "small muted", text: `みんなで同じ地面を掘ります。1日1回、好きなマスを掘れます（グミを受け取った日はもう1回）。「${d.prize}」や ${d.couponYen}円引きクーポンがかくれています。` }),
-      h("div", { class: "dig-stats" }, h("span", { text: `残りのグミ ${d.gummyLeft}個` }), h("span", { text: `残りのクーポン ${d.couponLeft}枚` }),
+      h("div", { class: "dig-stats" }, h("span", { class: "players", text: `参加 ${d.players ?? 0}人` }), h("span", { text: `残りのグミ ${d.gummyLeft}個` }), h("span", { text: `残りのクーポン ${d.couponLeft}枚` }),
         S.coupons ? h("span", { text: `あなたのクーポン ${S.coupons.count}枚` }) : null,
         me && me.extra > 0 ? h("span", { text: `追加で掘れる ${me.extra}回` }) : null),
       status,
@@ -1438,32 +1439,30 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     const em = evMe ? evMe() : null;
     const nick = h("input", { type: "text", maxlength: "12", placeholder: "例：グミ探検隊", value: (em && em.nick) || "" });
     const name = h("input", { type: "text", maxlength: "40", autocomplete: "name", placeholder: "例：山田 花子", value: $("f-name").value || last.name || "" });
-    const klass = h("input", { type: "text", maxlength: "20", placeholder: "例：2年3組", value: $("f-klass").value || last.klass || "" });
     const code = h("input", { type: "text", maxlength: "12", placeholder: "例：GAB3CD", autocapitalize: "characters", autocomplete: "off" });
     const msgBox = h("div", { "aria-live": "polite" });
     const go = h("button", { type: "submit", class: "btn go" }, "参加して掘る");
     const close = () => m.remove();
     const m = h("div", { class: "evmodal", role: "dialog", "aria-modal": "true" }, h("div", { class: "evcard" },
       h("h2", { text: `${S.dig.name}に参加` }),
-      h("p", { text: "はじめての人は、ニックネームと名前を入れてね。" }),
+      h("p", { text: "はじめての人は、ニックネームと本名を入れてね。" }),
       h("form", { class: "asec", style: "gap:10px", novalidate: true, onsubmit: async (e) => {
           e.preventDefault();
-          if (!nick.value.trim() || !name.value.trim()) { msgBox.replaceChildren(h("div", { class: "notice bad", text: "ニックネームと名前を入れてください。" })); return; }
+          if (!nick.value.trim() || !name.value.trim()) { msgBox.replaceChildren(h("div", { class: "notice bad", text: "ニックネームと本名を入れてください。" })); return; }
           go.disabled = true;
           try {
-            const r = await api("POST", { action: "digJoin", nick: nick.value.trim(), name: name.value.trim(), klass: klass.value.trim(), code: code.value.trim() });
+            const r = await api("POST", { action: "digJoin", nick: nick.value.trim(), name: name.value.trim(), code: code.value.trim() });
             if (r.ok) { S.dig = r.dig; close(); renderDig(); if (code.value.trim()) toast("招待コードを受けつけました。運営が確認したら、ルーレットが回せます！"); doDig(S.digSel); return; }
             msgBox.replaceChildren(h("div", { class: "notice bad", text: {
               banned: "このスマホの参加は、運営が無効にしました。", closed: "いまは穴掘りイベントをしていません。",
               bad_code: "その招待コードは見つかりません。もう一度たしかめてね。", own_code: "自分の招待コードは使えません。",
-              not_new: "招待コードは、はじめて参加する人だけ使えます。", same_name: "招待した人と同じ名前では使えません。",
-              dup_name: "同じクラス・同じ名前の人がもう参加しています。", invite_off: "いまは招待はできません。コードを消して参加してね。" }[r.error] || "参加できませんでした。もう一度押してください。" }));
+              not_new: "招待コードは、はじめて参加する人だけ使えます。", same_name: "招待した人と同じ本名では使えません。",
+              dup_name: "同じ本名の人がもう参加しています。", invite_off: "いまは招待はできません。コードを消して参加してね。" }[r.error] || "参加できませんでした。もう一度押してください。" }));
           } catch (_) { msgBox.replaceChildren(h("div", { class: "notice bad", text: "通信を確認して、もう一度押してください。" })); }
           finally { go.disabled = false; }
         } },
         h("label", { class: "f" }, "ニックネーム（発見ログに出ます）", nick),
-        h("label", { class: "f" }, "名前（グミを渡すためだけに使います。ほかの人には見えません）", name),
-        h("label", { class: "f" }, "クラス", klass),
+        h("label", { class: "f" }, "本名（グミを渡すためだけに使います。ほかの人には見えません）", name),
         h("label", { class: "f" }, "招待コード（友だちにもらったら）", code),
         h("p", { class: "small", style: "text-align:left;color:var(--bad)", text: DIG_RULE }),
         msgBox,
@@ -1827,16 +1826,15 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     const last = S.last || {};
     const nick = h("input", { type: "text", id: "ev-nick", maxlength: "12", placeholder: "例：グミ大好き", value: (me && me.nick) || "" });
     const name = h("input", { type: "text", id: "ev-name", maxlength: "40", autocomplete: "name", placeholder: "例：山田 花子", value: $("f-name").value || last.name || "" });
-    const klass = h("input", { type: "text", id: "ev-klass", maxlength: "20", placeholder: "例：2年3組", value: $("f-klass").value || last.klass || "" });
     const msgBox = h("div", { "aria-live": "polite" });
     const go = h("button", { type: "submit", class: "btn go" }, "参加してルーレットを回す");
     const form = h("form", { class: "asec", style: "gap:10px", novalidate: true, onsubmit: async (e) => {
         e.preventDefault();
         if (!nick.value.trim()) { msgBox.replaceChildren(h("div", { class: "notice bad", text: "ニックネームを入れてください。" })); return; }
-        if (!name.value.trim()) { msgBox.replaceChildren(h("div", { class: "notice bad", text: "名前を入れてください。" })); return; }
+        if (!name.value.trim()) { msgBox.replaceChildren(h("div", { class: "notice bad", text: "本名を入れてください。" })); return; }
         go.disabled = true;
         try {
-          const d = await api("POST", { action: "eventJoin", nick: nick.value.trim(), name: name.value.trim(), klass: klass.value.trim() });
+          const d = await api("POST", { action: "eventJoin", nick: nick.value.trim(), name: name.value.trim() });
           if (d.ok) { S.event = d.event; renderEvent(); if (evCanSpin()) openRoulette(); else closeEvModal(); return; }
           const t = { banned: "このスマホの参加は、運営が無効にしました。", event_closed: "イベントは開催していません。", busy: "混み合っています。もう一度押してください。" }[d.error] || "参加できませんでした。もう一度押してください。";
           msgBox.replaceChildren(h("div", { class: "notice bad", text: t }));
@@ -1844,8 +1842,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         finally { go.disabled = false; }
       } },
       h("label", { class: "f" }, "ニックネーム（ランキングに出ます）", nick),
-      h("label", { class: "f" }, "名前（1位の人にグミを渡すためだけに使います。ほかの人には見えません）", name),
-      h("label", { class: "f" }, "クラス", klass),
+      h("label", { class: "f" }, "本名（1位の人にグミを渡すためだけに使います。ほかの人には見えません）", name),
       h("p", { class: "small", style: "text-align:left;color:var(--bad)", text: RULE_TEXT }),
       msgBox,
       h("div", { class: "btns" }, go,
@@ -2374,7 +2371,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     const ties = top ? ev.players.filter((p) => p.points === top.points).length : 0;
     const table = ev.players.length
       ? h("div", { class: "ev-wrap" }, h("table", { class: "ev-table" },
-          h("thead", {}, h("tr", {}, ["順位", "ニックネーム", "ポイント", "回数", "名前", "クラス", ""].map((t) => h("th", { text: t })))),
+          h("thead", {}, h("tr", {}, ["順位", "ニックネーム", "ポイント", "回数", "本名", ""].map((t) => h("th", { text: t })))),
           h("tbody", {}, ev.players.map((p) => {
             const k = "ban:" + p.row;
             const act = A.confirm === k
@@ -2385,7 +2382,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
             return h("tr", { class: p.rank === 1 ? "top" : "" },
               h("td", { class: "n", text: String(p.rank) }), h("td", { text: p.nick }),
               h("td", { class: "n", text: String(p.points) }), h("td", { class: "n", text: String(p.spins) }),
-              h("td", { text: p.name }), h("td", { text: p.klass }), h("td", {}, act));
+              h("td", { text: p.name }), h("td", {}, act));
           }))))
       : h("div", { class: "empty", text: "まだ参加した人はいません。" });
     const resetInput = h("input", { type: "text", placeholder: "リセット", autocomplete: "off", "aria-label": "確認のための文字" });
@@ -2624,11 +2621,11 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     const stLabel = { pending: ["warn", "確認待ち"], cap: ["warn", "上限"], approved: ["ok", "承認"], rejected: ["bad", "却下"] };
     const inviteList = h("div", { class: "asec", style: "gap:10px" },
       h("h3", { text: `招待（確認待ち ${pend.length}件）` }),
-      h("p", { class: "small muted", text: "招待コードで参加した人です。知らない名前や、同じ人が何回も参加していそうなものは「却下」してください。「承認」すると、2人ともルーレットを1回回せます（1〜5回追加で掘れる）。" }),
+      h("p", { class: "small muted", text: "招待コードで参加した人です。知らない本名や、同じ人が何回も参加していそうなものは「却下」してください。「承認」すると、2人ともルーレットを1回回せます（1〜5回追加で掘れる）。" }),
       inv.length ? inv.map((x) => h("div", { class: "ocard" + (x.status === "pending" || x.status === "cap" ? "" : " done") },
         h("div", { class: "row2" }, h("strong", { text: `${x.host.nick} → ${x.guest.nick}` }), h("span", { class: "pill " + stLabel[x.status][0], text: stLabel[x.status][1] })),
-        h("div", { class: "small" }, "招待した人：", h("b", { text: `${x.host.name}${x.host.klass ? "（" + x.host.klass + "）" : ""}` }), `　承認ずみ ${x.host.approved}人`),
-        h("div", { class: "small" }, "招待された人：", h("b", { text: `${x.guest.name}${x.guest.klass ? "（" + x.guest.klass + "）" : ""}` })),
+        h("div", { class: "small" }, "招待した人の本名：", h("b", { text: x.host.name }), `　承認ずみ ${x.host.approved}人`),
+        h("div", { class: "small" }, "招待された人の本名：", h("b", { text: x.guest.name })),
         h("div", { class: "small muted", text: fmtTime(x.at) }),
         x.status === "pending" || x.status === "cap" ? h("div", { class: "acts" },
           h("button", { type: "button", class: "btn cash", onclick: () => adminCall("adminInviteApprove", { row: x.row, nick: x.guest.nick }) }, "承認"),
@@ -2664,10 +2661,10 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       h("h3", { text: `参加した人（${g.people.length}人）` }),
       h("p", { class: "small muted", text: "ニックネームが下ネタや禁止ワードの人は「無効にする」を押すと、そのスマホからは掘れなくなります。グミが当たった人には「受け取り」タブに【穴掘り】の予約が入ります。" }),
       g.people.length ? h("div", { class: "ev-wrap" }, h("table", { class: "ev-table" },
-        h("thead", {}, h("tr", {}, ["ニックネーム", "掘った", "名前", "クラス", ""].map((t) => h("th", { text: t })))),
+        h("thead", {}, h("tr", {}, ["ニックネーム", "掘った", "本名", ""].map((t) => h("th", { text: t })))),
         h("tbody", {}, g.people.map((p) => {
           const k = "dban:" + p.row;
-          return h("tr", {}, h("td", { text: p.nick }), h("td", { class: "n", text: String(p.digs) }), h("td", { text: p.name }), h("td", { text: p.klass }),
+          return h("tr", {}, h("td", { text: p.nick }), h("td", { class: "n", text: String(p.digs) }), h("td", { text: p.name }),
             h("td", {}, A.confirm === k
               ? h("span", { class: "btns", style: "flex-wrap:nowrap" },
                   h("button", { type: "button", class: "btn danger sm", onclick: () => { A.confirm = null; adminCall("adminDigBan", { row: p.row, nick: p.nick }); } }, "無効にする"),
