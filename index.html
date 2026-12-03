@@ -49,6 +49,7 @@ header .stack { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .pickup { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start; }
 .pickup .yen { flex: none; white-space: nowrap; font: 800 13px var(--font-display); background: var(--accent); color: var(--accent-ink); border-radius: 8px; padding: 2px 8px; margin-top: 2px; }
 .pickup p { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+.pickup .contact { color: var(--muted); }
 .notice { border-radius: var(--r); padding: 12px 16px; font-size: 14px; }
 .notice.warn { background: var(--warn-bg); color: var(--warn); }
 .notice.bad { background: var(--bad-bg); color: var(--bad); }
@@ -740,7 +741,8 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   <div id="banner"></div>
 
   <div class="page" data-page="shop">
-    <div class="pickup"><span class="yen">PayPay・現金</span><p id="pickup">代金は受け取りのときに PayPay か現金でお願いします。</p></div>
+    <div class="pickup"><span class="yen">PayPay・現金</span><div class="asec" style="gap:6px;min-width:0"><p id="pickup">代金は受け取りのときに PayPay か現金でお願いします。</p>
+      <p class="small contact">連絡や質問のやりとりは、予約したあとに出る、このサイトの「メッセージ」でします（インスタのDMではありません）。</p></div></div>
     <div id="ticket"></div>
     <h2 class="sec"><span>グミをえらぶ</span></h2>
     <div class="grid" id="grid"><div class="empty">商品を読み込んでいます…</div></div>
@@ -1197,6 +1199,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     box.append(h("div", { class: "panel ticket" },
       h("h2", { text: "予約できました" }),
       h("p", {}, `${t.klass ? t.klass + "　" : ""}${t.name} さん、ありがとうございます。受け取りのときに、名前を伝えてください。`),
+      h("p", { class: "small" }, "連絡や質問は、上のメニューの ", h("button", { type: "button", class: "linkbtn", style: "padding:0;font-weight:700", onclick: () => { if (S.chat) goPage("chat"); else toast("少し待ってから、ページを開き直してください。"); } }, "「メッセージ」"), " でやりとりしてね（インスタのDMではありません）。"),
       h("p", { class: "small", text: t.summary }),
       h("div", { class: "total" }, h("span", { text: "受け取り時に払う金額" }), yen(t.total)),
       surveyOpen() ? h("div", { class: "survey-cta" }, h("span", { text: "アンケートにも答えてね！" }), h("button", { type: "button", class: "btn sm", onclick: goSurvey }, "アンケートに答える")) : null,
@@ -1344,6 +1347,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   }
 
   /* ---- 穴掘りイベント ---- */
+  const NAME_RULE = "イベントは本名で登録してね。本名でない登録（あだ名・うその名前など）は受け付けず、運営が無効にします。本名は運営（管理者）にしか表示されません。ほかの人に見えるのはニックネームだけです。";
   const DIG_RULE = "ニックネームに下ネタや、人がいやな気持ちになることば・禁止ワードを使った場合は、運営が無効にして消します（そのスマホからは掘れなくなります）。";
   S.digSel = -1;
   function digCan() { const m = S.dig && S.dig.me; return !!(S.dig && S.dig.dug < S.dig.total && (!m || (!m.banned && (!m.joined || !m.dugToday || m.bonusLeft || m.extra > 0)))); }
@@ -1384,7 +1388,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       d.finds.length ? h("div", { class: "asec", style: "gap:6px" }, h("h3", { class: "rv-h", text: "みんなの発見" }),
         h("div", { class: "dig-log" }, d.finds.map((f) => h("div", {}, h("b", { text: f.nick }), ` さんが${f.kind === "g" ? "グミ" : "クーポン"}を見つけた！`, h("span", { class: "muted small", text: `　${fmtTime(f.at)}` }))))) : null,
       inviteBox(me),
-      h("p", { class: "small muted", text: "グミが当たると予約に入り、受け取りのときにもらえます（0円）。クーポンは、次の予約で1枚使えます。" + DIG_RULE }));
+      h("p", { class: "small muted", text: "グミが当たると予約に入り、受け取りのときにもらえます（0円）。クーポンは、次の予約で1枚使えます。" + NAME_RULE + DIG_RULE }));
   }
   // 招待コード：友だちが参加して運営が確認すると、2 人ともルーレットで 1〜5 回追加で掘れる
   function inviteBox(me) {
@@ -1443,6 +1447,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     const m = h("div", { class: "evmodal", role: "dialog", "aria-modal": "true" }, h("div", { class: "evcard" },
       h("h2", { text: `${S.dig.name}に参加` }),
       h("p", { text: "はじめての人は、ニックネームと本名を入れてね。" }),
+      h("div", { class: "notice warn", style: "text-align:left", text: NAME_RULE }),
       h("form", { class: "asec", style: "gap:10px", novalidate: true, onsubmit: async (e) => {
           e.preventDefault();
           if (!nick.value.trim() || !name.value.trim()) { msgBox.replaceChildren(h("div", { class: "notice bad", text: "ニックネームと本名を入れてください。" })); return; }
@@ -1459,7 +1464,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
           finally { go.disabled = false; }
         } },
         h("label", { class: "f" }, "ニックネーム（発見ログに出ます）", nick),
-        h("label", { class: "f" }, "本名（グミを渡すためだけに使います。ほかの人には見えません）", name),
+        h("label", { class: "f" }, "本名（運営にだけ表示されます。グミを渡すために使います）", name),
         h("label", { class: "f" }, "招待コード（友だちにもらったら）", code),
         h("p", { class: "small", style: "text-align:left;color:var(--bad)", text: DIG_RULE }),
         msgBox,
@@ -1695,7 +1700,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     put($("chat-title"), "運営とメッセージ", c.unread && !S.chatOpen ? h("span", { class: "badge", text: String(c.unread) }) : null);
     $("chat-toggle").textContent = S.chatOpen ? "とじる" : "ひらく";
     $("chat-toggle").hidden = S.page === "chat";
-    $("chat-note").textContent = c.open ? "受け取りが終わるまで、運営に連絡できます。" : "受け取りが終わったので、メッセージは終わりです。";
+    $("chat-note").textContent = c.open ? "受け取りが終わるまで、運営に連絡できます。連絡や質問のやりとりは、インスタのDMではなく、ここでしてね。" : "受け取りが終わったので、メッセージは終わりです。";
     $("chat-body").hidden = !S.chatOpen;
   }
   function renderChatBody() {
@@ -1789,7 +1794,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         ? h("div", { class: "asec", style: "gap:6px" }, h("strong", { text: ev.ended ? "結果" : `ランキング（${ev.players}人参加）` }),
             h("ol", { class: "rank" }, ev.ranking.map((r) => h("li", { class: r.me ? "me" : "" }, h("span", { class: "no", text: String(r.rank) }), h("span", { class: "nk", text: r.nick }), h("span", { class: "pt", text: `${r.points} pt` })))))
         : null,
-      h("p", { class: "small muted", text: "同じポイントのときは、先にそのポイントになった人が上です。" + RULE_TEXT }));
+      h("p", { class: "small muted", text: "同じポイントのときは、先にそのポイントになった人が上です。" + NAME_RULE + RULE_TEXT }));
   }
 
   // サイトを開いたときに、回せるならルーレットを出す。出したら true
@@ -1837,7 +1842,8 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         finally { go.disabled = false; }
       } },
       h("label", { class: "f" }, "ニックネーム（ランキングに出ます）", nick),
-      h("label", { class: "f" }, "本名（1位の人にグミを渡すためだけに使います。ほかの人には見えません）", name),
+      h("label", { class: "f" }, "本名（運営にだけ表示されます。1位の人にグミを渡すために使います）", name),
+      h("div", { class: "notice warn", style: "text-align:left", text: NAME_RULE }),
       h("p", { class: "small", style: "text-align:left;color:var(--bad)", text: RULE_TEXT }),
       msgBox,
       h("div", { class: "btns" }, go,
@@ -2391,7 +2397,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         h("p", { style: "font-weight:700" }, `${top.nick}（${top.name}${top.klass ? "・" + top.klass : ""}）`, h("span", { class: "muted", text: `　${top.points} ポイント` })),
         ties > 1 ? h("p", { class: "small muted", text: `同じポイントの人が ${ties} 人います。先にそのポイントになった人を上にしています。` }) : null) : null,
       h("h3", { text: "ランキング（全員）" }),
-      h("p", { class: "small muted", text: "ニックネームが下ネタや禁止ワードの人は「無効にする」を押すと、ランキングから消えて、そのスマホからは参加し直せなくなります。" }),
+      h("p", { class: "small muted", text: "ニックネームが下ネタや禁止ワードの人や、本名で登録していない人は「無効にする」を押すと、ランキングから消えて、そのスマホからは参加し直せなくなります。" }),
       table,
       ev.banned && ev.banned.length ? h("div", { class: "panel" },
         h("h3", { text: `無効にした人（${ev.banned.length}人）` }),
@@ -2654,7 +2660,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       h("h3", { text: "見つけた人" }),
       g.finds.length ? h("ul", { class: "texts" }, g.finds.map((f) => h("li", {}, h("small", { text: fmtTime(f.at) }), `${f.nick} さん：${f.kind === "g" ? "グミ" : "クーポン"}`))) : h("div", { class: "empty", text: "まだ見つかっていません。" }),
       h("h3", { text: `参加した人（${g.people.length}人）` }),
-      h("p", { class: "small muted", text: "ニックネームが下ネタや禁止ワードの人は「無効にする」を押すと、そのスマホからは掘れなくなります。グミが当たった人には「受け取り」タブに【穴掘り】の予約が入ります。" }),
+      h("p", { class: "small muted", text: "ニックネームが下ネタや禁止ワードの人や、本名で登録していない人は「無効にする」を押すと、そのスマホからは掘れなくなります。グミが当たった人には「受け取り」タブに【穴掘り】の予約が入ります。" }),
       g.people.length ? h("div", { class: "ev-wrap" }, h("table", { class: "ev-table" },
         h("thead", {}, h("tr", {}, ["ニックネーム", "掘った", "本名", ""].map((t) => h("th", { text: t })))),
         h("tbody", {}, g.people.map((p) => {
