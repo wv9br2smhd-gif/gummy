@@ -6,7 +6,7 @@
 <title>グミ予約</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Noto+Sans+JP:wght@400;500;700&display=swap">
 <style>
 :root {
   --bg: #FBF6F8; --surface: #FFFFFF; --sunk: #F4ECF0; --ink: #2A1B2E; --muted: #76687B; --line: #E8DCE3;
@@ -385,6 +385,120 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 20;
   max-width: calc(100% - 32px); background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 14px; font-weight: 700; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
 .toast.bad { background: var(--bad); color: #fff; }
+
+/* =====================================================================
+   ポップなリニューアル：ステッカーみたいな太い枠と影、水玉の背景、キャンディ色
+   ===================================================================== */
+:root {
+  --bg: #FFF1F7; --surface: #FFFFFF; --sunk: #FFE6F1; --ink: #2B1340; --muted: #7C5F88; --line: #F2C6DB;
+  --accent: #FF3D8B; --accent-ink: #FFFFFF; --edge: #2B1340; --dot: rgba(255, 61, 139, .13);
+  --pop-pink: #FF3D8B; --pop-purple: #8E5CF7; --pop-yellow: #FFD23F; --pop-mint: #22C997; --pop-sky: #2FAEFF;
+  --font-pop: "Dela Gothic One", "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #190F24; --surface: #251637; --sunk: #2F1D46; --ink: #FFEFFA; --muted: #C9B2D9; --line: #4A3363;
+    --accent: #FF6AA8; --accent-ink: #1A0F24; --edge: #FFEFFA; --dot: rgba(255, 106, 168, .12); }
+}
+body { background-color: var(--bg); background-image: radial-gradient(var(--dot) 2.2px, transparent 2.8px); background-size: 22px 22px; }
+.wrap { gap: 18px; padding-bottom: 120px; }
+header.top { padding-top: 4px; }
+header.top h1 { font-family: var(--font-pop); font-weight: 400; font-size: clamp(30px, 8vw, 44px); letter-spacing: .02em; color: var(--ink); text-shadow: 3px 3px 0 var(--pop-yellow); }
+header.top .gummy.big { width: 70px; height: 64px; }
+
+/* 上のメニュー */
+.pnav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+  padding: 10px 2px; margin: -6px -2px 0; background: linear-gradient(var(--bg) 70%, transparent); }
+.pnav::-webkit-scrollbar { display: none; }
+.pnav button { position: relative; flex: none; border: 3px solid var(--edge); background: var(--surface); color: var(--ink); border-radius: 999px;
+  padding: 8px 16px; font: 900 15px var(--font-display); cursor: pointer; box-shadow: 0 3px 0 var(--edge); }
+.pnav button[aria-current="page"] { color: #fff; transform: translateY(1px); box-shadow: 0 2px 0 var(--edge); }
+.pnav .p-shop[aria-current="page"] { background: var(--pop-pink); }
+.pnav .p-event[aria-current="page"] { background: var(--pop-purple); }
+.pnav .p-review[aria-current="page"] { background: var(--pop-yellow); color: #2B1340; }
+.pnav .p-survey[aria-current="page"] { background: var(--pop-mint); }
+.pnav .p-chat[aria-current="page"] { background: var(--pop-sky); }
+.pnav .badge { position: absolute; top: -8px; right: -6px; border: 2px solid var(--edge); }
+.page { display: flex; flex-direction: column; gap: 18px; }
+
+/* カード・パネル */
+.panel, .pickup, .ocard, .pcard, .qcard, .stat { border: 3px solid var(--edge); border-radius: 22px; box-shadow: 5px 5px 0 var(--edge); }
+#form { box-shadow: 5px 5px 0 var(--pop-pink); }
+.panel.event { border: 3px solid var(--edge); background: var(--surface); box-shadow: 5px 5px 0 var(--pop-purple); }
+.panel.survey { border: 3px solid var(--edge); box-shadow: 5px 5px 0 var(--pop-mint); }
+.panel.chat { border: 3px solid var(--edge); box-shadow: 5px 5px 0 var(--pop-sky); }
+.panel.reviews { box-shadow: 5px 5px 0 var(--pop-yellow); }
+.panel.ticket { border-color: var(--edge); box-shadow: 5px 5px 0 var(--pop-pink); }
+h2 { font-weight: 900; }
+h2.sec { font-family: var(--font-pop); font-weight: 400; font-size: 24px; }
+h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%); padding: 0 4px; }
+@media (prefers-color-scheme: dark) { h2.sec span { background: linear-gradient(transparent 58%, var(--pop-purple) 58%); } }
+.pickup .yen { background: var(--pop-pink); color: #fff; border: 2px solid var(--edge); border-radius: 10px; }
+
+/* 商品カード */
+.grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px 14px; }
+.card { padding: 0; gap: 0; overflow: visible; border: 3px solid var(--edge); border-radius: 22px; box-shadow: 4px 4px 0 var(--edge); transition: transform .12s ease; }
+.card.picked { box-shadow: 4px 4px 0 var(--pop-pink); border-color: var(--pop-pink); }
+.card.is-new { box-shadow: 4px 4px 0 var(--pop-purple); }
+.card .newtag { top: -12px; left: 10px; border: 2px solid var(--edge); }
+.card.soldout { opacity: .6; }
+.ctop { position: relative; display: grid; place-items: center; aspect-ratio: 1 / .82; overflow: hidden; border-radius: 19px 19px 0 0; border-bottom: 3px solid var(--edge);
+  background: var(--sunk); background: radial-gradient(circle at 50% 62%, color-mix(in srgb, var(--g) 38%, #fff) 0 34%, color-mix(in srgb, var(--g) 16%, #fff) 35% 100%); }
+.ctop .gummy { width: 86px; height: 78px; }
+.ctop .photo { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; border-radius: 0; }
+.ctop .stock { position: absolute; top: 8px; right: 8px; background: var(--surface); color: var(--ink); border: 2px solid var(--edge); border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 700; }
+.ctop .stock.low b { color: var(--pop-pink); }
+.ctop .stock.pill { color: var(--bad); }
+.cbody { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.card .name { font: 900 16px/1.35 var(--font-display); }
+.card .desc { font-size: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rate { display: inline-flex; align-items: center; gap: 2px; background: none; border: 0; padding: 0; font: 700 12px var(--font-body); color: var(--muted); cursor: pointer; text-align: left; }
+.rate.none { cursor: default; font-weight: 500; }
+.stars { font-size: 13px; letter-spacing: 1px; line-height: 1; background: linear-gradient(90deg, #FFB800 var(--p, 0%), #E6D3DE var(--p, 0%)); -webkit-background-clip: text; background-clip: text; color: transparent; white-space: nowrap; }
+.stars.big { font-size: 22px; }
+.card .price { font: 900 22px var(--font-display); margin-top: auto; }
+.card .stepper { width: 100%; display: grid; grid-template-columns: 42px 1fr 42px; border: 3px solid var(--edge); border-radius: 999px; overflow: hidden; }
+.card .stepper button { width: auto; height: 38px; background: var(--sunk); }
+.card .stepper button:last-child { background: var(--pop-pink); color: #fff; }
+.card .stepper button:disabled { opacity: .35; }
+.card .stepper output { font-size: 18px; display: grid; place-items: center; background: var(--surface); }
+
+/* ボタン */
+.btn { border: 3px solid var(--edge); box-shadow: 0 4px 0 var(--edge); font-weight: 900; transition: transform .06s ease, box-shadow .06s ease; }
+.btn:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+.btn.ghost { background: var(--surface); color: var(--ink); border-color: var(--edge); }
+.btn.sm { box-shadow: 0 3px 0 var(--edge); }
+.linkbtn { color: var(--muted); }
+
+/* 下の「予約へすすむ」バー */
+.cartbar { position: fixed; z-index: 30; left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  max-width: 520px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--edge); color: var(--bg); border-radius: 22px; padding: 10px 10px 10px 18px; box-shadow: 0 8px 22px rgba(43, 19, 64, .35); animation: sheet-in .35s cubic-bezier(.2, 1.4, .4, 1) both; }
+.cartbar .cb-sum { display: flex; align-items: baseline; gap: 10px; font-variant-numeric: tabular-nums; }
+.cartbar .cb-sum b { font: 900 22px var(--font-display); }
+.cartbar .btn { background: var(--pop-pink); color: #fff; border-color: var(--bg); box-shadow: 0 3px 0 rgba(0,0,0,.35); }
+
+/* レビュー */
+.rv-h { font: 900 17px var(--font-display); }
+.rv-form { border: 2.5px dashed var(--pop-yellow); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: color-mix(in srgb, var(--pop-yellow) 8%, var(--surface)); }
+.rv-form input[type="text"], .rv-form textarea { font: 500 16px var(--font-body); color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 12px; padding: 9px 12px; width: 100%; }
+.rv-form textarea { min-height: 72px; resize: vertical; }
+.starpick { display: flex; gap: 4px; }
+.starpick button { background: none; border: 0; font-size: 34px; line-height: 1; color: #E3D2DC; cursor: pointer; padding: 0 2px; transition: transform .1s; }
+.starpick button.on { color: #FFB800; text-shadow: 0 2px 0 #C98A00; }
+.starpick button:active { transform: scale(1.2); }
+.rv-sums { display: flex; flex-wrap: wrap; gap: 8px; }
+.rv-sum { display: inline-flex; align-items: center; gap: 6px; border: 2.5px solid var(--edge); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: 700 13px var(--font-body); cursor: pointer; }
+.rv-sum .dot { background: var(--g); }
+.rv-sum.on { background: var(--pop-yellow); color: #2B1340; }
+.rv-list { display: flex; flex-direction: column; gap: 10px; }
+.rv-item { border: 2px solid var(--line); border-radius: 16px; padding: 10px 14px; display: flex; flex-direction: column; gap: 4px; background: var(--surface); }
+.rv-item.mine { border-color: var(--pop-yellow); }
+.rv-item p { overflow-wrap: anywhere; }
+
+/* そのほか */
+.notice { border-radius: 16px; }
+.atabs { border: 3px solid var(--edge); }
+@media (prefers-reduced-motion: reduce) { .cartbar { animation: none; } .btn { transition: none; } }
 </style>
 </head>
 <body>
@@ -440,6 +554,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
       <button type="button" role="tab" data-tab="orders" aria-selected="true">受け取り</button>
       <button type="button" role="tab" data-tab="products" aria-selected="false">商品</button>
       <button type="button" role="tab" data-tab="chat" aria-selected="false" id="tab-chat">メッセージ</button>
+      <button type="button" role="tab" data-tab="review" aria-selected="false">レビュー</button>
       <button type="button" role="tab" data-tab="survey" aria-selected="false">アンケート</button>
       <button type="button" role="tab" data-tab="event" aria-selected="false">イベント</button>
       <button type="button" role="tab" data-tab="settings" aria-selected="false">設定</button>
@@ -463,41 +578,47 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
       <div class="asec" id="ad-plist"></div>
     </section>
     <section class="asec" id="ad-chat" hidden></section>
+    <section class="asec" id="ad-review" hidden></section>
     <section class="asec" id="ad-survey" hidden></section>
     <section class="asec" id="ad-event" hidden></section>
     <section class="asec" id="ad-settings" hidden></section>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <div class="cartbar" id="cartbar" hidden></div>
 
   <div id="main" hidden>
+  <nav class="pnav" id="pnav" aria-label="ページ"></nav>
   <div id="banner"></div>
-  <section class="panel event" id="event" hidden></section>
-  <div class="pickup"><span class="yen">PayPay・現金</span><p id="pickup">代金は受け取りのときに PayPay か現金でお願いします。</p></div>
 
-  <div id="ticket"></div>
-  <section class="panel chat" id="chat" hidden></section>
+  <div class="page" data-page="shop">
+    <div class="pickup"><span class="yen">PayPay・現金</span><p id="pickup">代金は受け取りのときに PayPay か現金でお願いします。</p></div>
+    <div id="ticket"></div>
+    <h2 class="sec"><span>グミをえらぶ</span></h2>
+    <div class="grid" id="grid"><div class="empty">商品を読み込んでいます…</div></div>
 
-  <div class="grid" id="grid"><div class="empty">商品を読み込んでいます…</div></div>
+    <form class="panel" id="form" novalidate>
+      <h2>予約する人</h2>
+      <div class="fields">
+        <label class="f"><span>名前<span class="req" aria-hidden="true">必須</span></span>
+          <input type="text" id="f-name" autocomplete="name" placeholder="例：山田 花子" maxlength="40" required>
+        </label>
+        <label class="f">クラス
+          <input type="text" id="f-klass" placeholder="例：2年3組" maxlength="20">
+        </label>
+      </div>
+      <div class="orderbar">
+        <div class="total" id="total"><span>合計</span>0個・0円</div>
+        <button type="submit" class="btn" id="submit" disabled>予約する</button>
+      </div>
+      <p class="small muted" id="limitnote"></p>
+      <div id="formmsg" aria-live="polite"></div>
+    </form>
+  </div>
 
-  <form class="panel" id="form" novalidate>
-    <h2>予約する人</h2>
-    <div class="fields">
-      <label class="f"><span>名前<span class="req" aria-hidden="true">必須</span></span>
-        <input type="text" id="f-name" autocomplete="name" placeholder="例：山田 花子" maxlength="40" required>
-      </label>
-      <label class="f">クラス
-        <input type="text" id="f-klass" placeholder="例：2年3組" maxlength="20">
-      </label>
-    </div>
-    <div class="orderbar">
-      <div class="total" id="total"><span>合計</span>0個・0円</div>
-      <button type="submit" class="btn" id="submit" disabled>予約する</button>
-    </div>
-    <p class="small muted" id="limitnote"></p>
-    <div id="formmsg" aria-live="polite"></div>
-  </form>
-
-  <section class="panel survey" id="survey" hidden></section>
+  <div class="page" data-page="event" hidden><section class="panel event" id="event" hidden></section></div>
+  <div class="page" data-page="review" hidden><section class="panel reviews" id="reviews"></section></div>
+  <div class="page" data-page="survey" hidden><section class="panel survey" id="survey" hidden></section></div>
+  <div class="page" data-page="chat" hidden><section class="panel chat" id="chat" hidden></section></div>
 
   <footer><span>代金は受け取りのときに PayPay か現金で払います。このサイトでお金を払うことはありません。</span>
     <button type="button" class="linkbtn admin-open">販売する人の管理画面</button></footer>
@@ -620,6 +741,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
   function showView(v) { // "loading" | "gate" | "main" | "alogin" | "admin"
     S.view = v;
     for (const id of ["loading", "gate", "main", "alogin", "admin"]) $(id).hidden = id !== v;
+    renderCartBar();
     if (v === "main") setTimeout(() => { maybeEvent(); maybeShowNotice(); }, 0);
   }
   function lock(text) {
@@ -767,6 +889,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     if (S.newIds.size) { S.noticePending = true; maybeShowNotice(); }
   }
   function maybeShowNotice() {
+    setTimeout(maybeAskReview, 600);
     if (S.chat && S.chat.unread && !S.chatToasted && S.view === "main" && !document.querySelector(".opening") && !document.querySelector(".evmodal")) {
       S.chatToasted = true; toast("運営からメッセージが届いています。「運営とメッセージ」を見てね。");
     }
@@ -785,6 +908,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
       h("div", { class: "btns" },
         h("button", { type: "button", class: "btn", onclick: () => {
           close();
+          goPage("shop", true);
           const card = document.querySelector(`.card[data-id="${CSS.escape(items[0].id)}"]`);
           if (card) { card.scrollIntoView({ behavior: "smooth", block: "center" }); card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash"); }
         } }, "見てみる"),
@@ -798,6 +922,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     S.survey = d.survey || null;
     S.event = d.event || null;
     S.chat = d.chat || null;
+    S.reviews = d.reviews || null;
     S.loaded = true;
     checkNewProducts();
     // 在庫が減ったら、選んでいた個数もそれ以下にする
@@ -827,7 +952,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     else if (S.error) b.append(h("div", { class: "notice bad" }, "予約の情報を読み込めませんでした。通信を確認してください。 ", h("button", { type: "button", class: "btn ghost sm", onclick: loadCatalog }, "もう一度読み込む")));
     else if (S.loaded && s.open === false) b.append(h("div", { class: "notice warn", text: "いまは予約を受け付けていません。" }));
 
-    renderGrid(); renderTotal(); renderTicket(); renderSurvey(); renderEvent(); renderChat();
+    renderGrid(); renderTotal(); renderTicket(); renderSurvey(); renderEvent(); renderChat(); renderReviews(); renderNav();
     const lim = Number(s.limit) || 0;
     $("limitnote").textContent = (lim ? `1回の予約で ${lim} 個まで選べます。` : "") + "受け取りのときは、予約した名前を伝えてください。";
   }
@@ -842,18 +967,21 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
       const q = S.cart[p.id] || 0;
       const sold = p.left <= 0;
       const plusOk = canOrder() && q < p.left && (!lim || qty < lim);
-      const img = photo(p);
       const isNew = S.newIds && S.newIds.has(p.id);
-      g.append(h("div", { class: "card" + (sold ? " soldout" : "") + (isNew ? " is-new" : ""), "data-id": p.id },
+      const col = COLORS[p.color] || COLORS.strawberry;
+      const rv = S.reviews && S.reviews.summary && S.reviews.summary[p.id];
+      g.append(h("div", { class: "card" + (sold ? " soldout" : "") + (isNew ? " is-new" : "") + (q ? " picked" : ""), "data-id": p.id, style: `--g:${col}` },
         isNew ? h("span", { class: "newtag", text: "NEW" }) : null,
-        img,
-        h("div", { class: "row" },
-          img ? h("span") : blob(p),
-          sold ? h("span", { class: "pill bad", text: "売り切れ" })
-               : h("span", { class: "left" + (p.left <= 5 ? " low" : "") }, "残り ", h("b", { class: "num", text: String(p.left) }), " 個")),
-        h("div", { class: "name", text: p.name }),
-        p.desc ? h("div", { class: "desc", text: p.desc }) : null,
-        h("div", { class: "row", style: "margin-top:auto" },
+        h("div", { class: "ctop" },
+          photo(p) || blob(p),
+          sold ? h("span", { class: "pill bad stock", text: "売り切れ" })
+               : h("span", { class: "left stock" + (p.left <= 5 ? " low" : "") }, "残り ", h("b", { class: "num", text: String(p.left) }))),
+        h("div", { class: "cbody" },
+          h("div", { class: "name", text: p.name }),
+          p.desc ? h("div", { class: "desc", text: p.desc }) : null,
+          rv ? h("button", { type: "button", class: "rate", "aria-label": `${p.name}のレビューを見る`, onclick: () => { S.rvFilter = p.id; goPage("review"); } },
+                 stars(rv.avg), h("span", { text: ` ${rv.avg.toFixed(1)}（${rv.count}）` }))
+             : h("span", { class: "rate none", text: "まだレビューなし" }),
           h("div", { class: "price" }, p.price.toLocaleString("ja-JP"), h("small", { text: "円" })),
           h("div", { class: "stepper" },
             h("button", { type: "button", "aria-label": `${p.name}を1個減らす`, disabled: !canOrder() || q <= 0, onclick: () => setQty(p.id, q - 1) }, "−"),
@@ -861,27 +989,42 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
             h("button", { type: "button", "aria-label": `${p.name}を1個増やす`, disabled: !plusOk, onclick: () => setQty(p.id, q + 1) }, "＋")))));
     }
   }
+  // ★を描く（4.5 なら ★★★★ と半分）
+  function stars(v, big) {
+    const n = Math.max(0, Math.min(5, Number(v) || 0));
+    return h("span", { class: "stars" + (big ? " big" : ""), "aria-label": `星 ${n.toFixed(1)}`, style: `--p:${(n / 5) * 100}%` }, "★★★★★");
+  }
   const blob = (p) => h("div", { class: "gummy", style: `--g:${COLORS[p.color] || COLORS.strawberry}`, "aria-hidden": "true" });
   function photo(p) {
     const src = String(p.image || "");
     // https のURLか、リポジトリ内の画像ファイル名だけを使う
     if (!/^https:\/\//i.test(src) && !/^[\w\-./]+\.(png|jpe?g|gif|webp|svg)$/i.test(src)) return null;
+    // Googleドライブの画像は、表示しやすい形を先にためす
+    const drive = /drive\.google\.com\/thumbnail\?id=([\w-]+)/.exec(src);
+    const tries = drive ? [`https://lh3.googleusercontent.com/d/${drive[1]}=w600`, src] : [src];
     const img = h("img", { class: "photo", alt: p.name, loading: "lazy", decoding: "async", referrerpolicy: "no-referrer" });
-    img.src = src;
-    // 画像が読めなかったら、いつものグミの絵にもどす
-    img.addEventListener("error", () => {
-      const row = img.nextElementSibling;
-      if (row && row.firstElementChild) row.firstElementChild.replaceWith(blob(p));
-      img.remove();
-    });
+    let i = 0;
+    img.src = tries[0];
+    // 画像が読めなかったら次をためし、だめならいつものグミの絵にもどす
+    img.addEventListener("error", () => { i++; if (i < tries.length) img.src = tries[i]; else img.replaceWith(blob(p)); });
     return img;
   }
   function setQty(id, q) { S.cart[id] = Math.max(0, q); renderGrid(); renderTotal(); }
+  function renderCartBar() {
+    const bar = $("cartbar");
+    const { qty, total } = cartSum();
+    const show = qty > 0 && S.page === "shop" && S.view === "main" && canOrder() && !S.formInView;
+    bar.hidden = !show;
+    if (!show) return;
+    put(bar, h("div", { class: "cb-sum" }, h("b", { text: `${qty}個` }), h("span", { text: yen(total) })),
+      h("button", { type: "button", class: "btn", onclick: () => { $("form").scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => $("f-name").focus({ preventScroll: true }), 400); } }, "予約へすすむ"));
+  }
   function renderTotal() {
     const { qty, total } = cartSum();
     $("total").replaceChildren(h("span", { text: "合計" }), `${qty}個・${yen(total)}`);
     $("submit").textContent = S.busy ? "送信中…" : "予約する";
     $("submit").disabled = S.busy || !canOrder() || qty === 0;
+    renderCartBar();
   }
   function msg(box, kind, text) { const m = $(box); m.replaceChildren(); if (text) m.append(h("div", { class: "notice " + kind, text })); }
 
@@ -928,6 +1071,114 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     } finally { S.busy = false; await loadCatalog(); }
   }
 
+  /* ---- ページの切りかえ（上のメニュー） ---- */
+  S.page = "shop";
+  function pagesAvailable() {
+    return [
+      ["shop", "グミ", true],
+      ["event", "イベント", !!S.event],
+      ["review", "レビュー", !!S.reviews && S.products.length > 0],
+      ["survey", "アンケート", !!(S.survey && S.survey.questions && S.survey.questions.length)],
+      ["chat", "メッセージ", !!S.chat],
+    ].filter((x) => x[2]);
+  }
+  function renderNav() {
+    const nav = $("pnav"); if (!nav) return;
+    const pages = pagesAvailable();
+    if (!pages.some((x) => x[0] === S.page)) goPage("shop", true);
+    const rv = S.reviews;
+    const rvTodo = rv ? rv.canReview.filter((id) => !rv.mine[id] && S.products.some((p) => p.id === id)).length : 0;
+    const badge = { chat: S.chat && S.chat.unread, review: rvTodo, survey: surveyOpen() ? "!" : 0, event: evCanSpin() ? "!" : 0 };
+    put(nav, pages.map(([id, label]) => h("button", { type: "button", class: "p-" + id, "aria-current": S.page === id ? "page" : null, onclick: () => goPage(id) },
+      label, badge[id] ? h("span", { class: "badge", text: String(badge[id]) }) : null)));
+    nav.hidden = pages.length < 2;
+  }
+  function goPage(id, quiet) {
+    const was = S.page;
+    S.page = id;
+    for (const el of document.querySelectorAll("#main .page")) el.hidden = el.dataset.page !== id;
+    if (id === "chat") { S.chatOpen = true; renderChat(); S.msgScroll = true; loadChat(); startChatPoll(); }
+    else if (was === "chat") { S.chatOpen = false; stopChatPoll(); }
+    if (id === "review") renderReviews();
+    if (!quiet) { renderNav(); window.scrollTo({ top: 0 }); }
+    renderCartBar();
+  }
+
+  /* ---- レビュー ---- */
+  const REVIEW_RULE = "受け取ったグミだけレビューできます。悪口や下ネタ、人がいやな気持ちになることばは、運営が非表示にしたり消したりします。";
+  S.rvDraft = {}; S.rvFilter = "";
+  const pname = (id) => (S.products.find((p) => p.id === id) || {}).name || "（今は売っていない商品）";
+  function renderReviews() {
+    const box = $("reviews"); if (!box) return;
+    const rv = S.reviews;
+    if (!rv) { put(box, h("h2", { text: "みんなのレビュー" }), h("p", { class: "small muted", text: "レビューはまだ使えません。" })); return; }
+    // 書けるもの（受け取った商品）
+    const writable = rv.canReview.filter((id) => S.products.some((p) => p.id === id) || rv.mine[id]);
+    const writeBox = writable.length ? h("div", { class: "asec", style: "gap:12px" },
+      h("h3", { class: "rv-h", text: "受け取ったグミのレビューを書こう" }),
+      writable.map((id) => reviewForm(id))) : null;
+    // 商品ごとのまとめ
+    const sums = S.products.map((p) => [p, rv.summary[p.id]]).filter(([, x]) => x);
+    const filter = S.rvFilter;
+    const list = rv.list.filter((r) => !filter || r.pid === filter);
+    put(box,
+      h("h2", { text: "みんなのレビュー" }),
+      h("p", { class: "small muted", text: REVIEW_RULE }),
+      writeBox,
+      sums.length ? h("div", { class: "rv-sums" }, sums.map(([p, x]) => h("button", { type: "button", class: "rv-sum" + (filter === p.id ? " on" : ""), style: `--g:${COLORS[p.color] || COLORS.strawberry}`,
+          onclick: () => { S.rvFilter = filter === p.id ? "" : p.id; renderReviews(); } },
+        h("span", { class: "dot" }), h("span", { class: "nm", text: p.name }), stars(x.avg), h("b", { text: x.avg.toFixed(1) }), h("span", { class: "muted", text: `（${x.count}）` })))) : null,
+      filter ? h("div", { class: "row2" }, h("strong", { text: `「${pname(filter)}」のレビュー` }), h("button", { type: "button", class: "linkbtn", onclick: () => { S.rvFilter = ""; renderReviews(); } }, "すべて見る")) : null,
+      list.length ? h("div", { class: "rv-list" }, list.map((r) => h("div", { class: "rv-item" + (r.mine ? " mine" : "") },
+          h("div", { class: "row2" }, stars(r.stars), h("span", { class: "small muted", text: fmtTime(r.at) })),
+          h("div", { class: "small", style: "font-weight:700" }, `${r.nick}${r.mine ? "（あなた）" : ""}・`, h("span", { class: "muted", text: pname(r.pid) })),
+          r.text ? h("p", { text: r.text }) : null)))
+        : h("div", { class: "empty", text: filter ? "この商品のレビューはまだありません。" : "まだレビューはありません。グミを受け取ったら、レビューを書けます。" }));
+  }
+  function reviewForm(id) {
+    const mine = (S.reviews.mine || {})[id];
+    const d = S.rvDraft[id] || (S.rvDraft[id] = { stars: mine ? mine.stars : 0, nick: mine ? mine.nick : (evMe() && evMe().nick) || "", text: mine ? mine.text : "" });
+    const starBtns = h("div", { class: "starpick", role: "radiogroup", "aria-label": "星の数" }, [1, 2, 3, 4, 5].map((n) =>
+      h("button", { type: "button", role: "radio", "aria-checked": String(d.stars === n), "aria-label": `星 ${n}`, class: n <= d.stars ? "on" : "", onclick: () => { d.stars = n; renderReviews(); } }, "★")));
+    const msgBox = h("div", { "aria-live": "polite" });
+    const btn = h("button", { type: "submit", class: "btn" }, mine ? "書き直す" : "レビューを送る");
+    return h("form", { class: "rv-form", novalidate: true, onsubmit: async (e) => {
+        e.preventDefault();
+        if (!d.stars) { msgBox.replaceChildren(h("div", { class: "notice bad", text: "星をえらんでください。" })); return; }
+        btn.disabled = true;
+        try {
+          const r = await api("POST", { action: "reviewPost", pid: id, stars: d.stars, nick: d.nick, text: d.text });
+          if (r.ok) { S.reviews = r.reviews; delete S.rvDraft[id]; renderReviews(); renderGrid(); renderNav(); toast("レビューを送りました。ありがとう！"); return; }
+          msgBox.replaceChildren(h("div", { class: "notice bad", text: { not_picked: "受け取ったグミだけレビューできます。", too_fast: "少し待ってから送ってください。", no_stars: "星をえらんでください。" }[r.error] || "送れませんでした。もう一度押してください。" }));
+        } catch (_) { msgBox.replaceChildren(h("div", { class: "notice bad", text: "通信を確認して、もう一度押してください。" })); }
+        finally { btn.disabled = false; }
+      } },
+      h("div", { class: "row2" }, h("strong", { text: pname(id) }), mine ? h("span", { class: "pill ok", text: mine.hidden ? "非表示にされています" : "書きました" }) : null),
+      starBtns,
+      h("label", { class: "f" }, "ニックネーム（なくてもOK）", h("input", { type: "text", maxlength: "12", value: d.nick, placeholder: "匿名", oninput: (e) => { d.nick = e.target.value; } })),
+      h("label", { class: "f" }, "ひとこと（200文字まで）", h("textarea", { maxlength: "200", placeholder: "例：すっぱくておいしかった！", oninput: (e) => { d.text = e.target.value; } }, d.text)),
+      msgBox,
+      h("div", { class: "btns", style: "justify-content:flex-end" }, btn));
+  }
+  // 受け取った人に、レビューを書くようにすすめる（1日1回まで）
+  function maybeAskReview() {
+    const rv = S.reviews;
+    if (!rv || S.view !== "main" || document.querySelector(".opening, .evmodal, .newsheet")) return;
+    const todo = rv.canReview.filter((id) => !rv.mine[id] && S.products.some((p) => p.id === id));
+    if (!todo.length) return;
+    let day = ""; try { day = localStorage.getItem("gummy-rv-ask") || ""; } catch (_) {}
+    const t = (S.event && S.event.today) || new Date().toISOString().slice(0, 10);
+    if (day === t || S.rvAsked) return;
+    S.rvAsked = true; try { localStorage.setItem("gummy-rv-ask", t); } catch (_) {}
+    const sheet = h("div", { class: "newsheet", role: "dialog", "aria-label": "レビューのお願い" },
+      h("div", { class: "head" }, h("span", { class: "star", "aria-hidden": "true", text: "★" }), h("h3", { text: "受け取ったグミのレビューを書いてね" })),
+      h("p", { class: "small muted", text: todo.map(pname).join("、") }),
+      h("div", { class: "btns" },
+        h("button", { type: "button", class: "btn", onclick: () => { sheet.remove(); goPage("review"); } }, "レビューを書く"),
+        h("button", { type: "button", class: "btn ghost", onclick: () => sheet.remove() }, "あとで")));
+    document.body.append(sheet);
+  }
+
   /* ---- メッセージ（運営と 1 対 1。受け取りが終わるまで） ---- */
   const CHAT_RULE = "グミの受け取りまでの連絡に使ってください。住所や電話番号などは書かないでね。悪口や迷惑なメッセージは運営が消して、送れなくすることがあります。";
   let chatTimer = 0;
@@ -950,6 +1201,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     }
     put($("chat-title"), "運営とメッセージ", c.unread && !S.chatOpen ? h("span", { class: "badge", text: String(c.unread) }) : null);
     $("chat-toggle").textContent = S.chatOpen ? "とじる" : "ひらく";
+    $("chat-toggle").hidden = S.page === "chat";
     $("chat-note").textContent = c.open ? "受け取りが終わるまで、運営に連絡できます。" : "受け取りが終わったので、メッセージは終わりです。";
     $("chat-body").hidden = !S.chatOpen;
   }
@@ -1160,7 +1412,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     document.querySelector(".newsheet")?.remove();
     const box = $("survey");
     if (box.hidden) return;
-    box.scrollIntoView({ behavior: "smooth", block: "start" });
+    goPage("survey");
     box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash");
   }
   function renderSurvey() {
@@ -1310,7 +1562,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     }
     if (!bring.childElementCount) bring.append(h("span", { text: "商品がありません" }));
     for (const b of document.querySelectorAll(".atabs button")) b.setAttribute("aria-selected", String(b.dataset.tab === A.tab));
-    $("ad-orders").hidden = A.tab !== "orders"; $("ad-products").hidden = A.tab !== "products"; $("ad-settings").hidden = A.tab !== "settings"; $("ad-survey").hidden = A.tab !== "survey"; $("ad-event").hidden = A.tab !== "event"; $("ad-chat").hidden = A.tab !== "chat";
+    $("ad-orders").hidden = A.tab !== "orders"; $("ad-products").hidden = A.tab !== "products"; $("ad-settings").hidden = A.tab !== "settings"; $("ad-survey").hidden = A.tab !== "survey"; $("ad-event").hidden = A.tab !== "event"; $("ad-chat").hidden = A.tab !== "chat"; $("ad-review").hidden = A.tab !== "review";
     for (const b of document.querySelectorAll("#ad-filter button")) b.setAttribute("aria-pressed", String(b.dataset.f === A.filter));
     if (A.tab === "orders") renderOrders();
     if (A.tab === "products") renderProducts();
@@ -1318,6 +1570,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     if (A.tab === "survey") renderSurveyAdmin();
     if (A.tab === "event") renderEventAdmin();
     if (A.tab === "chat") renderChatAdmin();
+    if (A.tab === "review") renderReviewAdmin();
     const unread = ((A.data.chat || []).reduce((a, t) => a + (t.unread || 0), 0));
     $("tab-chat").textContent = unread ? `メッセージ（${unread}）` : "メッセージ";
     renderAdminBusy();
@@ -1767,7 +2020,41 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
   }
   function stopAdminChatPoll() { clearInterval(adminChatTimer); adminChatTimer = 0; }
 
+
+  /* ---- 管理画面：レビュー ---- */
+  A.rvFilter = "all";
+  function renderReviewAdmin() {
+    const box = $("ad-review");
+    const all = A.data.reviews;
+    if (!all) { put(box, h("div", { class: "empty", text: "Apps Script を新しいまとめ版に貼りかえると使えます。" })); return; }
+    const list = all.filter((r) => A.rvFilter === "all" || (A.rvFilter === "hidden" ? r.hidden : !r.hidden));
+    put(box,
+      h("p", { class: "small muted", text: "グミを受け取った人だけが、受け取った商品のレビューを書けます。悪口や下ネタは「非表示」にするか「消す」を押してください。" }),
+      h("div", { class: "chips" }, [["all", `すべて（${all.length}）`], ["shown", "表示中"], ["hidden", "非表示"]].map(([k, l]) =>
+        h("button", { type: "button", "aria-pressed": String(A.rvFilter === k), onclick: () => { A.rvFilter = k; renderReviewAdmin(); } }, l))),
+      list.length ? list.map((r) => {
+        const key = "rvd:" + r.row;
+        return h("div", { class: "ocard" + (r.hidden ? " done" : "") },
+          h("div", { class: "row2" }, stars(r.stars), r.hidden ? h("span", { class: "pill bad", text: "非表示" }) : h("span", { class: "pill ok", text: "表示中" })),
+          h("div", { class: "who", text: `${r.product}・${r.nick}` }),
+          r.text ? h("div", { text: r.text, style: "overflow-wrap:anywhere" }) : null,
+          h("div", { class: "small muted", text: fmtTime(r.at) }),
+          A.confirm === key
+            ? h("div", { class: "btns", style: "justify-content:flex-end" }, h("span", { class: "small", text: "このレビューを消しますか？" }),
+                h("button", { type: "button", class: "btn danger sm", onclick: () => { A.confirm = null; adminCall("adminReviewDelete", { row: r.row, pid: r.pid }); } }, "消す"),
+                h("button", { type: "button", class: "btn ghost sm", onclick: () => { A.confirm = null; renderReviewAdmin(); } }, "やめる"))
+            : h("div", { class: "btns", style: "justify-content:flex-end" },
+                h("button", { type: "button", class: "btn ghost sm", onclick: () => adminCall("adminReviewHide", { row: r.row, pid: r.pid, hide: !r.hidden }) }, r.hidden ? "表示にもどす" : "非表示にする"),
+                h("button", { type: "button", class: "btn danger sm", onclick: () => { A.confirm = key; renderReviewAdmin(); } }, "消す")));
+      }) : h("div", { class: "empty", text: "レビューはありません。" }));
+    renderAdminBusy();
+  }
+
   for (const b of document.querySelectorAll(".admin-open")) b.addEventListener("click", openAdmin);
+  // 予約フォームが見えているあいだは、下の「予約へすすむ」バーをかくす
+  try {
+    new IntersectionObserver((en) => { S.formInView = en.some((x) => x.isIntersecting); renderCartBar(); }, { threshold: 0.15 }).observe($("form"));
+  } catch (_) {}
   $("alogin").addEventListener("submit", adminLogin);
   $("a-back").addEventListener("click", () => { S.view = ""; showView("loading"); S.view = ""; loadCatalog(); });
   $("ad-refresh").addEventListener("click", () => adminLoad(true));
