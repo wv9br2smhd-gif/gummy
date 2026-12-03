@@ -470,6 +470,57 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
 @keyframes hint-pulse2 { 50% { transform: scale(1.08); } }
 .gc-skip { position: absolute !important; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: rgba(255,255,255,.2); color: #fff; border: 0; border-radius: 999px; padding: 6px 14px; font: 700 13px var(--font-body); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .gc-stage::before, .gm .cap, .gm.shake, .gc-big.drop, .gc-big.wobble, .gc-card { animation: none !important; } }
+/* ---------- 穴掘り ---------- */
+.panel.dig { box-shadow: 5px 5px 0 #A0612B; }
+.dig-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.dig-head h2 { font-family: var(--font-pop); font-weight: 400; font-size: 26px; }
+.dig-meter { height: 14px; border-radius: 999px; border: 2.5px solid var(--edge); background: var(--sunk); overflow: hidden; }
+.dig-meter i { display: block; height: 100%; background: repeating-linear-gradient(45deg, #C8874D 0 8px, #A0612B 8px 16px); }
+.dig-stats { display: flex; flex-wrap: wrap; gap: 8px; }
+.dig-stats span { background: var(--sunk); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 700; }
+.field { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; padding: 8px; border-radius: 16px; border: 3px solid var(--edge);
+  background: linear-gradient(#7DCB5E, #7DCB5E 6px, #8B5A2B 6px); touch-action: manipulation; }
+.tile { aspect-ratio: 1; border: 0; border-radius: 6px; padding: 0; cursor: pointer; position: relative; overflow: hidden;
+  background: radial-gradient(circle at 30% 30%, #D59B62 0 18%, transparent 19%), radial-gradient(circle at 70% 65%, #B9783F 0 14%, transparent 15%), #C8874D;
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,.18), inset 0 3px 0 rgba(255,255,255,.18); }
+.tile:disabled { cursor: default; }
+.tile.dug { background: radial-gradient(circle at 50% 55%, #2B1A10 0 45%, #4A2E1A 46% 100%); box-shadow: inset 0 3px 6px rgba(0,0,0,.6); }
+.tile.dug::after { content: ""; position: absolute; inset: 22%; }
+.tile.g::after { background: #FF4F99; clip-path: path("M12 21C5 16 1 12 1 7.5 1 4 3.6 1.5 7 1.5c2 0 3.8 1 5 2.7 1.2-1.7 3-2.7 5-2.7 3.4 0 6 2.5 6 6 0 4.5-4 8.5-11 13.5Z"); transform: scale(.75); transform-origin: 0 0; inset: 18% 14%; }
+.tile.c::after { background: #FFD23F; border-radius: 3px; inset: 32% 16%; box-shadow: 0 0 0 1.5px #2B1340; }
+.tile.sel { outline: 3px solid #FF3D8B; outline-offset: 1px; z-index: 1; animation: tile-pop .5s ease-in-out infinite alternate; }
+.tile.mine { box-shadow: inset 0 0 0 2px #FFD23F, inset 0 3px 6px rgba(0,0,0,.6); }
+@keyframes tile-pop { to { transform: scale(1.12); } }
+.dig-act { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 5; display: flex; gap: 8px; align-items: center; justify-content: space-between;
+  background: var(--edge); color: var(--bg); border-radius: 18px; padding: 10px 10px 10px 16px; }
+.dig-act .btn { background: #A0612B; color: #fff; border-color: var(--bg); }
+.dig-log { display: flex; flex-direction: column; gap: 6px; }
+.dig-log div { background: var(--sunk); border-radius: 12px; padding: 6px 12px; font-size: 14px; }
+.coupon { display: flex; align-items: center; gap: 8px; font-weight: 700; background: color-mix(in srgb, var(--pop-yellow) 25%, var(--surface)); border: 2px dashed #C99A00; border-radius: 14px; padding: 10px 12px; cursor: pointer; }
+.coupon input { width: 20px; height: 20px; accent-color: #FF3D8B; }
+/* 掘る演出 */
+.dig-stage { position: fixed; inset: 0; z-index: 55; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #87D86A, #3E8E3A 60%, #2B5E28); color: #fff; padding: 16px; }
+.dig-stage .msg { font: 900 24px var(--font-display); text-shadow: 0 3px 0 rgba(0,0,0,.35); min-height: 36px; text-align: center; }
+.dig-scene { position: relative; width: 260px; height: 260px; }
+.dig-mound { position: absolute; left: 30px; bottom: 30px; width: 200px; height: 90px; border-radius: 100px 100px 20px 20px; background: radial-gradient(circle at 40% 30%, #D59B62, #8B5A2B 70%); border: 4px solid #2B1340; }
+.dig-mound.hole { background: radial-gradient(ellipse at 50% 45%, #1A0F08 0 40%, #6B4220 41% 70%, #8B5A2B 71%); }
+.shovel { position: absolute; right: 18px; top: 10px; width: 120px; height: 180px; transform-origin: 80% 15%; }
+.shovel.swing { animation: swing .45s ease-in-out 3; }
+@keyframes swing { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-38deg) translate(-20px, 30px); } }
+.dirt { position: absolute; left: 50%; top: 62%; width: 12px; height: 12px; border-radius: 50%; background: #8B5A2B; border: 2px solid #2B1340; animation: dirt .7s ease-out var(--d, 0s) forwards; opacity: 0; }
+@keyframes dirt { 0% { opacity: 1; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+.dig-prize { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%) scale(0); animation: prize-up .8s cubic-bezier(.2, 1.6, .4, 1) forwards; z-index: 3; }
+@keyframes prize-up { to { transform: translate(-50%, -120%) scale(1); } }
+.dig-gummy { width: 110px; height: 100px; background: radial-gradient(circle at 32% 30%, rgba(255,255,255,.9) 0 8%, transparent 9%), #FF4F99;
+  clip-path: path("M55 98C24 75 3 57 3 34 3 17 16 4 32 4c10 0 18 5 23 13C60 9 68 4 78 4c16 0 29 13 29 30 0 23-21 41-52 64Z"); filter: drop-shadow(0 0 16px #FFD6EA); }
+.dig-ticket { width: 160px; height: 84px; background: #FFD23F; color: #2B1340; border: 4px solid #2B1340; border-radius: 12px; display: grid; place-items: center; font: 900 26px var(--font-display);
+  -webkit-mask: radial-gradient(circle 12px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 12px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat; }
+.dig-rock { width: 70px; height: 50px; border-radius: 40% 50% 35% 45%; background: #8D8D9A; border: 4px solid #2B1340; }
+.dig-card { background: #fff; color: #2B1340; border: 4px solid #2B1340; border-radius: 24px; padding: 18px; width: min(320px, 88vw); text-align: center; display: flex; flex-direction: column; gap: 10px;
+  box-shadow: 0 8px 0 #2B1340; animation: card-in .6s cubic-bezier(.2, 1.5, .4, 1) both; }
+.dig-card h3 { font: 900 22px var(--font-display); }
+@media (prefers-reduced-motion: reduce) { .shovel.swing, .dirt, .dig-prize, .dig-card, .tile.sel { animation: none !important; } .dig-prize { transform: translate(-50%, -120%); } }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 20;
   max-width: calc(100% - 32px); background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 14px; font-weight: 700; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
 .toast.bad { background: var(--bad); color: #fff; }
@@ -501,6 +552,7 @@ header.top .gummy.big { width: 70px; height: 64px; }
   padding: 8px 16px; font: 900 15px var(--font-display); cursor: pointer; box-shadow: 0 3px 0 var(--edge); }
 .pnav button[aria-current="page"] { color: #fff; transform: translateY(1px); box-shadow: 0 2px 0 var(--edge); }
 .pnav .p-shop[aria-current="page"] { background: var(--pop-pink); }
+.pnav .p-dig[aria-current="page"] { background: #A0612B; }
 .pnav .p-gacha[aria-current="page"] { background: linear-gradient(120deg, #FF8A00, #FFD23F); color: #2B1340; }
 .pnav .p-event[aria-current="page"] { background: var(--pop-purple); }
 .pnav .p-review[aria-current="page"] { background: var(--pop-yellow); color: #2B1340; }
@@ -644,6 +696,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       <button type="button" role="tab" data-tab="products" aria-selected="false">商品</button>
       <button type="button" role="tab" data-tab="chat" aria-selected="false" id="tab-chat">メッセージ</button>
       <button type="button" role="tab" data-tab="gacha" aria-selected="false">ガチャ</button>
+      <button type="button" role="tab" data-tab="dig" aria-selected="false">穴掘り</button>
       <button type="button" role="tab" data-tab="review" aria-selected="false">レビュー</button>
       <button type="button" role="tab" data-tab="survey" aria-selected="false">アンケート</button>
       <button type="button" role="tab" data-tab="event" aria-selected="false">イベント</button>
@@ -670,6 +723,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     <section class="asec" id="ad-chat" hidden></section>
     <section class="asec" id="ad-review" hidden></section>
     <section class="asec" id="ad-gacha" hidden></section>
+    <section class="asec" id="ad-dig" hidden></section>
     <section class="asec" id="ad-survey" hidden></section>
     <section class="asec" id="ad-event" hidden></section>
     <section class="asec" id="ad-settings" hidden></section>
@@ -697,6 +751,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
           <input type="text" id="f-klass" placeholder="例：2年3組" maxlength="20">
         </label>
       </div>
+      <label class="coupon" id="cp-wrap" hidden><input type="checkbox" id="f-coupon"> <span id="cp-text"></span></label>
       <div class="orderbar">
         <div class="total" id="total"><span>合計</span>0個・0円</div>
         <button type="submit" class="btn" id="submit" disabled>予約する</button>
@@ -706,6 +761,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     </form>
   </div>
 
+  <div class="page" data-page="dig" hidden><section class="panel dig" id="dig"></section></div>
   <div class="page" data-page="gacha" hidden><section class="panel gacha" id="gacha"></section></div>
   <div class="page" data-page="event" hidden><section class="panel event" id="event" hidden></section></div>
   <div class="page" data-page="review" hidden><section class="panel reviews" id="reviews"></section></div>
@@ -1016,6 +1072,8 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     S.chat = d.chat || null;
     S.reviews = d.reviews || null;
     S.gacha = d.gacha || null;
+    S.dig = d.dig || null;
+    S.coupons = d.coupons || null;
     S.loaded = true;
     checkNewProducts();
     // 在庫が減ったら、選んでいた個数もそれ以下にする
@@ -1026,6 +1084,12 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
 
   const open = () => S.loaded && !S.error && S.settings.open !== false;
   const canOrder = () => open() && !DEMO;
+  // クーポン（1 回の予約に 1 枚）
+  function couponUse() {
+    const c = S.coupons;
+    const box = $("f-coupon");
+    return !!(c && c.count && box && box.checked);
+  }
   function cartSum() {
     let qty = 0, total = 0;
     for (const p of S.products) { const q = S.cart[p.id] || 0; qty += q; total += q * p.price; }
@@ -1045,7 +1109,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     else if (S.error) b.append(h("div", { class: "notice bad" }, "予約の情報を読み込めませんでした。通信を確認してください。 ", h("button", { type: "button", class: "btn ghost sm", onclick: loadCatalog }, "もう一度読み込む")));
     else if (S.loaded && s.open === false) b.append(h("div", { class: "notice warn", text: "いまは予約を受け付けていません。" }));
 
-    renderGrid(); renderTotal(); renderTicket(); renderSurvey(); renderEvent(); renderChat(); renderReviews(); renderGacha(); renderNav();
+    renderGrid(); renderTotal(); renderTicket(); renderSurvey(); renderEvent(); renderChat(); renderReviews(); renderGacha(); renderDig(); renderNav();
     const lim = Number(s.limit) || 0;
     $("limitnote").textContent = (lim ? `1回の予約で ${lim} 個まで選べます。` : "") + "受け取りのときは、予約した名前を伝えてください。";
   }
@@ -1114,7 +1178,11 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   }
   function renderTotal() {
     const { qty, total } = cartSum();
-    $("total").replaceChildren(h("span", { text: "合計" }), `${qty}個・${yen(total)}`);
+    const c = S.coupons;
+    $("cp-wrap").hidden = !(c && c.count);
+    if (c && c.count) $("cp-text").textContent = `${c.yen}円引きクーポンを使う（持っている：${c.count}枚）`;
+    const off = couponUse() && qty ? Math.min(c.yen, total) : 0;
+    put($("total"), h("span", { text: "合計" }), `${qty}個・${yen(total - off)}`, off ? h("small", { class: "muted", text: `（${off}円引き）` }) : null);
     $("submit").textContent = S.busy ? "送信中…" : "予約する";
     $("submit").disabled = S.busy || !canOrder() || qty === 0;
     renderCartBar();
@@ -1146,7 +1214,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     if (!Object.keys(items).length) return msg("formmsg", "bad", "ほしいグミの個数を選んでください。");
     S.busy = true; msg("formmsg", "", ""); renderTotal();
     try {
-      const d = await api("POST", { action: "reserve", name, klass, items });
+      const d = await api("POST", { action: "reserve", name, klass, items, useCoupon: couponUse() });
       if (d.ok) {
         S.last = d; store.set(d); S.cart = {};
         msg("formmsg", "ok", "予約できました。");
@@ -1170,6 +1238,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     return [
       ["shop", "グミ", true],
       ["gacha", "ガチャ", !!S.gacha],
+      ["dig", "穴掘り", !!S.dig],
       ["event", "イベント", !!S.event],
       ["review", "レビュー", !!S.reviews && S.products.length > 0],
       ["survey", "アンケート", !!(S.survey && S.survey.questions && S.survey.questions.length)],
@@ -1182,7 +1251,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     if (!pages.some((x) => x[0] === S.page)) goPage("shop", true);
     const rv = S.reviews;
     const rvTodo = rv ? rv.canReview.filter((id) => !rv.mine[id] && S.products.some((p) => p.id === id)).length : 0;
-    const badge = { chat: S.chat && S.chat.unread, review: rvTodo, survey: surveyOpen() ? "!" : 0, event: evCanSpin() ? "!" : 0 };
+    const badge = { dig: digCan() ? "!" : 0, chat: S.chat && S.chat.unread, review: rvTodo, survey: surveyOpen() ? "!" : 0, event: evCanSpin() ? "!" : 0 };
     put(nav, pages.map(([id, label]) => h("button", { type: "button", class: "p-" + id, "aria-current": S.page === id ? "page" : null, onclick: () => goPage(id) },
       label, badge[id] ? h("span", { class: "badge", text: String(badge[id]) }) : null)));
     nav.hidden = pages.length < 2;
@@ -1271,6 +1340,131 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         h("button", { type: "button", class: "btn", onclick: () => { sheet.remove(); goPage("review"); } }, "レビューを書く"),
         h("button", { type: "button", class: "btn ghost", onclick: () => sheet.remove() }, "あとで")));
     document.body.append(sheet);
+  }
+
+  /* ---- 穴掘りイベント ---- */
+  const DIG_RULE = "ニックネームに下ネタや、人がいやな気持ちになることば・禁止ワードを使った場合は、運営が無効にして消します（そのスマホからは掘れなくなります）。";
+  S.digSel = -1;
+  function digCan() { const m = S.dig && S.dig.me; return !!(S.dig && S.dig.dug < S.dig.total && (!m || (!m.banned && (!m.joined || !m.dugToday || m.bonusLeft)))); }
+  function renderDig() {
+    const box = $("dig"); if (!box) return;
+    const d = S.dig;
+    if (!d) { box.replaceChildren(); return; }
+    const me = d.me;
+    const done = d.dug >= d.total;
+    let status;
+    if (me && me.banned) status = h("div", { class: "notice bad", text: "このスマホの参加は、運営が無効にしました。" });
+    else if (done) status = h("div", { class: "notice ok", text: "全部掘り切りました！参加してくれてありがとう！" });
+    else if (me && me.joined && me.dugToday && !me.bonusLeft) status = h("div", { class: "notice warn", text: me.bonusGot ? "今日はもう掘りました。また明日！" : "今日は掘りました。グミを受け取ると、もう1回掘れます！" });
+    else status = h("div", { class: "notice ok", text: me && me.joined && me.dugToday && me.bonusLeft ? "受け取りボーナス！もう1回掘れます。掘りたいマスをタップしてね。" : "今日の1回が掘れます。掘りたいマスをタップしてね。" });
+    const field = h("div", { class: "field", role: "grid", "aria-label": "地面" });
+    const can = digCan() && !DEMO;
+    for (let i = 0; i < d.total; i++) {
+      const c = d.tiles[i];
+      const dug = c !== ".";
+      field.append(h("button", { type: "button", class: "tile" + (dug ? " dug " + c : "") + (S.digSel === i ? " sel" : ""), disabled: dug || !can,
+        "aria-label": dug ? (c === "g" ? "グミが出たマス" : c === "c" ? "クーポンが出たマス" : "掘ったマス") : `${Math.floor(i / d.cols) + 1}行目 ${i % d.cols + 1}列目`,
+        onclick: () => { S.digSel = i; renderDig(); } }));
+    }
+    put(box,
+      h("div", { class: "dig-head" }, h("h2", { text: d.name }), h("span", { class: "gc-price", text: `${d.dug} / ${d.total} 掘った` })),
+      h("div", { class: "dig-meter", "aria-hidden": "true" }, h("i", { style: `width:${(d.dug / d.total) * 100}%` })),
+      h("p", { class: "small muted", text: `みんなで同じ地面を掘ります。1日1回、好きなマスを掘れます（グミを受け取った日はもう1回）。「${d.prize}」や ${d.couponYen}円引きクーポンがかくれています。` }),
+      h("div", { class: "dig-stats" }, h("span", { text: `残りのグミ ${d.gummyLeft}個` }), h("span", { text: `残りのクーポン ${d.couponLeft}枚` }),
+        S.coupons ? h("span", { text: `あなたのクーポン ${S.coupons.count}枚` }) : null),
+      status,
+      field,
+      can && S.digSel >= 0 ? h("div", { class: "dig-act" }, h("span", { text: `${Math.floor(S.digSel / d.cols) + 1}行目・${S.digSel % d.cols + 1}列目` }),
+        h("button", { type: "button", class: "btn", id: "dig-go", onclick: startDig }, "ここを掘る！")) : null,
+      d.finds.length ? h("div", { class: "asec", style: "gap:6px" }, h("h3", { class: "rv-h", text: "みんなの発見" }),
+        h("div", { class: "dig-log" }, d.finds.map((f) => h("div", {}, h("b", { text: f.nick }), ` さんが${f.kind === "g" ? "グミ" : "クーポン"}を見つけた！`, h("span", { class: "muted small", text: `　${fmtTime(f.at)}` }))))) : null,
+      h("p", { class: "small muted", text: "グミが当たると予約に入り、受け取りのときにもらえます（0円）。クーポンは、次の予約で1枚使えます。" + DIG_RULE }));
+  }
+  function startDig() {
+    const d = S.dig, me = d && d.me;
+    if (S.digSel < 0) return;
+    if (!me || !me.joined) { openDigJoin(); return; }
+    doDig(S.digSel);
+  }
+  function openDigJoin() {
+    const last = S.last || {};
+    const em = evMe ? evMe() : null;
+    const nick = h("input", { type: "text", maxlength: "12", placeholder: "例：グミ探検隊", value: (em && em.nick) || "" });
+    const name = h("input", { type: "text", maxlength: "40", autocomplete: "name", placeholder: "例：山田 花子", value: $("f-name").value || last.name || "" });
+    const klass = h("input", { type: "text", maxlength: "20", placeholder: "例：2年3組", value: $("f-klass").value || last.klass || "" });
+    const msgBox = h("div", { "aria-live": "polite" });
+    const go = h("button", { type: "submit", class: "btn go" }, "参加して掘る");
+    const close = () => m.remove();
+    const m = h("div", { class: "evmodal", role: "dialog", "aria-modal": "true" }, h("div", { class: "evcard" },
+      h("h2", { text: `${S.dig.name}に参加` }),
+      h("p", { text: "はじめての人は、ニックネームと名前を入れてね。" }),
+      h("form", { class: "asec", style: "gap:10px", novalidate: true, onsubmit: async (e) => {
+          e.preventDefault();
+          if (!nick.value.trim() || !name.value.trim()) { msgBox.replaceChildren(h("div", { class: "notice bad", text: "ニックネームと名前を入れてください。" })); return; }
+          go.disabled = true;
+          try {
+            const r = await api("POST", { action: "digJoin", nick: nick.value.trim(), name: name.value.trim(), klass: klass.value.trim() });
+            if (r.ok) { S.dig = r.dig; close(); renderDig(); doDig(S.digSel); return; }
+            msgBox.replaceChildren(h("div", { class: "notice bad", text: { banned: "このスマホの参加は、運営が無効にしました。", closed: "いまは穴掘りイベントをしていません。" }[r.error] || "参加できませんでした。もう一度押してください。" }));
+          } catch (_) { msgBox.replaceChildren(h("div", { class: "notice bad", text: "通信を確認して、もう一度押してください。" })); }
+          finally { go.disabled = false; }
+        } },
+        h("label", { class: "f" }, "ニックネーム（発見ログに出ます）", nick),
+        h("label", { class: "f" }, "名前（グミを渡すためだけに使います。ほかの人には見えません）", name),
+        h("label", { class: "f" }, "クラス", klass),
+        h("p", { class: "small", style: "text-align:left;color:var(--bad)", text: DIG_RULE }),
+        msgBox,
+        h("div", { class: "btns" }, go, h("button", { type: "button", class: "btn ghost", onclick: close }, "やめる")))));
+    document.body.append(m);
+  }
+  async function doDig(tile) {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const reduce = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } })();
+    sfx();
+    const msg = h("div", { class: "msg", text: "ザクッ、ザクッ…" });
+    const mound = h("div", { class: "dig-mound" });
+    const shovel = h("div", { class: "shovel" });
+    shovel.innerHTML = '<svg viewBox="0 0 120 180" width="120" height="180" aria-hidden="true"><rect x="52" y="8" width="16" height="104" rx="6" fill="#C8874D" stroke="#2B1340" stroke-width="4"/><rect x="38" y="2" width="44" height="18" rx="8" fill="#FF8A00" stroke="#2B1340" stroke-width="4"/><path d="M30 108h60l-6 46c-2 14-14 22-24 22s-22-8-24-22z" fill="#B9C3CF" stroke="#2B1340" stroke-width="4"/><path d="M44 120l-3 30" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/></svg>';
+    const scene = h("div", { class: "dig-scene" }, mound, shovel);
+    const stage = h("div", { class: "dig-stage", role: "dialog", "aria-modal": "true", "aria-label": "穴掘り" }, msg, scene);
+    document.body.append(stage);
+    const req = api("POST", { action: "digDo", tile }).catch(() => null);
+    shovel.classList.add("swing");
+    for (let i = 0; i < 3; i++) {
+      setTimeout(() => {
+        noise(0, 0.12, 500, 0.6); tone(120, 0, 0.12, "sine", 0.4, 60);
+        for (let k = 0; k < 7; k++) scene.append(h("i", { class: "dirt", style: `--dx:${Math.random() * 180 - 90}px;--dy:${-40 - Math.random() * 90}px;--d:${Math.random() * 0.1}s` }));
+      }, reduce ? 0 : 220 + i * 450);
+    }
+    await wait(reduce ? 50 : 1450);
+    const r = await req;
+    const closeBtn = h("button", { type: "button", class: "btn ghost", onclick: () => { stage.remove(); S.digSel = -1; loadCatalog(); } }, "とじる");
+    if (!r || !r.ok) {
+      if (r && r.dig) S.dig = r.dig;
+      msg.textContent = !r ? "通信を確認して、もう一度ためしてください。" : { taken: "ほかの人が先にそこを掘りました！別のマスを選んでね。", already: "今日はもう掘りました。", not_joined: "先に参加してね。", banned: "このスマホの参加は、運営が無効にしました。", closed: "いまは穴掘りイベントをしていません。" }[r.error] || "掘れませんでした。";
+      stage.append(h("div", { class: "btns" }, closeBtn)); return;
+    }
+    S.dig = r.dig; S.coupons = r.coupons;
+    mound.classList.add("hole"); shovel.style.opacity = "0"; shovel.style.transition = "opacity .3s";
+    let prize, title, text;
+    if (r.found === "gummy") {
+      prize = h("div", { class: "dig-gummy" }); title = "グミを見つけた！！"; text = `「${r.prize}」が予約に入りました。受け取りのときにもらってね（0円）。`;
+      SND.fanfare("SR");
+      const conf = ["#FF3D8B", "#FFD23F", "#2FAEFF", "#22C997", "#8E5CF7", "#FFFFFF"];
+      for (let i = 0; i < 30; i++) { const a = Math.random() * Math.PI * 2, dist = 100 + Math.random() * 180; scene.append(h("i", { class: "gc-conf", style: `--g:${conf[i % conf.length]};--dx:${Math.cos(a) * dist}px;--dy:${Math.sin(a) * dist}px;--r:${Math.random() * 720 - 360}deg;--d:${Math.random() * 0.2}s` })); }
+    } else if (r.found === "coupon") {
+      prize = h("div", { class: "dig-ticket", text: `${r.couponYen}円引き` }); title = "クーポンを見つけた！"; text = `${r.couponYen}円引きクーポンをゲット！次の予約で使えます。`;
+      SND.fanfare("R");
+    } else {
+      prize = h("div", { class: "dig-rock" }); title = "なにもなかった…"; text = "石ころだった。また明日チャレンジしてね！";
+      tone(392, 0, 0.25, "triangle", 0.25); tone(370, 0.25, 0.25, "triangle", 0.25); tone(349, 0.5, 0.5, "triangle", 0.25, 300);
+    }
+    scene.append(h("div", { class: "dig-prize" }, prize));
+    msg.textContent = r.kind === "bonus" ? "ボーナスで掘った！" : "";
+    await wait(reduce ? 50 : 700);
+    const again = digCan();
+    stage.append(h("div", { class: "dig-card" }, h("h3", { text: title }), h("p", { text }),
+      h("div", { class: "btns", style: "justify-content:center" }, again ? h("button", { type: "button", class: "btn go", onclick: () => { stage.remove(); S.digSel = -1; renderDig(); toast("もう1回掘れます。マスを選んでね。"); } }, "もう1回掘る") : null, closeBtn)));
   }
 
   /* ---- ガチャ ---- */
@@ -1814,7 +2008,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     }
     if (!bring.childElementCount) bring.append(h("span", { text: "商品がありません" }));
     for (const b of document.querySelectorAll(".atabs button")) b.setAttribute("aria-selected", String(b.dataset.tab === A.tab));
-    $("ad-orders").hidden = A.tab !== "orders"; $("ad-products").hidden = A.tab !== "products"; $("ad-settings").hidden = A.tab !== "settings"; $("ad-survey").hidden = A.tab !== "survey"; $("ad-event").hidden = A.tab !== "event"; $("ad-chat").hidden = A.tab !== "chat"; $("ad-review").hidden = A.tab !== "review"; $("ad-gacha").hidden = A.tab !== "gacha";
+    $("ad-orders").hidden = A.tab !== "orders"; $("ad-products").hidden = A.tab !== "products"; $("ad-settings").hidden = A.tab !== "settings"; $("ad-survey").hidden = A.tab !== "survey"; $("ad-event").hidden = A.tab !== "event"; $("ad-chat").hidden = A.tab !== "chat"; $("ad-review").hidden = A.tab !== "review"; $("ad-gacha").hidden = A.tab !== "gacha"; $("ad-dig").hidden = A.tab !== "dig";
     for (const b of document.querySelectorAll("#ad-filter button")) b.setAttribute("aria-pressed", String(b.dataset.f === A.filter));
     if (A.tab === "orders") renderOrders();
     if (A.tab === "products") renderProducts();
@@ -1824,6 +2018,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     if (A.tab === "chat") renderChatAdmin();
     if (A.tab === "review") renderReviewAdmin();
     if (A.tab === "gacha") renderGachaAdmin();
+    if (A.tab === "dig") renderDigAdmin();
     const unread = ((A.data.chat || []).reduce((a, t) => a + (t.unread || 0), 0));
     $("tab-chat").textContent = unread ? `メッセージ（${unread}）` : "メッセージ";
     renderAdminBusy();
@@ -2363,7 +2558,69 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     renderAdminBusy();
   }
 
+
+  /* ---- 管理画面：穴掘り ---- */
+  A.dgDraft = null;
+  function renderDigAdmin() {
+    const box = $("ad-dig");
+    const g = A.data.dig;
+    if (!g) { put(box, h("div", { class: "empty", text: "Apps Script を新しいまとめ版に貼りかえると使えます。" })); return; }
+    const d = A.dgDraft || (A.dgDraft = { digName: g.name, digPrize: g.prize, digGummy: g.gummy, digCoupon: g.coupon, digCouponYen: g.couponYen });
+    const set = (k) => (e) => { d[k] = e.target.value; };
+    const inp = (attrs) => h("input", { ...attrs, style: "font:500 16px var(--font-body);padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%" });
+    const resetInput = inp({ type: "text", placeholder: "リセット", autocomplete: "off", "aria-label": "確認のための文字" });
+    put(box,
+      h("div", { class: "panel openbox" },
+        h("div", {}, h("div", { class: "small muted", text: "いまの状態" }), h("div", { class: "state", text: g.on ? "穴掘りイベントを出しています" : "穴掘りイベントは止めています" }),
+          h("div", { class: "small muted", text: `${g.dug} / ${g.total} マス掘った・見つかった グミ ${g.found.g}・クーポン ${g.found.c}` })),
+        h("button", { type: "button", class: g.on ? "btn danger" : "btn", onclick: () => adminCall("adminSaveSettings", { settings: { digOn: !g.on } }) }, g.on ? "イベントを止める" : "イベントを出す")),
+      h("div", { class: "stats" },
+        h("div", { class: "stat" }, h("div", { class: "k", text: "残りのグミ" }), h("div", { class: "v" }, String(g.left.g), h("small", { text: "個" }))),
+        h("div", { class: "stat" }, h("div", { class: "k", text: "残りのクーポン" }), h("div", { class: "v" }, String(g.left.c), h("small", { text: "枚" }))),
+        h("div", { class: "stat" }, h("div", { class: "k", text: "クーポン（渡した）" }), h("div", { class: "v" }, String(g.coupons.given), h("small", { text: "枚" }))),
+        h("div", { class: "stat" }, h("div", { class: "k", text: "クーポン（使われた）" }), h("div", { class: "v" }, String(g.coupons.used), h("small", { text: "枚" })))),
+      h("form", { class: "panel", onsubmit: async (e) => { e.preventDefault(); const r = await adminCall("adminSaveSettings", { settings: { ...d } }); if (r && r.ok) { A.dgDraft = null; renderAdmin(); } } },
+        h("h3", { text: "イベントの設定" }),
+        h("label", { class: "f" }, "イベントの名前", inp({ type: "text", maxlength: "30", value: d.digName, oninput: set("digName") })),
+        h("label", { class: "f" }, "グミが当たったときの景品", inp({ type: "text", maxlength: "40", value: d.digPrize, oninput: set("digPrize") })),
+        h("div", { style: "display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px" },
+          h("label", { class: "f" }, "グミの数", inp({ type: "number", inputmode: "numeric", min: "0", max: "250", value: String(d.digGummy), oninput: set("digGummy") })),
+          h("label", { class: "f" }, "クーポンの数", inp({ type: "number", inputmode: "numeric", min: "0", max: "250", value: String(d.digCoupon), oninput: set("digCoupon") })),
+          h("label", { class: "f" }, "値引き（円）", inp({ type: "number", inputmode: "numeric", min: "1", step: "10", value: String(d.digCouponYen), oninput: set("digCouponYen") }))),
+        h("p", { class: "small muted", text: "グミやクーポンの数を変えると、まだ掘っていないマスにお宝を置き直します（見つかった分はそのまま）。地面は全部で250マスです。" }),
+        h("div", { class: "btns", style: "justify-content:flex-end" }, h("button", { type: "submit", class: "btn sm" }, "保存"))),
+      h("h3", { text: "見つけた人" }),
+      g.finds.length ? h("ul", { class: "texts" }, g.finds.map((f) => h("li", {}, h("small", { text: fmtTime(f.at) }), `${f.nick} さん：${f.kind === "g" ? "グミ" : "クーポン"}`))) : h("div", { class: "empty", text: "まだ見つかっていません。" }),
+      h("h3", { text: `参加した人（${g.people.length}人）` }),
+      h("p", { class: "small muted", text: "ニックネームが下ネタや禁止ワードの人は「無効にする」を押すと、そのスマホからは掘れなくなります。グミが当たった人には「受け取り」タブに【穴掘り】の予約が入ります。" }),
+      g.people.length ? h("div", { class: "ev-wrap" }, h("table", { class: "ev-table" },
+        h("thead", {}, h("tr", {}, ["ニックネーム", "掘った", "名前", "クラス", ""].map((t) => h("th", { text: t })))),
+        h("tbody", {}, g.people.map((p) => {
+          const k = "dban:" + p.row;
+          return h("tr", {}, h("td", { text: p.nick }), h("td", { class: "n", text: String(p.digs) }), h("td", { text: p.name }), h("td", { text: p.klass }),
+            h("td", {}, A.confirm === k
+              ? h("span", { class: "btns", style: "flex-wrap:nowrap" },
+                  h("button", { type: "button", class: "btn danger sm", onclick: () => { A.confirm = null; adminCall("adminDigBan", { row: p.row, nick: p.nick }); } }, "無効にする"),
+                  h("button", { type: "button", class: "btn ghost sm", onclick: () => { A.confirm = null; renderDigAdmin(); } }, "やめる"))
+              : h("button", { type: "button", class: "linkbtn", onclick: () => { A.confirm = k; renderDigAdmin(); } }, "無効にする")));
+        })))) : h("div", { class: "empty", text: "まだ参加した人はいません。" }),
+      g.banned.length ? h("div", { class: "panel" }, h("h3", { text: `無効にした人（${g.banned.length}人）` }),
+        h("ul", { class: "texts" }, g.banned.map((p) => h("li", {}, `${p.nick}（${p.name}${p.klass ? "・" + p.klass : ""}）　`,
+          h("button", { type: "button", class: "linkbtn", onclick: () => adminCall("adminDigUnban", { row: p.row, nick: p.nick }) }, "もとにもどす"))))) : null,
+      h("div", { class: "panel danger" },
+        h("h3", { text: "新しい地面にする（リセット）" }),
+        h("p", { class: "small muted", text: "全部のマスを掘る前の状態にもどして、お宝を置き直します。もらったクーポンはそのまま使えます。" }),
+        h("label", { class: "f" }, "リセットするときは「リセット」と入力", resetInput),
+        h("div", { class: "btns", style: "justify-content:flex-end" },
+          h("button", { type: "button", class: "btn danger", onclick: () => {
+            if (resetInput.value.trim() !== "リセット") { toast("「リセット」と入力してから押してください。", true); return; }
+            adminCall("adminDigReset", { confirm: "リセット" });
+          } }, "新しい地面にする"))));
+    renderAdminBusy();
+  }
+
   for (const b of document.querySelectorAll(".admin-open")) b.addEventListener("click", openAdmin);
+  $("f-coupon").addEventListener("change", renderTotal);
   // 予約フォームが見えているあいだは、下の「予約へすすむ」バーをかくす
   try {
     new IntersectionObserver((en) => { S.formInView = en.some((x) => x.isIntersecting); renderCartBar(); }, { threshold: 0.15 }).observe($("form"));
