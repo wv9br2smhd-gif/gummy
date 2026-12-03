@@ -397,7 +397,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
 .rar.N { background: #7FA0BF; } .rar.R { background: #2FAEFF; } .rar.SR { background: #8E5CF7; }
 .rar.SSR { background: linear-gradient(120deg, #FF8A00, #FFD23F, #FF6FB5, #8E5CF7); background-size: 300% 100%; animation: holo 2s linear infinite; color: #2B1340; }
 .gc-go { font-size: 18px; padding: 14px 20px; background: linear-gradient(120deg, #FF8A00, #FF3D8B); color: #fff; }
-.gc-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.gc-form { display: grid; grid-template-columns: 1fr; gap: 10px; }
 .gc-form input { font: 500 16px var(--font-body); color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 12px; padding: 9px 12px; width: 100%; }
 
 /* ガチャマシン（ページの小さい絵と、演出の大きい絵で同じものを使う） */
@@ -707,7 +707,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       <button type="button" role="tab" data-tab="settings" aria-selected="false">設定</button>
     </div>
     <section class="asec" id="ad-orders">
-      <input type="search" class="search" id="ad-q" placeholder="受付番号・名前・クラスで探す" autocomplete="off">
+      <input type="search" class="search" id="ad-q" placeholder="受付番号・名前で探す" autocomplete="off">
       <div class="chips" id="ad-filter">
         <button type="button" data-f="reserved" aria-pressed="true">まだ渡していない</button>
         <button type="button" data-f="picked" aria-pressed="false">受取済み</button>
@@ -750,9 +750,6 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       <div class="fields">
         <label class="f"><span>名前<span class="req" aria-hidden="true">必須</span></span>
           <input type="text" id="f-name" autocomplete="name" placeholder="例：山田 花子" maxlength="40" required>
-        </label>
-        <label class="f">クラス
-          <input type="text" id="f-klass" placeholder="例：2年3組" maxlength="20">
         </label>
       </div>
       <label class="coupon" id="cp-wrap" hidden><input type="checkbox" id="f-coupon"> <span id="cp-text"></span></label>
@@ -1210,7 +1207,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     ev.preventDefault();
     if (!canOrder() || S.busy) return;
     const nameEl = $("f-name");
-    const name = nameEl.value.trim(), klass = $("f-klass").value.trim();
+    const name = nameEl.value.trim(), klass = ""; // クラスは入れない
     if (!name) { nameEl.setAttribute("aria-invalid", "true"); nameEl.focus(); return msg("formmsg", "bad", "名前を入力してください。"); }
     nameEl.removeAttribute("aria-invalid");
     const items = {};
@@ -1535,7 +1532,6 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     const g = S.gacha;
     if (!g) { box.replaceChildren(); return; }
     if (!S.gcDraft.name) S.gcDraft.name = $("f-name").value || (S.last && S.last.name) || "";
-    if (!S.gcDraft.klass) S.gcDraft.klass = $("f-klass").value || (S.last && S.last.klass) || "";
     const items = [...g.items].sort((a, b) => RAR_ORDER[a.rarity] - RAR_ORDER[b.rarity]);
     const can = g.open && !DEMO && (g.leftToday == null || g.leftToday > 0);
     const confirm = S.gcConfirm;
@@ -1546,8 +1542,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       !g.open ? h("div", { class: "notice warn", text: g.reserveOpen ? "中身がなくなったので、いまはまわせません。" : "いまは予約を受け付けていないので、まわせません。" })
         : g.leftToday === 0 ? h("div", { class: "notice warn", text: `今日はもう ${g.perDay} 回まわしました。また明日！` }) : null,
       can ? h("div", { class: "gc-form" },
-        h("label", { class: "f" }, h("span", {}, "名前", h("span", { class: "req", text: "必須" })), h("input", { type: "text", id: "gc-name", maxlength: "40", autocomplete: "name", placeholder: "例：山田 花子", value: S.gcDraft.name, oninput: (e) => { S.gcDraft.name = e.target.value; } })),
-        h("label", { class: "f" }, "クラス", h("input", { type: "text", id: "gc-klass", maxlength: "20", placeholder: "例：2年3組", value: S.gcDraft.klass, oninput: (e) => { S.gcDraft.klass = e.target.value; } }))) : null,
+        h("label", { class: "f" }, h("span", {}, "名前", h("span", { class: "req", text: "必須" })), h("input", { type: "text", id: "gc-name", maxlength: "40", autocomplete: "name", placeholder: "例：山田 花子", value: S.gcDraft.name, oninput: (e) => { S.gcDraft.name = e.target.value; } }))) : null,
       can ? (confirm
         ? h("div", { class: "notice warn", style: "display:flex;flex-direction:column;gap:10px" },
             h("strong", { text: `${g.price.toLocaleString("ja-JP")}円は、受け取りのときに払います。まわしますか？` }),
@@ -1606,7 +1601,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
 
   async function spinGacha() {
     const g = S.gacha; if (!g) return;
-    const name = S.gcDraft.name.trim(), klass = S.gcDraft.klass.trim();
+    const name = S.gcDraft.name.trim(), klass = ""; // クラスは入れない
     if (!name) { toast("名前を入れてください。", true); return; }
     sfx(); // タップの中で音を出せるようにしておく
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
