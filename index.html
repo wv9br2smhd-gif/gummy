@@ -382,6 +382,94 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
 .thread-item { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; text-align: left; font: inherit; color: inherit; width: 100%; }
 .thread-item.unread { border-color: #E0245E; box-shadow: 0 0 0 2px rgba(224, 36, 94, .15); }
 .thread-item .last { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* ---------- ガチャ ---------- */
+.panel.gacha { box-shadow: 5px 5px 0 #FF8A00; }
+.gc-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.gc-head h2 { font-family: var(--font-pop); font-weight: 400; font-size: 26px; }
+.gc-price { font: 900 15px var(--font-display); background: var(--pop-yellow); color: #2B1340; border: 3px solid var(--edge); border-radius: 999px; padding: 3px 12px; }
+.gc-mini { display: grid; place-items: center; padding: 6px 0 2px; }
+.gc-lineup { display: flex; flex-direction: column; gap: 6px; }
+.gc-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 14px; background: var(--sunk); }
+.gc-row.out { opacity: .5; }
+.gc-row .nm { font-weight: 700; overflow-wrap: anywhere; }
+.gc-row .pr { font-variant-numeric: tabular-nums; font-weight: 700; }
+.rar { display: inline-grid; place-items: center; min-width: 44px; padding: 2px 8px; border-radius: 8px; font: 900 13px var(--font-display); color: #fff; border: 2px solid var(--edge); }
+.rar.N { background: #7FA0BF; } .rar.R { background: #2FAEFF; } .rar.SR { background: #8E5CF7; }
+.rar.SSR { background: linear-gradient(120deg, #FF8A00, #FFD23F, #FF6FB5, #8E5CF7); background-size: 300% 100%; animation: holo 2s linear infinite; color: #2B1340; }
+.gc-go { font-size: 18px; padding: 14px 20px; background: linear-gradient(120deg, #FF8A00, #FF3D8B); color: #fff; }
+.gc-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.gc-form input { font: 500 16px var(--font-body); color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 12px; padding: 9px 12px; width: 100%; }
+
+/* ガチャマシン（ページの小さい絵と、演出の大きい絵で同じものを使う） */
+.gm { position: relative; width: 220px; height: 300px; flex: none; }
+.gm .dome { position: absolute; top: 0; left: 18px; width: 184px; height: 168px; border-radius: 50% 50% 18px 18px / 60% 60% 18px 18px; overflow: hidden; border: 4px solid #2B1340;
+  background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.95) 0 9%, rgba(255,255,255,.4) 10% 40%, rgba(190,225,255,.45) 41%); z-index: 1; }
+.gm .dome::after { content: ""; position: absolute; left: 18%; top: 10%; width: 14%; height: 46%; border-radius: 40px; background: rgba(255,255,255,.75); transform: rotate(18deg); }
+.gm .cap { position: absolute; width: 38px; height: 38px; border-radius: 50%; border: 2.5px solid #2B1340; background: linear-gradient(180deg, var(--c) 50%, #FFFFFF 50%);
+  transform: rotate(var(--r, 0deg)); animation: cap-bob 2.4s ease-in-out var(--d, 0s) infinite; }
+.gm .body { position: absolute; top: 152px; left: 0; width: 220px; height: 148px; border: 4px solid #2B1340; border-radius: 26px; z-index: 2;
+  background: linear-gradient(160deg, #FF5FA2, #FF3D8B 55%, #E02474); box-shadow: inset 0 -10px 0 rgba(0,0,0,.12); }
+.gm .sign { position: absolute; left: 16px; top: 16px; background: #FFF6D6; color: #2B1340; border: 3px solid #2B1340; border-radius: 12px; padding: 4px 10px; font: 900 15px var(--font-display); white-space: nowrap; }
+.gm .slot { position: absolute; left: 22px; top: 62px; width: 46px; height: 12px; border-radius: 6px; background: #2B1340; }
+.gm .chute { position: absolute; left: 18px; bottom: 16px; width: 74px; height: 46px; border-radius: 14px 14px 6px 6px; background: #3A1A55; border: 3px solid #2B1340; box-shadow: inset 0 8px 10px rgba(0,0,0,.4); }
+.gm .handle { position: absolute; right: 22px; top: 40px; width: 72px; height: 72px; border-radius: 50%; background: #FFF6D6; border: 4px solid #2B1340; box-shadow: 0 4px 0 #2B1340; }
+.gm .handle::before { content: ""; position: absolute; left: 50%; top: 50%; width: 52px; height: 16px; margin: -8px 0 0 -26px; border-radius: 8px; background: #FF8A00; border: 3px solid #2B1340; }
+.gm .handle.turn { animation: knob 1.5s cubic-bezier(.45, 0, .3, 1) forwards; }
+.gm.shake { animation: gm-shake .18s linear 8; }
+.gm.shake .cap { animation: cap-rattle .12s linear infinite; }
+.gm.glow-SR .dome { box-shadow: 0 0 0 6px rgba(142, 92, 247, .5), 0 0 40px 10px rgba(142, 92, 247, .8); }
+.gm.glow-SSR .dome { box-shadow: 0 0 0 6px rgba(255, 210, 63, .7), 0 0 60px 20px rgba(255, 170, 0, .9); }
+@keyframes cap-bob { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-4px) rotate(calc(var(--r, 0deg) + 8deg)); } }
+@keyframes cap-rattle { 0% { transform: translate(0, 0) rotate(var(--r)); } 25% { transform: translate(3px, -5px) rotate(calc(var(--r) + 20deg)); } 50% { transform: translate(-3px, -2px) rotate(var(--r)); } 75% { transform: translate(2px, -6px) rotate(calc(var(--r) - 20deg)); } }
+@keyframes knob { to { transform: rotate(720deg); } }
+@keyframes gm-shake { 0%, 100% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(-3px, 1px) rotate(-1.5deg); } 75% { transform: translate(3px, -1px) rotate(1.5deg); } }
+
+/* 演出の画面 */
+.gc-stage { position: fixed; inset: 0; z-index: 55; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; overflow: hidden;
+  padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px)); background: radial-gradient(circle at 50% 45%, #4B2079, #24103B 70%); color: #fff; }
+.gc-stage::before { content: ""; position: absolute; width: 220vmax; height: 220vmax; left: 50%; top: 45%; margin: -110vmax 0 0 -110vmax; opacity: .18;
+  background: repeating-conic-gradient(rgba(255,255,255,.8) 0deg 6deg, transparent 6deg 16deg); animation: rays 12s linear infinite; }
+.gc-stage.rays-SR::before { opacity: .45; background: repeating-conic-gradient(rgba(190,150,255,.9) 0deg 6deg, transparent 6deg 16deg); animation-duration: 5s; }
+.gc-stage.rays-SSR::before { opacity: .7; background: repeating-conic-gradient(rgba(255,215,90,.95) 0deg 6deg, transparent 6deg 14deg); animation-duration: 3s; }
+.gc-stage > * { position: relative; }
+.gc-stage .msg { font: 900 22px var(--font-display); text-align: center; min-height: 34px; text-shadow: 0 3px 0 rgba(0,0,0,.35); }
+.gc-flash { position: fixed; inset: 0; z-index: 56; background: #fff; pointer-events: none; animation: flash .7s ease-out forwards; }
+@keyframes flash { from { opacity: .95; } to { opacity: 0; } }
+.gc-big { position: absolute; left: 50%; top: 50%; width: 130px; height: 130px; margin: -65px 0 0 -65px; z-index: 3; cursor: pointer; }
+.gc-big .half { position: absolute; left: 0; width: 130px; height: 65px; border: 4px solid #2B1340; transition: transform .55s cubic-bezier(.3, 1.4, .5, 1), opacity .55s; }
+.gc-big .top { top: 0; border-radius: 65px 65px 0 0; border-bottom-width: 2px; background: var(--c);
+  background-image: radial-gradient(ellipse 30% 22% at 32% 34%, rgba(255,255,255,.85), transparent 70%); }
+.gc-big .bot { bottom: 0; border-radius: 0 0 65px 65px; border-top-width: 2px; background: #FFFFFF; }
+.gc-big.SSR .top { background-image: radial-gradient(ellipse 30% 22% at 32% 34%, rgba(255,255,255,.9), transparent 70%), linear-gradient(120deg, #FF8A00, #FFD23F, #FF6FB5, #8E5CF7, #2FAEFF); background-size: 100% 100%, 300% 100%; animation: holo 1.6s linear infinite; }
+.gc-big.drop { animation: cap-drop 1s cubic-bezier(.3, 0, .4, 1) both; }
+.gc-big.wobble { animation: cap-wobble .9s ease-in-out infinite; }
+.gc-big.open .top { transform: translate(-60px, -120px) rotate(-50deg); opacity: 0; }
+.gc-big.open .bot { transform: translate(60px, 120px) rotate(40deg); opacity: 0; }
+.gc-big.aura-SR { filter: drop-shadow(0 0 18px #B28BFF) drop-shadow(0 0 30px #8E5CF7); }
+.gc-big.aura-SSR { filter: drop-shadow(0 0 22px #FFE27A) drop-shadow(0 0 44px #FF9F00); }
+@keyframes cap-drop { 0% { transform: translate(-80px, 160px) scale(.35); opacity: 0; } 25% { opacity: 1; } 55% { transform: translate(0, 0) scale(1.08); } 70% { transform: translate(0, -30px) scale(1); } 85% { transform: translate(0, 0) scale(1.03, .95); } 100% { transform: none; } }
+@keyframes cap-wobble { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-9deg); } 40% { transform: rotate(8deg); } 60% { transform: rotate(-5deg); } 80% { transform: rotate(3deg); } }
+.gc-burst { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; z-index: 2; pointer-events: none;
+  background: radial-gradient(circle, #fff 0 30%, rgba(255,255,255,0) 70%); animation: burst .9s ease-out forwards; }
+.gc-burst.SR { background: radial-gradient(circle, #fff 0 25%, rgba(190,150,255,.9) 45%, rgba(190,150,255,0) 70%); }
+.gc-burst.SSR { background: radial-gradient(circle, #fff 0 25%, rgba(255,220,100,.95) 45%, rgba(255,160,0,0) 72%); animation-duration: 1.3s; }
+@keyframes burst { from { transform: scale(.2); opacity: 1; } to { transform: scale(14); opacity: 0; } }
+.gc-card { z-index: 4; width: min(300px, 86vw); background: #fff; color: #2B1340; border: 4px solid #2B1340; border-radius: 26px; padding: 22px 18px 18px; text-align: center;
+  display: flex; flex-direction: column; gap: 10px; align-items: center; box-shadow: 0 8px 0 #2B1340; animation: card-in .7s cubic-bezier(.2, 1.5, .4, 1) both; }
+.gc-card .big-rar { font: 400 56px/1 var(--font-pop); letter-spacing: .04em; -webkit-text-stroke: 3px #2B1340; paint-order: stroke fill; }
+.gc-card .big-rar.N { color: #A9C4DC; } .gc-card .big-rar.R { color: #6FCBFF; } .gc-card .big-rar.SR { color: #B28BFF; }
+.gc-card .big-rar.SSR { background: linear-gradient(120deg, #FF8A00, #FFD23F, #FF6FB5, #8E5CF7); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0; filter: drop-shadow(0 3px 0 #2B1340); }
+.gc-card .item { font: 900 22px var(--font-display); overflow-wrap: anywhere; }
+.gc-card .btns { width: 100%; }
+.gc-card .btns .btn { flex: 1 1 auto; }
+@keyframes card-in { from { transform: translateY(80px) scale(.3) rotate(-10deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.gc-conf { position: absolute; left: 50%; top: 50%; width: 9px; height: 15px; border-radius: 2px; z-index: 3; background: var(--g); pointer-events: none;
+  animation: gc-conf 1.6s cubic-bezier(.2, .8, .3, 1) var(--d, 0s) forwards; }
+@keyframes gc-conf { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
+.gc-tap { font: 900 18px var(--font-display); background: #FF3D8B; color: #fff; border: 3px solid #fff; border-radius: 999px; padding: 6px 16px; animation: hint-pulse2 1s ease-in-out infinite; }
+@keyframes hint-pulse2 { 50% { transform: scale(1.08); } }
+.gc-skip { position: absolute !important; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: rgba(255,255,255,.2); color: #fff; border: 0; border-radius: 999px; padding: 6px 14px; font: 700 13px var(--font-body); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .gc-stage::before, .gm .cap, .gm.shake, .gc-big.drop, .gc-big.wobble, .gc-card { animation: none !important; } }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 20;
   max-width: calc(100% - 32px); background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 14px; font-weight: 700; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
 .toast.bad { background: var(--bad); color: #fff; }
@@ -413,6 +501,7 @@ header.top .gummy.big { width: 70px; height: 64px; }
   padding: 8px 16px; font: 900 15px var(--font-display); cursor: pointer; box-shadow: 0 3px 0 var(--edge); }
 .pnav button[aria-current="page"] { color: #fff; transform: translateY(1px); box-shadow: 0 2px 0 var(--edge); }
 .pnav .p-shop[aria-current="page"] { background: var(--pop-pink); }
+.pnav .p-gacha[aria-current="page"] { background: linear-gradient(120deg, #FF8A00, #FFD23F); color: #2B1340; }
 .pnav .p-event[aria-current="page"] { background: var(--pop-purple); }
 .pnav .p-review[aria-current="page"] { background: var(--pop-yellow); color: #2B1340; }
 .pnav .p-survey[aria-current="page"] { background: var(--pop-mint); }
@@ -554,6 +643,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       <button type="button" role="tab" data-tab="orders" aria-selected="true">受け取り</button>
       <button type="button" role="tab" data-tab="products" aria-selected="false">商品</button>
       <button type="button" role="tab" data-tab="chat" aria-selected="false" id="tab-chat">メッセージ</button>
+      <button type="button" role="tab" data-tab="gacha" aria-selected="false">ガチャ</button>
       <button type="button" role="tab" data-tab="review" aria-selected="false">レビュー</button>
       <button type="button" role="tab" data-tab="survey" aria-selected="false">アンケート</button>
       <button type="button" role="tab" data-tab="event" aria-selected="false">イベント</button>
@@ -579,6 +669,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     </section>
     <section class="asec" id="ad-chat" hidden></section>
     <section class="asec" id="ad-review" hidden></section>
+    <section class="asec" id="ad-gacha" hidden></section>
     <section class="asec" id="ad-survey" hidden></section>
     <section class="asec" id="ad-event" hidden></section>
     <section class="asec" id="ad-settings" hidden></section>
@@ -615,6 +706,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     </form>
   </div>
 
+  <div class="page" data-page="gacha" hidden><section class="panel gacha" id="gacha"></section></div>
   <div class="page" data-page="event" hidden><section class="panel event" id="event" hidden></section></div>
   <div class="page" data-page="review" hidden><section class="panel reviews" id="reviews"></section></div>
   <div class="page" data-page="survey" hidden><section class="panel survey" id="survey" hidden></section></div>
@@ -923,6 +1015,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     S.event = d.event || null;
     S.chat = d.chat || null;
     S.reviews = d.reviews || null;
+    S.gacha = d.gacha || null;
     S.loaded = true;
     checkNewProducts();
     // 在庫が減ったら、選んでいた個数もそれ以下にする
@@ -952,7 +1045,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     else if (S.error) b.append(h("div", { class: "notice bad" }, "予約の情報を読み込めませんでした。通信を確認してください。 ", h("button", { type: "button", class: "btn ghost sm", onclick: loadCatalog }, "もう一度読み込む")));
     else if (S.loaded && s.open === false) b.append(h("div", { class: "notice warn", text: "いまは予約を受け付けていません。" }));
 
-    renderGrid(); renderTotal(); renderTicket(); renderSurvey(); renderEvent(); renderChat(); renderReviews(); renderNav();
+    renderGrid(); renderTotal(); renderTicket(); renderSurvey(); renderEvent(); renderChat(); renderReviews(); renderGacha(); renderNav();
     const lim = Number(s.limit) || 0;
     $("limitnote").textContent = (lim ? `1回の予約で ${lim} 個まで選べます。` : "") + "受け取りのときは、予約した名前を伝えてください。";
   }
@@ -1076,6 +1169,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   function pagesAvailable() {
     return [
       ["shop", "グミ", true],
+      ["gacha", "ガチャ", !!S.gacha],
       ["event", "イベント", !!S.event],
       ["review", "レビュー", !!S.reviews && S.products.length > 0],
       ["survey", "アンケート", !!(S.survey && S.survey.questions && S.survey.questions.length)],
@@ -1177,6 +1271,164 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         h("button", { type: "button", class: "btn", onclick: () => { sheet.remove(); goPage("review"); } }, "レビューを書く"),
         h("button", { type: "button", class: "btn ghost", onclick: () => sheet.remove() }, "あとで")));
     document.body.append(sheet);
+  }
+
+  /* ---- ガチャ ---- */
+  const RAR_COLOR = { N: "#7FA0BF", R: "#2FAEFF", SR: "#8E5CF7", SSR: "#FFC21A" };
+  const RAR_ORDER = { SSR: 0, SR: 1, R: 2, N: 3 };
+  S.gcDraft = { name: "", klass: "" };
+  function machine(price) {
+    const caps = [[18, 96, "#FF7EB6", 10], [58, 104, "#FFD23F", -20], [100, 98, "#2FAEFF", 30], [138, 106, "#22C997", -8], [30, 60, "#8E5CF7", 40],
+      [72, 66, "#FF8A00", -30], [114, 62, "#FF4F6D", 15], [150, 70, "#FFFFFF", -40], [50, 28, "#7FD8FF", 20], [94, 30, "#FFE36E", -15], [132, 36, "#C58BFF", 5]];
+    return h("div", { class: "gm" },
+      h("div", { class: "dome" }, caps.map(([x, y, c, r], i) => h("i", { class: "cap", style: `left:${x}px;top:${y}px;--c:${c};--r:${r}deg;--d:${(i % 5) * 0.3}s` }))),
+      h("div", { class: "body" }, h("span", { class: "sign", text: `1回 ${Number(price || 0).toLocaleString("ja-JP")}円` }), h("i", { class: "slot" }), h("i", { class: "chute" }), h("i", { class: "handle" })));
+  }
+  function renderGacha() {
+    const box = $("gacha"); if (!box) return;
+    const g = S.gacha;
+    if (!g) { box.replaceChildren(); return; }
+    if (!S.gcDraft.name) S.gcDraft.name = $("f-name").value || (S.last && S.last.name) || "";
+    if (!S.gcDraft.klass) S.gcDraft.klass = $("f-klass").value || (S.last && S.last.klass) || "";
+    const items = [...g.items].sort((a, b) => RAR_ORDER[a.rarity] - RAR_ORDER[b.rarity]);
+    const can = g.open && !DEMO && (g.leftToday == null || g.leftToday > 0);
+    const confirm = S.gcConfirm;
+    put(box,
+      h("div", { class: "gc-head" }, h("h2", { text: g.name }), h("span", { class: "gc-price", text: `1回 ${g.price.toLocaleString("ja-JP")}円` })),
+      h("div", { class: "gc-mini" }, machine(g.price)),
+      h("p", { class: "small muted", text: "まわすと、出た中身が予約に入ります。代金は受け取りのときに PayPay か現金で払います。" }),
+      !g.open ? h("div", { class: "notice warn", text: g.reserveOpen ? "中身がなくなったので、いまはまわせません。" : "いまは予約を受け付けていないので、まわせません。" })
+        : g.leftToday === 0 ? h("div", { class: "notice warn", text: `今日はもう ${g.perDay} 回まわしました。また明日！` }) : null,
+      can ? h("div", { class: "gc-form" },
+        h("label", { class: "f" }, h("span", {}, "名前", h("span", { class: "req", text: "必須" })), h("input", { type: "text", id: "gc-name", maxlength: "40", autocomplete: "name", placeholder: "例：山田 花子", value: S.gcDraft.name, oninput: (e) => { S.gcDraft.name = e.target.value; } })),
+        h("label", { class: "f" }, "クラス", h("input", { type: "text", id: "gc-klass", maxlength: "20", placeholder: "例：2年3組", value: S.gcDraft.klass, oninput: (e) => { S.gcDraft.klass = e.target.value; } }))) : null,
+      can ? (confirm
+        ? h("div", { class: "notice warn", style: "display:flex;flex-direction:column;gap:10px" },
+            h("strong", { text: `${g.price.toLocaleString("ja-JP")}円は、受け取りのときに払います。まわしますか？` }),
+            h("div", { class: "btns" },
+              h("button", { type: "button", class: "btn gc-go", id: "gc-spin", onclick: () => { S.gcConfirm = false; spinGacha(); } }, "まわす！"),
+              h("button", { type: "button", class: "btn ghost", onclick: () => { S.gcConfirm = false; renderGacha(); } }, "やめる")))
+        : h("button", { type: "button", class: "btn gc-go", id: "gc-start", onclick: () => {
+            if (!S.gcDraft.name.trim()) { toast("名前を入れてください。", true); $("gc-name")?.focus(); return; }
+            S.gcConfirm = true; renderGacha();
+          } }, `1回まわす（${g.price.toLocaleString("ja-JP")}円）`)) : null,
+      g.leftToday != null && g.leftToday > 0 ? h("p", { class: "small muted", style: "text-align:center", text: `今日はあと ${g.leftToday} 回まわせます` }) : null,
+      h("h3", { class: "rv-h", text: "中身と出る確率" }),
+      h("div", { class: "gc-lineup" }, items.map((it) => h("div", { class: "gc-row" + (it.soldOut ? " out" : "") },
+        h("span", { class: "rar " + it.rarity, text: it.rarity }), h("span", { class: "nm", text: it.name }),
+        h("span", { class: "pr", text: it.soldOut ? "なくなりました" : `${it.prob}%` })))),
+      h("p", { class: "small muted", text: "確率は、いま残っている中身から計算しています。なくなった中身は出ません。" }));
+  }
+
+  // ---- 効果音（タップしたあとなので鳴らせる） ----
+  function sfx() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+      const ac = S.audio || (S.audio = new AC()); if (ac.state === "suspended") ac.resume();
+      if (!S.sfxOut) { S.sfxOut = ac.createGain(); S.sfxOut.gain.value = 0.5; S.sfxOut.connect(ac.destination); }
+      return ac;
+    } catch (_) { return null; }
+  }
+  function tone(f, at, dur, type = "triangle", vol = 0.3, slideTo) {
+    const ac = sfx(); if (!ac) return;
+    const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(S.sfxOut); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function noise(at, dur, freq, vol = 0.4) {
+    const ac = sfx(); if (!ac) return;
+    const len = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, len, ac.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = buf; bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = 1.2; g.gain.value = vol;
+    src.connect(bp); bp.connect(g); g.connect(S.sfxOut); src.start(ac.currentTime + at);
+  }
+  const SND = {
+    ratchet() { for (let i = 0; i < 8; i++) { noise(i * 0.18, 0.04, 2400, 0.5); tone(900, i * 0.18, 0.03, "square", 0.08); } },
+    drop() { tone(170, 0, 0.16, "sine", 0.6, 60); noise(0, 0.08, 400, 0.4); tone(150, 0.32, 0.12, "sine", 0.35, 70); },
+    hint(r) { if (r === "SR") tone(300, 0, 0.7, "sawtooth", 0.08, 1200); if (r === "SSR") { tone(220, 0, 1.0, "sawtooth", 0.1, 1760); [1568, 2093, 2637, 3136].forEach((f, i) => tone(f, 0.6 + i * 0.08, 0.3, "triangle", 0.15)); } },
+    open() { noise(0, 0.1, 1800, 0.5); tone(700, 0, 0.14, "sine", 0.7, 160); },
+    fanfare(r) {
+      const n = { N: [523, 659, 784], R: [523, 659, 784, 1047], SR: [523, 659, 784, 1047, 1319], SSR: [523, 659, 784, 1047, 1319, 1568, 2093] }[r] || [523, 659, 784];
+      n.forEach((f, i) => tone(f, 0.05 + i * 0.09, 0.32, "triangle", 0.28));
+      const end = 0.05 + n.length * 0.09;
+      if (r !== "N") [n[0] * 2, n[1] * 2, n[2] * 2].forEach((f) => tone(f, end, r === "SSR" ? 1.4 : 0.8, "triangle", 0.16));
+      if (r === "SSR") [2637, 3136, 3520, 4186, 3520, 4186].forEach((f, i) => tone(f, end + 0.2 + i * 0.07, 0.25, "sine", 0.12));
+    },
+  };
+
+  async function spinGacha() {
+    const g = S.gacha; if (!g) return;
+    const name = S.gcDraft.name.trim(), klass = S.gcDraft.klass.trim();
+    if (!name) { toast("名前を入れてください。", true); return; }
+    sfx(); // タップの中で音を出せるようにしておく
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const reduce = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } })();
+    const mach = machine(g.price);
+    const msg = h("div", { class: "msg", text: "ガチャガチャ…" });
+    const skip = h("button", { type: "button", class: "gc-skip" }, "スキップ");
+    const area = h("div", { style: "position:relative;width:260px;height:300px;display:grid;place-items:center" }, mach);
+    const stage = h("div", { class: "gc-stage", role: "dialog", "aria-modal": "true", "aria-label": "ガチャ" }, msg, area, skip);
+    document.body.append(stage);
+    let skipped = false; skip.addEventListener("click", () => { skipped = true; });
+    // ハンドルを回す（そのあいだにサーバーへ聞く）
+    const req = api("POST", { action: "gachaSpin", name, klass }).catch(() => null);
+    mach.querySelector(".handle").classList.add("turn"); mach.classList.add("shake"); SND.ratchet();
+    await wait(reduce || skipped ? 50 : 1600);
+    const d = await req;
+    mach.classList.remove("shake");
+    const closeBtn = h("button", { type: "button", class: "btn ghost", onclick: () => { stage.remove(); loadCatalog(); } }, "とじる");
+    if (!d || !d.ok) {
+      const t = !d ? "通信を確認して、もう一度ためしてください。" : { limit: `今日はもう ${d.perDay} 回まわしました。`, empty: "中身がなくなりました。", closed: "いまはガチャをまわせません。", no_name: "名前を入れてください。", busy: "混み合っています。もう一度ためしてください。" }[d.error] || "まわせませんでした。";
+      msg.textContent = t; skip.remove(); stage.append(h("div", { class: "btns" }, closeBtn)); return;
+    }
+    const r = d.item.rarity;
+    // 予感：SR は紫、SSR は金色に光る
+    if (r === "SR" || r === "SSR") {
+      msg.textContent = r === "SSR" ? "……！？" : "…おっ？";
+      mach.classList.add("glow-" + r); stage.classList.add("rays-" + r); SND.hint(r);
+      if (r === "SSR") stage.append(h("div", { class: "gc-flash" }));
+      await wait(skipped ? 50 : r === "SSR" ? 1300 : 900);
+    }
+    // カプセルが出てくる
+    msg.textContent = "コロン！";
+    const cap = h("div", { class: "gc-big drop " + r + (r === "SR" || r === "SSR" ? " aura-" + r : ""), style: `--c:${RAR_COLOR[r]}`, role: "button", "aria-label": "カプセルをあける", tabindex: "0" },
+      h("div", { class: "half top" }), h("div", { class: "half bot" }));
+    mach.style.transition = "opacity .4s, transform .4s"; mach.style.opacity = ".25"; mach.style.transform = "scale(.9)";
+    area.append(cap); SND.drop();
+    await wait(skipped ? 50 : 1000);
+    cap.classList.remove("drop"); cap.classList.add("wobble");
+    msg.replaceChildren(h("span", { class: "gc-tap", text: "タップしてあけよう！" }));
+    // タップであける（4 秒たったら自動であける）
+    await new Promise((res) => {
+      if (skipped) return res();
+      const go = () => { cap.removeEventListener("click", go); res(); };
+      cap.addEventListener("click", go); stage.addEventListener("click", (e) => { if (e.target === stage) go(); });
+      cap.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") go(); });
+      setTimeout(go, 4000);
+    });
+    skip.remove();
+    cap.classList.remove("wobble"); cap.classList.add("open"); SND.open();
+    area.append(h("div", { class: "gc-burst " + r }));
+    const conf = ["#FF3D8B", "#FFD23F", "#2FAEFF", "#22C997", "#8E5CF7", "#FF8A00", "#FFFFFF"];
+    const nConf = { N: 14, R: 20, SR: 30, SSR: 46 }[r];
+    for (let i = 0; i < nConf; i++) {
+      const a = Math.random() * Math.PI * 2, dist = 120 + Math.random() * 220;
+      area.append(h("i", { class: "gc-conf", style: `--g:${conf[i % conf.length]};--dx:${Math.cos(a) * dist}px;--dy:${Math.sin(a) * dist}px;--r:${Math.random() * 720 - 360}deg;--d:${Math.random() * 0.2}s` }));
+    }
+    SND.fanfare(r);
+    await wait(reduce ? 50 : 450);
+    S.gacha = d.gacha;
+    const again = d.gacha && d.gacha.open && (d.gacha.leftToday == null || d.gacha.leftToday > 0);
+    msg.textContent = { N: "なにが出たかな？", R: "いいね！", SR: "すごい！レア！", SSR: "大当たり！！" }[r];
+    area.append(h("div", { style: "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:4" }, h("div", { class: "gc-card" },
+      h("div", { class: "big-rar " + r, text: r }),
+      h("div", { class: "item", text: d.item.name }),
+      h("p", { class: "small", text: `予約に入りました。受け取りのときに ${Number(d.price).toLocaleString("ja-JP")}円 払ってね。` }),
+      h("div", { class: "btns" },
+        again ? h("button", { type: "button", class: "btn gc-go", onclick: () => { stage.remove(); spinGacha(); } }, "もう1回") : null,
+        closeBtn))));
   }
 
   /* ---- メッセージ（運営と 1 対 1。受け取りが終わるまで） ---- */
@@ -1562,7 +1814,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     }
     if (!bring.childElementCount) bring.append(h("span", { text: "商品がありません" }));
     for (const b of document.querySelectorAll(".atabs button")) b.setAttribute("aria-selected", String(b.dataset.tab === A.tab));
-    $("ad-orders").hidden = A.tab !== "orders"; $("ad-products").hidden = A.tab !== "products"; $("ad-settings").hidden = A.tab !== "settings"; $("ad-survey").hidden = A.tab !== "survey"; $("ad-event").hidden = A.tab !== "event"; $("ad-chat").hidden = A.tab !== "chat"; $("ad-review").hidden = A.tab !== "review";
+    $("ad-orders").hidden = A.tab !== "orders"; $("ad-products").hidden = A.tab !== "products"; $("ad-settings").hidden = A.tab !== "settings"; $("ad-survey").hidden = A.tab !== "survey"; $("ad-event").hidden = A.tab !== "event"; $("ad-chat").hidden = A.tab !== "chat"; $("ad-review").hidden = A.tab !== "review"; $("ad-gacha").hidden = A.tab !== "gacha";
     for (const b of document.querySelectorAll("#ad-filter button")) b.setAttribute("aria-pressed", String(b.dataset.f === A.filter));
     if (A.tab === "orders") renderOrders();
     if (A.tab === "products") renderProducts();
@@ -1571,6 +1823,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     if (A.tab === "event") renderEventAdmin();
     if (A.tab === "chat") renderChatAdmin();
     if (A.tab === "review") renderReviewAdmin();
+    if (A.tab === "gacha") renderGachaAdmin();
     const unread = ((A.data.chat || []).reduce((a, t) => a + (t.unread || 0), 0));
     $("tab-chat").textContent = unread ? `メッセージ（${unread}）` : "メッセージ";
     renderAdminBusy();
@@ -2047,6 +2300,66 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
                 h("button", { type: "button", class: "btn ghost sm", onclick: () => adminCall("adminReviewHide", { row: r.row, pid: r.pid, hide: !r.hidden }) }, r.hidden ? "表示にもどす" : "非表示にする"),
                 h("button", { type: "button", class: "btn danger sm", onclick: () => { A.confirm = key; renderReviewAdmin(); } }, "消す")));
       }) : h("div", { class: "empty", text: "レビューはありません。" }));
+    renderAdminBusy();
+  }
+
+
+  /* ---- 管理画面：ガチャ ---- */
+  A.gcDrafts = {}; A.gsDraft = null;
+  function renderGachaAdmin() {
+    const box = $("ad-gacha");
+    const g = A.data.gacha;
+    if (!g) { put(box, h("div", { class: "empty", text: "Apps Script を新しいまとめ版に貼りかえると使えます。" })); return; }
+    const d = A.gsDraft || (A.gsDraft = { gachaName: g.name, gachaPrice: g.price, gachaPerDay: g.perDay });
+    const set = (k) => (e) => { d[k] = e.target.value; };
+    const list = [...g.items];
+    if (A.gcDrafts.__new) list.push({ id: "__new", name: "", rarity: "N", weight: 10, left: 10, active: true, prob: 0, out: 0 });
+    const inp = (attrs) => h("input", { ...attrs, style: "font:500 16px var(--font-body);padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%" });
+    put(box,
+      h("div", { class: "panel openbox" },
+        h("div", {}, h("div", { class: "small muted", text: "いまの状態" }), h("div", { class: "state", text: g.on ? "ガチャを出しています" : "ガチャは止めています" }),
+          h("div", { class: "small muted", text: `これまでに ${g.spins} 回まわされました（取消をのぞく）` })),
+        h("button", { type: "button", class: g.on ? "btn danger" : "btn", onclick: () => adminCall("adminSaveSettings", { settings: { gachaOn: !g.on } }) }, g.on ? "ガチャを止める" : "ガチャを出す")),
+      h("form", { class: "panel", onsubmit: async (e) => { e.preventDefault(); const r = await adminCall("adminSaveSettings", { settings: { ...d } }); if (r && r.ok) { A.gsDraft = null; renderAdmin(); } } },
+        h("h3", { text: "ガチャの設定" }),
+        h("label", { class: "f" }, "ガチャの名前", inp({ type: "text", maxlength: "30", value: d.gachaName, oninput: set("gachaName") })),
+        h("div", { style: "display:grid;grid-template-columns:1fr 1fr;gap:10px" },
+          h("label", { class: "f" }, "1回の値段（円）", inp({ type: "number", inputmode: "numeric", min: "0", step: "10", value: String(d.gachaPrice), oninput: set("gachaPrice") })),
+          h("label", { class: "f" }, "1人1日の回数（0は制限なし）", inp({ type: "number", inputmode: "numeric", min: "0", value: String(d.gachaPerDay), oninput: set("gachaPerDay") }))),
+        h("div", { class: "btns", style: "justify-content:flex-end" }, h("button", { type: "submit", class: "btn sm" }, "保存"))),
+      h("div", { class: "row2" }, h("h3", { text: "中身" }),
+        h("button", { type: "button", class: "btn sm", onclick: () => { A.gcDrafts.__new = { id: "__new", name: "", rarity: "N", weight: 10, left: 10, active: true }; renderGachaAdmin(); } }, "＋ 中身を追加")),
+      h("p", { class: "small muted", text: "「出やすさ」は数字の割合で決まります（例：N 60・R 25・SR 10・SSR 5 なら、合計100のうちの割合）。残りが 0 の中身は出ません。確率は保存すると計算しなおします。" }),
+      list.map((it) => {
+        const isNew = it.id === "__new";
+        const dd = A.gcDrafts[it.id] || { ...it };
+        const touch = () => { A.gcDrafts[it.id] = dd; };
+        const k = "gcd:" + it.id;
+        const rsel = h("select", { onchange: (e) => { dd.rarity = e.target.value; touch(); }, style: "font:700 16px var(--font-body);padding:8px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%" },
+          ["N", "R", "SR", "SSR"].map((x) => h("option", { value: x, text: x })));
+        rsel.value = dd.rarity;
+        return h("div", { class: "pcard" + (dd.active ? "" : " off") },
+          h("div", { class: "row2" }, h("span", {}, h("span", { class: "rar " + dd.rarity, text: dd.rarity }), " ", h("strong", { text: isNew ? "新しい中身" : it.name })),
+            isNew ? null : h("span", { class: "nums" }, "確率 ", h("b", { text: `${it.prob}%` }), "・出た ", h("b", { text: String(it.out) }), "・残り ", h("b", { text: String(it.left) }))),
+          h("label", { class: "f" }, "中身の名前", inp({ type: "text", maxlength: "30", value: dd.name, placeholder: "例：ぶどうグミ1袋", oninput: (e) => { dd.name = e.target.value; touch(); } })),
+          h("div", { style: "display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px" },
+            h("label", { class: "f" }, "レア度", rsel),
+            h("label", { class: "f" }, "出やすさ", inp({ type: "number", inputmode: "decimal", min: "0", step: "1", value: String(dd.weight), oninput: (e) => { dd.weight = e.target.value; touch(); } })),
+            h("label", { class: "f" }, "残りの数", inp({ type: "number", inputmode: "numeric", min: "0", value: String(dd.left), oninput: (e) => { dd.left = e.target.value; touch(); } }))),
+          h("label", { class: "sw" }, h("input", { type: "checkbox", checked: dd.active, onchange: (e) => { dd.active = e.target.checked; touch(); } }), "ガチャに入れる"),
+          A.confirm === k
+            ? h("div", { class: "btns", style: "justify-content:flex-end" }, h("span", { class: "small", text: "この中身を消しますか？" }),
+                h("button", { type: "button", class: "btn danger sm", onclick: () => { A.confirm = null; delete A.gcDrafts[it.id]; adminCall("adminDeleteGachaItem", { id: it.id }); } }, "消す"),
+                h("button", { type: "button", class: "btn ghost sm", onclick: () => { A.confirm = null; renderGachaAdmin(); } }, "やめる"))
+            : h("div", { class: "btns", style: "justify-content:flex-end" },
+                isNew ? h("button", { type: "button", class: "btn ghost sm", onclick: () => { delete A.gcDrafts.__new; renderGachaAdmin(); } }, "やめる")
+                      : h("button", { type: "button", class: "btn ghost sm", onclick: () => { A.confirm = k; renderGachaAdmin(); } }, "消す"),
+                h("button", { type: "button", class: "btn sm", onclick: async () => {
+                  const r = await adminCall("adminSaveGachaItem", { item: { ...dd, id: isNew ? "" : it.id } });
+                  if (r && r.ok) { delete A.gcDrafts[it.id]; renderAdmin(); }
+                } }, isNew ? "追加する" : "保存")));
+      }),
+      h("p", { class: "small muted", text: "ガチャで出たものは「受け取り」タブに【ガチャ】として入ります。受け取りや取り消しは、ふつうの予約と同じです。取り消すと、中身は残りの数にもどります。" }));
     renderAdminBusy();
   }
 
