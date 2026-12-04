@@ -1058,6 +1058,46 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     seenStore.set([...new Set([...(seen || []), ...ids])].slice(-300));
     if (S.newIds.size) { S.noticePending = true; maybeShowNotice(); }
   }
+  /* ---- イベントが始まったお知らせ ---- */
+  // このスマホで、まだお知らせしていないイベント（ルーレット・穴掘り・ガチャ）が開催中なら、はじめて開いたときに 1 回だけお知らせする
+  const evSeenStore = {
+    get() { try { return JSON.parse(localStorage.getItem("gummy-evseen") || "[]"); } catch (_) { return []; } },
+    set(keys) { try { localStorage.setItem("gummy-evseen", JSON.stringify(keys.slice(-50))); } catch (_) {} },
+  };
+  function liveEvents() {
+    const list = [];
+    if (S.event && S.event.active) list.push({ key: `ev:${S.event.name}:${S.event.start}`, tab: "roulette", icon: "🎯", name: S.event.name || "ログインイベント", text: `毎日ルーレットで1〜5ポイント！${S.event.end ? `${mdw(S.event.end)}まで` : ""}` });
+    if (S.dig && S.dig.dug < S.dig.total) list.push({ key: `dig:${S.dig.name}`, tab: "dig", icon: "⛏️", name: S.dig.name || "穴掘りイベント", text: "1日1回、みんなの地面を掘ってグミやクーポンを見つけよう！" });
+    if (S.gacha && S.gacha.open) list.push({ key: `gacha:${S.gacha.name}`, tab: "gacha", icon: "🎁", name: S.gacha.name || "ガチャ", text: `1回 ${Number(S.gacha.price || 0).toLocaleString("ja-JP")}円でまわせます！` });
+    return list;
+  }
+  function checkNewEvents() {
+    if (DEMO) return;
+    const seen = evSeenStore.get();
+    const fresh = liveEvents().filter((e) => !seen.includes(e.key) && !(S.evShown || []).includes(e.key));
+    if (fresh.length) { S.newEvents = fresh; S.noticePending = true; maybeShowNotice(); }
+  }
+  function showEventNotice() {
+    // ルーレットは参加・回す画面をもう出していれば、お知らせには入れない（2 回言わない）
+    const items = (S.newEvents || []).filter((e) => !(e.tab === "roulette" && S.evAsked));
+    if (S.evAsked && S.newEvents) { const k = S.newEvents.filter((e) => e.tab === "roulette").map((e) => e.key); if (k.length) evSeenStore.set([...new Set([...evSeenStore.get(), ...k])]); }
+    S.newEvents = null;
+    if (!items.length) return false;
+    S.evShown = [...(S.evShown || []), ...items.map((e) => e.key)];
+    evSeenStore.set([...new Set([...evSeenStore.get(), ...items.map((e) => e.key)])]);
+    const close = () => { sheet.remove(); S.noticePending = true; setTimeout(maybeShowNotice, 300); };
+    const sheet = h("div", { class: "newsheet", role: "dialog", "aria-label": "イベントのお知らせ", style: "border-color:#9B5CF0;box-shadow:0 6px 0 #6B2FC0, 0 18px 40px rgba(60,20,120,.3)" },
+      h("div", { class: "head" }, h("span", { class: "star", "aria-hidden": "true", text: "✦" }), h("h3", { text: items.length === 1 ? "イベントが始まりました！" : `イベントが ${items.length} つ始まりました！` })),
+      h("ul", {}, items.map((e) => h("li", {}, h("span", { "aria-hidden": "true", text: e.icon }),
+        h("span", { class: "nm" }, h("span", { text: e.name }), h("br"), h("small", { class: "muted", style: "font-weight:500", text: e.text }))))),
+      h("div", { class: "btns" },
+        h("button", { type: "button", class: "btn", style: "background:linear-gradient(120deg,#FF4F99,#9B5CF0);color:#fff", onclick: () => {
+          sheet.remove(); S.evTab = items[0].tab; goPage("event");
+        } }, "イベントを見る"),
+        h("button", { type: "button", class: "btn ghost", onclick: close }, "とじる")));
+    document.body.append(sheet);
+    return true;
+  }
   function maybeShowNotice() {
     setTimeout(maybeAskReview, 600);
     if (S.chat && S.chat.unread && !S.chatToasted && S.view === "main" && !document.querySelector(".opening") && !document.querySelector(".evmodal")) {
@@ -1065,9 +1105,13 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     }
     if (!S.noticePending || S.view !== "main" || document.querySelector(".opening")) return;
     if (maybeEvent()) return; // ルーレットが先。とじたあとにお知らせを出す
+    if (document.querySelector(".newsheet")) return; // ほかのお知らせを出しているあいだは待つ
     S.noticePending = false;
+    if (showEventNotice()) return; // イベントのお知らせが先。とじたら商品のお知らせ
+    if (!S.newIds || S.newShown) return;
     const items = S.products.filter((p) => S.newIds.has(p.id));
     if (!items.length) return;
+    S.newShown = true;
     const close = () => sheet.remove();
     const sheet = h("div", { class: "newsheet", role: "dialog", "aria-label": "新しい商品のお知らせ" },
       h("div", { class: "head" }, h("span", { class: "star", "aria-hidden": "true", text: "✦" }), h("h3", { text: items.length === 1 ? "新しいグミが入りました！" : `新しいグミが ${items.length} 種類入りました！` })),
@@ -1098,6 +1142,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     S.coupons = d.coupons || null;
     S.loaded = true;
     checkNewProducts();
+    checkNewEvents();
     // 在庫が減ったら、選んでいた個数もそれ以下にする
     for (const p of S.products) if ((S.cart[p.id] || 0) > p.left) S.cart[p.id] = p.left;
     render();
