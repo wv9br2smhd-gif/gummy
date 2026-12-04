@@ -179,6 +179,22 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
 .row2 { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .pcard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
 .pcard.off { opacity: .65; }
+.money .mtiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 640px) { .money .mtiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.mtile { background: var(--bg); border: 2px solid var(--edge); border-radius: 14px; padding: 10px 12px; min-width: 0; }
+.mtile .k { font-size: 12px; font-weight: 800; color: var(--muted); }
+.mtile .v { font: 900 20px var(--font-display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.mtile .s { font-size: 11px; color: var(--muted); }
+.mtile.good { background: #E3F9EA; } .mtile.good .v { color: #138A3E; }
+.mtile.bad { background: #FFE8E6; } .mtile.bad .v { color: #C7322A; }
+.mtable { overflow-x: auto; }
+.mtable table { width: 100%; border-collapse: collapse; font-size: 13px; white-space: nowrap; }
+.mtable th, .mtable td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; }
+.mtable th:first-child, .mtable td:first-child { text-align: left; white-space: normal; min-width: 80px; }
+.mtable th { font-size: 11px; color: var(--muted); }
+.neg { color: #C7322A !important; }
+.pcard .unit { font-weight: 700; color: #138A3E; margin: -2px 0 0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mtile.good { background: #12351F; } :root:not([data-theme="light"]) .mtile.good .v { color: #6EE29A; } :root:not([data-theme="light"]) .mtile.bad { background: #3D1715; } :root:not([data-theme="light"]) .mtile.bad .v { color: #FF8F87; } :root:not([data-theme="light"]) .pcard .unit { color: #6EE29A; } }
 .ocard .where { font-size: 14px; display: flex; flex-wrap: wrap; gap: 2px; align-items: baseline; }
 .ocard .where b { background: var(--pop-yellow, #FFE14D); color: #2B1340; padding: 0 6px; border-radius: 6px; }
 .pcard .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -2139,9 +2155,9 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     const stat = (k, v, unit, sub, hot) => h("div", { class: "stat" + (hot ? " hot" : "") }, h("div", { class: "k", text: k }), h("div", { class: "v" }, v, h("small", { text: unit })), sub ? h("div", { class: "s", text: sub }) : null);
     $("ad-stats").replaceChildren(
       stat("まだ渡していない", String(live.length - got.length), "件", `全部で ${live.length} 件の予約`, live.length - got.length > 0),
-      stat("受取済み", String(got.length), "件", ""),
-      stat("集金済み", sum(got).toLocaleString("ja-JP"), "円", ""),
-      stat("売上の予定", sum(live).toLocaleString("ja-JP"), "円", `あと ${(sum(live) - sum(got)).toLocaleString("ja-JP")}円`));
+      stat("売上（受取済み）", sum(got).toLocaleString("ja-JP"), "円", `受取済み ${got.length} 件`),
+      stat("売上の予定", sum(live).toLocaleString("ja-JP"), "円", `あと ${(sum(live) - sum(got)).toLocaleString("ja-JP")}円`),
+      (() => { const m = money(); return stat("利益", (m.profit < 0 ? "−" : "") + Math.abs(m.profit).toLocaleString("ja-JP"), "円", m.cost ? `仕入れ ${m.cost.toLocaleString("ja-JP")}円` : "仕入れ値を「商品」で入れてね", m.profit > 0); })());
     const bring = $("ad-bring"); bring.replaceChildren();
     for (const p of A.data.products) {
       const n = p.reserved - p.picked;
@@ -2266,8 +2282,38 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         h("button", { type: "button", class: "btn ghost", onclick: () => { A.sel.clear(); A.confirm = null; renderOrders(); } }, "えらぶのをやめる")));
   }
 
+  // 売上と利益（売上＝受取済みでもらったお金、仕入れ＝在庫数×仕入れ値）
+  function money() {
+    const ps = A.data.products, got = A.data.orders.filter((o) => o.status !== "cancelled" && o.picked);
+    const sales = got.reduce((a, o) => a + (Number(o.total) || 0), 0);
+    const cost = ps.reduce((a, p) => a + p.stock * (p.cost || 0), 0);
+    const full = ps.reduce((a, p) => a + p.stock * p.price, 0);
+    return { sales, cost, profit: sales - cost, fullProfit: full - cost, noCost: ps.filter((p) => !p.cost).length };
+  }
+  function moneyPanel() {
+    const m = money(), y = (n) => (n < 0 ? "−" : "") + Math.abs(n).toLocaleString("ja-JP") + "円";
+    const tile = (k, v, sub, cls) => h("div", { class: "mtile" + (cls ? " " + cls : "") }, h("div", { class: "k", text: k }), h("div", { class: "v", text: v }), sub ? h("div", { class: "s", text: sub }) : null);
+    const rows = A.data.products.filter((p) => p.active || p.picked).map((p) => {
+      const unit = p.price - (p.cost || 0);
+      return h("tr", {}, h("td", { text: p.name }), h("td", { text: p.cost ? `${p.cost}円` : "—" }), h("td", { class: unit < 0 ? "neg" : "", text: p.cost ? y(unit) : "—" }),
+        h("td", { text: `${p.picked}個` }), h("td", { text: y(p.picked * p.price) }), h("td", { class: p.picked * unit < 0 ? "neg" : "", text: p.cost ? y(p.picked * unit) : "—" }));
+    });
+    return h("div", { class: "panel money" },
+      h("h3", { style: "font-family:var(--font-display)", text: "売上と利益" }),
+      h("div", { class: "mtiles" },
+        tile("売上（受取済み）", y(m.sales), "実際にもらったお金"),
+        tile("仕入れ", y(m.cost), "在庫数 × 仕入れ値"),
+        tile(m.profit >= 0 ? "利益" : "まだ赤字", y(m.profit), m.profit >= 0 ? "売上 − 仕入れ" : `あと ${(-m.profit).toLocaleString("ja-JP")}円で元が取れる`, m.profit >= 0 ? "good" : "bad"),
+        tile("全部売れたら", y(m.fullProfit), "利益の予定")),
+      m.noCost ? h("p", { class: "small muted", text: `仕入れ値が入っていない商品が ${m.noCost} つあります。下の商品の「仕入れ値」に入れて保存してください。` }) : null,
+      rows.length ? h("div", { class: "mtable" }, h("table", {},
+        h("thead", {}, h("tr", {}, ["商品", "仕入れ値", "1個の利益", "売れた数", "売上", "売れた分の利益"].map((t) => h("th", { text: t })))),
+        h("tbody", {}, rows))) : null,
+      h("p", { class: "small muted", text: "売上は受取済みの予約のお金です（ガチャの代金・クーポンの値引きも入っています）。売れた数は受取済みの数です。" }));
+  }
   function renderProducts() {
     const box = $("ad-plist"); box.replaceChildren();
+    box.append(moneyPanel());
     const nOn = A.data.products.filter((p) => p.active).length, nOff = A.data.products.length - nOn;
     box.append(h("div", { class: "chips" },
       [["on", `出品中（${nOn}）`], ["off", `停止中（${nOff}）`]].map(([f, label]) => h("button", { type: "button", "aria-pressed": String(A.pf === f), onclick: () => { A.pf = f; renderProducts(); } }, label))));
@@ -2285,13 +2331,19 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         Object.entries({ strawberry: "いちご", grape: "ぶどう", lemon: "レモン", melon: "メロン", soda: "ソーダ", orange: "オレンジ", peach: "もも", cola: "コーラ" }).map(([k, l]) => h("option", { value: k, text: l })));
       colorSel.value = d.color in COLORS ? d.color : "strawberry";
       const isNew = p.id === "__new";
+      const unitEl = h("p", { class: "small unit" });
+      const unitOut = () => { const pr = Number(d.price) || 0, c = Number(d.cost) || 0; unitEl.textContent = c ? `1個売れると ${(pr - c).toLocaleString("ja-JP")}円の利益` + (pr - c < 0 ? "（赤字です）" : "") : "仕入れ値を入れると、1個の利益が出ます"; unitEl.classList.toggle("neg", c > 0 && pr - c < 0); };
+      unitOut();
       box.append(h("div", { class: "pcard" + (d.active ? "" : " off") },
         h("div", { class: "row2" },
           h("strong", { style: "font-family:var(--font-display);font-size:17px", text: isNew ? "新しい商品" : p.name }),
           isNew ? null : h("span", { class: "nums" }, "予約 ", h("b", { text: String(p.reserved) }), "・渡した ", h("b", { text: String(p.picked) }), "・残り ", h("b", { text: String(p.left) }))),
         h("label", { class: "f" }, "商品名", h("input", { type: "text", maxlength: "30", value: d.name, placeholder: "例：ぶどうグミ", oninput: set("name") })),
         h("div", { class: "grid2" },
-          h("label", { class: "f" }, "値段（円）", h("input", { type: "number", inputmode: "numeric", min: "0", step: "10", value: String(d.price), oninput: set("price") })),
+          h("label", { class: "f" }, "値段（円）", h("input", { type: "number", inputmode: "numeric", min: "0", step: "10", value: String(d.price), oninput: (e) => { set("price")(e); unitOut(); } })),
+          h("label", { class: "f" }, "仕入れ値（1個・円）", h("input", { type: "number", inputmode: "numeric", min: "0", value: String(d.cost || 0), oninput: (e) => { set("cost")(e); unitOut(); } }))),
+        unitEl,
+        h("div", { class: "grid2" },
           h("label", { class: "f" }, "在庫数（全部の数）", h("div", { class: "stock" },
             h("button", { type: "button", "aria-label": "1つ減らす", onclick: bump(-1) }, "−"), stockIn,
             h("button", { type: "button", "aria-label": "1つ増やす", onclick: bump(1) }, "＋")))),
