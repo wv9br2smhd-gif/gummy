@@ -219,6 +219,9 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
 .bd-row.minus b { color: #C7322A; } .bd-row.plus b { color: #138A3E; }
 .bd-row.warn small { color: #B07A00; }
 .pv-mix { font-size: 13px; font-weight: 700; }
+.denied { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; text-align: center; color: var(--muted); font: 500 16px var(--font-body); }
+.linkbtn.danger-link { color: #C7322A; }
+.blockrow { padding: 8px 0; border-bottom: 1px dashed var(--line); align-items: center; }
 .pv { background: var(--surface); border: 3px solid var(--edge); border-radius: 20px; box-shadow: 4px 4px 0 var(--edge); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
 .pv.off { opacity: .7; }
 .pv-head { display: flex; align-items: center; gap: 8px; }
@@ -975,7 +978,15 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       d = await r.json();
     }
     if (d && d.error === "password") { lock(S.pw ? "パスワードがちがいます。" : ""); throw d; }
+    if (d && d.error === "denied") { showDenied(); throw d; }
     return d;
+  }
+  // ブロックしたスマホ：ブロックとは言わず、これだけを出す
+  function showDenied() {
+    if (document.body.dataset.denied) return;
+    document.body.dataset.denied = "1";
+    S.view = "denied"; S.denied = true;
+    document.body.replaceChildren(h("main", { class: "denied" }, h("p", { text: "このサイトにはアクセスできません。" })));
   }
 
   function showView(v) { // "loading" | "gate" | "main" | "alogin" | "admin"
@@ -1000,7 +1011,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       if (!d.ok) throw d;
       S.error = false; apply(d); showView("main");
     } catch (e) {
-      if (e && e.error === "password") return;
+      if (e && (e.error === "password" || e.error === "denied")) return;
       S.error = true; S.loaded = true; render(); showView("main"); if (INAPP) showInApp(true);
     }
   }
@@ -1017,8 +1028,8 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       pwStore.set(v); $("g-pw").value = "";
       S.error = false; apply(d); showView("main");
     } catch (e) {
-      if (!(e && e.error === "password")) { msg("g-msg", "bad", "つながりませんでした。通信を確認して、もう一度押してください。"); if (INAPP) showInApp(true); }
-    } finally { $("g-btn").disabled = false; }
+      if (!(e && (e.error === "password" || e.error === "denied"))) { msg("g-msg", "bad", "つながりませんでした。通信を確認して、もう一度押してください。"); if (INAPP) showInApp(true); }
+    } finally { if (!S.denied) $("g-btn").disabled = false; }
   }
   // サイトを開いたときの演出：グミの袋が開いて、中からサイトが出てくる（タップでとばせる）
   function playOpening() {
@@ -2282,6 +2293,14 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
           h("div", { class: "acts" },
             h("button", { type: "button", class: "btn danger", onclick: () => { A.confirm = null; adminCall(del ? "adminDelete" : "adminCancel", key); } }, del ? "完全に消す" : "取り消す"),
             h("button", { type: "button", class: "btn ghost", onclick: () => { A.confirm = null; renderOrders(); } }, "やめる")));
+      } else if (A.confirm === "b:" + k) {
+        const cancelBox = h("input", { type: "checkbox", checked: true });
+        acts = h("div", { class: "asec", style: "gap:8px" },
+          h("p", { class: "small", text: "この予約をしたスマホをブロックします。そのスマホでサイトを開くと「このサイトにはアクセスできません。」とだけ出ます（ブロックされたことは伝わりません）。設定タブの「ブロック中のスマホ」から解除できます。" }),
+          h("label", { class: "sw" }, cancelBox, "このスマホの、まだ渡していない予約も取り消す"),
+          h("div", { class: "acts" },
+            h("button", { type: "button", class: "btn danger", onclick: () => { A.confirm = null; adminCall("adminBlock", { ...key, cancelOrders: cancelBox.checked }); } }, "ブロックする"),
+            h("button", { type: "button", class: "btn ghost", onclick: () => { A.confirm = null; renderOrders(); } }, "やめる")));
       } else if (A.confirm === "v:" + k) {
         const cur = (String(o.summary).match(/（値引き(\d+)円）/) || [])[1] || "";
         const yenIn = h("input", { type: "number", inputmode: "numeric", min: "0", value: cur, placeholder: "例：20", "aria-label": "値引きする金額" });
@@ -2298,10 +2317,12 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
           h("div", { class: "minor" },
             h("button", { type: "button", class: "linkbtn", onclick: () => { A.confirm = "v:" + k; renderOrders(); } }, "値引き"),
             h("button", { type: "button", class: "linkbtn", onclick: () => { A.confirm = "c:" + k; renderOrders(); } }, "取り消す"),
-            h("button", { type: "button", class: "linkbtn", onclick: () => { A.confirm = "d:" + k; renderOrders(); } }, "完全に消す")));
+            h("button", { type: "button", class: "linkbtn", onclick: () => { A.confirm = "d:" + k; renderOrders(); } }, "完全に消す"),
+            blockBtn(o, k)));
       } else if (st === "cancelled") {
         acts = h("div", { class: "minor" },
-          h("button", { type: "button", class: "btn ghost sm", onclick: () => { A.confirm = "d:" + k; renderOrders(); } }, "完全に消す"));
+          h("button", { type: "button", class: "btn ghost sm", onclick: () => { A.confirm = "d:" + k; renderOrders(); } }, "完全に消す"),
+          blockBtn(o, k));
       } else {
         acts = h("div", { class: "minor" },
           h("button", { type: "button", class: "btn ghost sm", onclick: () => adminCall("adminPick", { ...key, picked: false }) }, "まちがえた（未受取にもどす）"),
@@ -2315,7 +2336,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
           pill),
         h("div", { class: "row2" },
           h("div", { class: "who", text: `${o.name}${o.klass ? "　" + o.klass : ""}` }),
-          n >= 2 ? h("span", { class: "pill dup", text: `同じ名前で${n}件` }) : null),
+          o.blocked ? h("span", { class: "pill bad", text: "ブロック中" }) : n >= 2 ? h("span", { class: "pill dup", text: `同じ名前で${n}件` }) : null),
         o.when || o.place ? h("div", { class: "where" }, h("span", { text: "時間 " }), h("b", { text: o.when || "―" }), h("span", { text: "　場所 " }), h("b", { text: o.place || "―" })) : null,
         h("div", { class: "what", text: what + (when ? `　（${when}）` : "") }),
         h("div", { class: "amt" }, yen(o.total), (() => { const v = (String(o.summary).match(/（値引き(\d+)円）/) || [])[1]; return v ? h("span", { class: "pill warn", style: "margin-left:8px;font-size:12px", text: `${v}円引き` }) : null; })()),
@@ -2324,6 +2345,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     renderSelbar();
   }
 
+  const blockBtn = (o, k) => (o.canBlock && !o.blocked ? h("button", { type: "button", class: "linkbtn danger-link", onclick: () => { A.confirm = "b:" + k; renderOrders(); } }, "ブロック") : null);
   function renderSelbar() {
     const bar = $("ad-selbar");
     const n = A.sel.size;
@@ -2563,9 +2585,22 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         h("label", { class: "f" }, "生徒に教えるパスワード（空にするとパスワードなし）", h("input", { type: "text", maxlength: "64", autocapitalize: "off", value: d.password, oninput: set("password") })),
         h("label", { class: "f" }, "管理画面のパスワード（4文字以上・自分だけ）", h("input", { type: "text", maxlength: "64", autocapitalize: "off", value: d.adminPassword, oninput: set("adminPassword") })),
         h("div", { class: "btns", style: "justify-content:flex-end" }, h("button", { type: "submit", class: "btn" }, "設定を保存"))),
+      blockPanel(),
       resetPanel(),
       h("div", { class: "btns", style: "justify-content:center" },
         h("button", { type: "button", class: "linkbtn", "data-keep": "1", onclick: () => { apwStore.set(""); A.apw = ""; A.data = null; A.drafts = {}; A.sdraft = null; showView("loading"); S.view = ""; loadCatalog(); } }, "この端末から管理画面をログアウト")));
+  }
+  function blockPanel() {
+    const list = (A.data.blocks || []).slice().sort((a, b) => b.at - a.at);
+    return h("div", { class: "panel" },
+      h("h3", { style: "font-family:var(--font-display)", text: `ブロック中のスマホ（${list.length}）` }),
+      h("p", { class: "small muted", text: "ブロックは「受け取り」タブの予約カードの「ブロック」からできます。ブロックしたスマホでサイトを開くと「このサイトにはアクセスできません。」とだけ出ます。" }),
+      list.length ? h("div", { class: "asec", style: "gap:6px" }, list.map((b) => h("div", { class: "row2 blockrow" },
+        h("div", {}, h("strong", { text: b.name || "（名前なし）" }), h("div", { class: "small muted", text: `${new Date(b.at).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })} にブロック・予約 ${b.orders}件` })),
+        A.confirm === "ub:" + b.uid
+          ? h("div", { class: "btns" }, h("button", { type: "button", class: "btn sm", onclick: () => { A.confirm = null; adminCall("adminUnblock", { target: b.uid }); } }, "解除する"),
+              h("button", { type: "button", class: "btn ghost sm", onclick: () => { A.confirm = null; renderSettings(); } }, "やめる"))
+          : h("button", { type: "button", class: "btn ghost sm", onclick: () => { A.confirm = "ub:" + b.uid; renderSettings(); } }, "解除")))) : h("div", { class: "empty", text: "ブロック中のスマホはありません。" }));
   }
   function resetPanel() {
     const input = h("input", { type: "text", placeholder: "リセット", autocomplete: "off", "aria-label": "確認のための文字" });
