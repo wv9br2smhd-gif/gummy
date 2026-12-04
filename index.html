@@ -179,6 +179,8 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
 .row2 { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .pcard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
 .pcard.off { opacity: .65; }
+.ocard .where { font-size: 14px; display: flex; flex-wrap: wrap; gap: 2px; align-items: baseline; }
+.ocard .where b { background: var(--pop-yellow, #FFE14D); color: #2B1340; padding: 0 6px; border-radius: 6px; }
 .pcard .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pcard input[type="text"], .pcard input[type="number"], .pcard select, #ad-settings input[type="text"], #ad-settings input[type="number"], #ad-settings textarea {
   font: 500 16px var(--font-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; width: 100%; min-width: 0; }
@@ -714,7 +716,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       <button type="button" role="tab" data-tab="settings" aria-selected="false">設定</button>
     </div>
     <section class="asec" id="ad-orders">
-      <input type="search" class="search" id="ad-q" placeholder="受付番号・名前で探す" autocomplete="off">
+      <input type="search" class="search" id="ad-q" placeholder="受付番号・名前・時間・場所で探す" autocomplete="off">
       <div class="chips" id="ad-filter">
         <button type="button" data-f="reserved" aria-pressed="true">まだ渡していない</button>
         <button type="button" data-f="picked" aria-pressed="false">受取済み</button>
@@ -760,7 +762,14 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         <label class="f"><span>名前<span class="req" aria-hidden="true">必須</span></span>
           <input type="text" id="f-name" autocomplete="name" placeholder="例：山田 花子" maxlength="40" required>
         </label>
+        <label class="f"><span>受け取る時間<span class="req" aria-hidden="true">必須</span></span>
+          <input type="text" id="f-when" autocomplete="off" placeholder="例：3時間目休み" maxlength="30" required>
+        </label>
+        <label class="f"><span>受け取る場所<span class="req" aria-hidden="true">必須</span></span>
+          <input type="text" id="f-place" autocomplete="off" placeholder="例：1の2" maxlength="30" required>
+        </label>
       </div>
+      <p class="small muted" style="margin-top:-4px">時間と場所は別々に書いてね（例：時間「3時間目休み」、場所「1の2」）。</p>
       <label class="coupon" id="cp-wrap" hidden><input type="checkbox" id="f-coupon"> <span id="cp-text"></span></label>
       <div class="orderbar">
         <div class="total" id="total"><span>合計</span>0個・0円</div>
@@ -1211,6 +1220,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       h("p", {}, `${t.klass ? t.klass + "　" : ""}${t.name} さん、ありがとうございます。受け取りのときに、名前を伝えてください。`),
       h("p", { class: "small" }, "連絡や質問は、上のメニューの ", h("button", { type: "button", class: "linkbtn", style: "padding:0;font-weight:700", onclick: () => { if (S.chat) goPage("chat"); else toast("少し待ってから、ページを開き直してください。"); } }, "「メッセージ」"), " でやりとりしてね（インスタのDMではありません）。"),
       h("p", { class: "small", text: t.summary }),
+      t.when || t.place ? h("p", { class: "small" }, h("b", { text: "受け取り：" }), `時間 ${t.when || "―"}・場所 ${t.place || "―"}`) : null,
       h("div", { class: "total" }, h("span", { text: "受け取り時に払う金額" }), yen(t.total)),
       surveyOpen() ? h("div", { class: "survey-cta" }, h("span", { text: "アンケートにも答えてね！" }), h("button", { type: "button", class: "btn sm", onclick: goSurvey }, "アンケートに答える")) : null,
       h("div", { class: "btns" }, h("button", { type: "button", class: "btn ghost sm", onclick: () => { S.last = null; store.set(null); renderTicket(); } }, "この表示を消す"))));
@@ -1223,12 +1233,18 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     const name = nameEl.value.trim(), klass = ""; // クラスは入れない
     if (!name) { nameEl.setAttribute("aria-invalid", "true"); nameEl.focus(); return msg("formmsg", "bad", "名前を入力してください。"); }
     nameEl.removeAttribute("aria-invalid");
+    const whenEl = $("f-when"), placeEl = $("f-place");
+    const when = whenEl.value.trim(), place = placeEl.value.trim();
+    if (!when) { whenEl.setAttribute("aria-invalid", "true"); whenEl.focus(); return msg("formmsg", "bad", "受け取る時間を入力してください（例：3時間目休み）。"); }
+    whenEl.removeAttribute("aria-invalid");
+    if (!place) { placeEl.setAttribute("aria-invalid", "true"); placeEl.focus(); return msg("formmsg", "bad", "受け取る場所を入力してください（例：1の2）。"); }
+    placeEl.removeAttribute("aria-invalid");
     const items = {};
     for (const p of S.products) if (S.cart[p.id] > 0) items[p.id] = S.cart[p.id];
     if (!Object.keys(items).length) return msg("formmsg", "bad", "ほしいグミの個数を選んでください。");
     S.busy = true; msg("formmsg", "", ""); renderTotal();
     try {
-      const d = await api("POST", { action: "reserve", name, klass, items, useCoupon: couponUse() });
+      const d = await api("POST", { action: "reserve", name, klass, when, place, items, useCoupon: couponUse() });
       if (d.ok) {
         S.last = d; store.set(d); S.cart = {};
         msg("formmsg", "ok", "予約できました。");
@@ -1239,6 +1255,8 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       } else if (d.error === "limit") msg("formmsg", "bad", `1回の予約で ${d.limit} 個までです。個数を減らしてください。`);
       else if (d.error === "closed") msg("formmsg", "bad", "いまは予約を受け付けていません。");
       else if (d.error === "no_name") msg("formmsg", "bad", "名前を入力してください。");
+      else if (d.error === "no_when") msg("formmsg", "bad", "受け取る時間を入力してください（例：3時間目休み）。");
+      else if (d.error === "no_place") msg("formmsg", "bad", "受け取る場所を入力してください（例：1の2）。");
       else if (d.error === "busy") msg("formmsg", "bad", "混み合っています。少し待ってからもう一度押してください。");
       else msg("formmsg", "bad", "予約できませんでした。もう一度押してください。");
     } catch (_) {
@@ -1383,7 +1401,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     let status;
     if (me && me.banned) status = h("div", { class: "notice bad", text: "このスマホの参加は、運営が無効にしました。" });
     else if (done) status = h("div", { class: "notice ok", text: "全部掘り切りました！参加してくれてありがとう！" });
-    else if (me && me.joined && me.dugToday && !me.bonusLeft && !(me.extra > 0)) status = h("div", { class: "notice warn", text: me.bonusGot ? "今日はもう掘りました。また明日！" : "今日は掘りました。グミを受け取ると、もう1回掘れます！" });
+    else if (me && me.joined && me.dugToday && !me.bonusLeft && !(me.extra > 0)) status = h("div", { class: "notice warn", text: me.spins > 0 ? "今日は掘りました。下のルーレットを回すと、追加で掘れます！" : me.bonusGot ? "今日はもう掘りました。また明日！" : "今日は掘りました。グミを受け取ると、掘る回数のルーレットが回せます！" });
     else status = h("div", { class: "notice ok", text: !(me && me.joined && me.dugToday) ? "今日の1回が掘れます。掘りたいマスをタップしてね。"
       : me.bonusLeft ? "受け取りボーナス！もう1回掘れます。掘りたいマスをタップしてね。" : `追加で掘れる回数が、あと ${me.extra} 回あります！` });
     const field = h("div", { class: "field", role: "grid", "aria-label": "地面" });
@@ -1398,12 +1416,12 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     put(box,
       h("div", { class: "dig-head" }, h("h2", { text: d.name }), h("span", { class: "gc-price", text: `${d.dug} / ${d.total} 掘った` })),
       h("div", { class: "dig-meter", "aria-hidden": "true" }, h("i", { style: `width:${(d.dug / d.total) * 100}%` })),
-      h("p", { class: "small muted", text: `みんなで同じ地面を掘ります。1日1回、好きなマスを掘れます（グミを受け取った日はもう1回）。「${d.prize}」や ${d.couponYen}円引きクーポンがかくれています。` }),
+      h("p", { class: "small muted", text: `みんなで同じ地面を掘ります。1日1回、好きなマスを掘れます。グミを受け取ると「掘る回数ルーレット」で 1〜5 回追加で掘れます（1日2回まで）。「${d.prize}」や ${d.couponYen}円引きクーポンがかくれています。` }),
       h("div", { class: "dig-stats" }, h("span", { class: "players", text: `参加 ${d.players ?? 0}人` }), h("span", { text: `残りのグミ ${d.gummyLeft}個` }), h("span", { text: `残りのクーポン ${d.couponLeft}枚` }),
         S.coupons ? h("span", { text: `あなたのクーポン ${S.coupons.count}枚` }) : null,
         me && me.extra > 0 ? h("span", { text: `追加で掘れる ${me.extra}回` }) : null),
       status,
-      me && me.spins > 0 ? h("button", { type: "button", class: "btn go", style: "background:linear-gradient(120deg,#FF4F99,#9B5CF0);color:#fff", onclick: openInviteRoulette }, `招待ルーレットを回す（${me.spins}回）`) : null,
+      me && me.spins > 0 ? h("button", { type: "button", class: "btn go", style: "background:linear-gradient(120deg,#FF4F99,#9B5CF0);color:#fff", onclick: openInviteRoulette }, `掘る回数ルーレットを回す（${me.spins}回）`) : null,
       field,
       can && S.digSel >= 0 ? h("div", { class: "dig-act" }, h("span", { text: `${Math.floor(S.digSel / d.cols) + 1}行目・${S.digSel % d.cols + 1}列目` }),
         h("button", { type: "button", class: "btn", id: "dig-go", onclick: startDig }, "ここを掘る！")) : null,
@@ -1432,7 +1450,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     const result = h("div", { class: "asec", style: "gap:8px;min-height:84px;align-items:center;justify-content:center", "aria-live": "polite" }, h("p", { class: "small muted", text: "回しています…" }));
     const closeBtn = h("button", { type: "button", class: "btn ghost", disabled: true, onclick: () => { m.remove(); renderDig(); renderNav(); } }, "とじる");
     const m = h("div", { class: "evmodal", role: "dialog", "aria-modal": "true" }, h("div", { class: "evcard" },
-      h("h2", { text: "招待ルーレット" }), h("p", { class: "small muted", text: "出た数だけ、追加で掘れる回数がふえます" }),
+      h("h2", { text: "掘る回数ルーレット" }), h("p", { class: "small muted", text: "出た数だけ、追加で掘れる回数がふえます" }),
       h("div", { class: "wheelbox" }, h("div", { class: "pin" }), wheel, h("div", { class: "hub", text: "SPIN" })),
       result, h("div", { class: "btns" }, closeBtn)));
     document.body.append(m);
@@ -1546,7 +1564,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   /* ---- ガチャ ---- */
   const RAR_COLOR = { N: "#7FA0BF", R: "#2FAEFF", SR: "#8E5CF7", SSR: "#FFC21A" };
   const RAR_ORDER = { SSR: 0, SR: 1, R: 2, N: 3 };
-  S.gcDraft = { name: "", klass: "" };
+  S.gcDraft = { name: "", klass: "", when: "", place: "" };
   function machine(price) {
     const caps = [[18, 96, "#FF7EB6", 10], [58, 104, "#FFD23F", -20], [100, 98, "#2FAEFF", 30], [138, 106, "#22C997", -8], [30, 60, "#8E5CF7", 40],
       [72, 66, "#FF8A00", -30], [114, 62, "#FF4F6D", 15], [150, 70, "#FFFFFF", -40], [50, 28, "#7FD8FF", 20], [94, 30, "#FFE36E", -15], [132, 36, "#C58BFF", 5]];
@@ -1559,6 +1577,8 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     const g = S.gacha;
     if (!g) { box.replaceChildren(); return; }
     if (!S.gcDraft.name) S.gcDraft.name = $("f-name").value || (S.last && S.last.name) || "";
+    if (!S.gcDraft.when) S.gcDraft.when = $("f-when").value || "";
+    if (!S.gcDraft.place) S.gcDraft.place = $("f-place").value || "";
     const items = [...g.items].sort((a, b) => RAR_ORDER[a.rarity] - RAR_ORDER[b.rarity]);
     const can = g.open && !DEMO && (g.leftToday == null || g.leftToday > 0);
     const confirm = S.gcConfirm;
@@ -1569,7 +1589,9 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       !g.open ? h("div", { class: "notice warn", text: g.reserveOpen ? "中身がなくなったので、いまはまわせません。" : "いまは予約を受け付けていないので、まわせません。" })
         : g.leftToday === 0 ? h("div", { class: "notice warn", text: `今日はもう ${g.perDay} 回まわしました。また明日！` }) : null,
       can ? h("div", { class: "gc-form" },
-        h("label", { class: "f" }, h("span", {}, "名前", h("span", { class: "req", text: "必須" })), h("input", { type: "text", id: "gc-name", maxlength: "40", autocomplete: "name", placeholder: "例：山田 花子", value: S.gcDraft.name, oninput: (e) => { S.gcDraft.name = e.target.value; } }))) : null,
+        h("label", { class: "f" }, h("span", {}, "名前", h("span", { class: "req", text: "必須" })), h("input", { type: "text", id: "gc-name", maxlength: "40", autocomplete: "name", placeholder: "例：山田 花子", value: S.gcDraft.name, oninput: (e) => { S.gcDraft.name = e.target.value; } })),
+        h("label", { class: "f" }, h("span", {}, "受け取る時間", h("span", { class: "req", text: "必須" })), h("input", { type: "text", id: "gc-when", maxlength: "30", autocomplete: "off", placeholder: "例：3時間目休み", value: S.gcDraft.when, oninput: (e) => { S.gcDraft.when = e.target.value; } })),
+        h("label", { class: "f" }, h("span", {}, "受け取る場所", h("span", { class: "req", text: "必須" })), h("input", { type: "text", id: "gc-place", maxlength: "30", autocomplete: "off", placeholder: "例：1の2", value: S.gcDraft.place, oninput: (e) => { S.gcDraft.place = e.target.value; } }))) : null,
       can ? (confirm
         ? h("div", { class: "notice warn", style: "display:flex;flex-direction:column;gap:10px" },
             h("strong", { text: `${g.price.toLocaleString("ja-JP")}円は、受け取りのときに払います。まわしますか？` }),
@@ -1630,6 +1652,9 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     const g = S.gacha; if (!g) return;
     const name = S.gcDraft.name.trim(), klass = ""; // クラスは入れない
     if (!name) { toast("名前を入れてください。", true); return; }
+    const when = S.gcDraft.when.trim(), place = S.gcDraft.place.trim();
+    if (!when) { toast("受け取る時間を入れてください（例：3時間目休み）。", true); return; }
+    if (!place) { toast("受け取る場所を入れてください（例：1の2）。", true); return; }
     sfx(); // タップの中で音を出せるようにしておく
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const reduce = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } })();
@@ -1641,14 +1666,14 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     document.body.append(stage);
     let skipped = false; skip.addEventListener("click", () => { skipped = true; });
     // ハンドルを回す（そのあいだにサーバーへ聞く）
-    const req = api("POST", { action: "gachaSpin", name, klass }).catch(() => null);
+    const req = api("POST", { action: "gachaSpin", name, klass, when, place }).catch(() => null);
     mach.querySelector(".handle").classList.add("turn"); mach.classList.add("shake"); SND.ratchet();
     await wait(reduce || skipped ? 50 : 1600);
     const d = await req;
     mach.classList.remove("shake");
     const closeBtn = h("button", { type: "button", class: "btn ghost", onclick: () => { stage.remove(); loadCatalog(); } }, "とじる");
     if (!d || !d.ok) {
-      const t = !d ? "通信を確認して、もう一度ためしてください。" : { limit: `今日はもう ${d.perDay} 回まわしました。`, empty: "中身がなくなりました。", closed: "いまはガチャをまわせません。", no_name: "名前を入れてください。", busy: "混み合っています。もう一度ためしてください。" }[d.error] || "まわせませんでした。";
+      const t = !d ? "通信を確認して、もう一度ためしてください。" : { limit: `今日はもう ${d.perDay} 回まわしました。`, empty: "中身がなくなりました。", closed: "いまはガチャをまわせません。", no_name: "名前を入れてください。", no_when: "受け取る時間を入れてください。", no_place: "受け取る場所を入れてください。", busy: "混み合っています。もう一度ためしてください。" }[d.error] || "まわせませんでした。";
       msg.textContent = t; skip.remove(); stage.append(h("div", { class: "btns" }, closeBtn)); return;
     }
     const r = d.item.rarity;
@@ -2005,7 +2030,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   }
 
   /* ================= 管理画面 ================= */
-  const A = { apw: "", data: null, tab: "orders", filter: "reserved", q: "", confirm: null, busy: false, drafts: {}, sdraft: null, sel: new Map(), evTab: "roulette" };
+  const A = { apw: "", data: null, tab: "orders", filter: "reserved", q: "", confirm: null, busy: false, drafts: {}, sdraft: null, sel: new Map(), evTab: "roulette", pf: "on" };
   const okey = (o) => o.row + ":" + o.no;
   const apwStore = {
     get() { try { return localStorage.getItem("gummy-admin") || ""; } catch (_) { return ""; } },
@@ -2066,12 +2091,11 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     if (!A.data) return;
     const os = A.data.orders, live = os.filter((o) => o.status !== "cancelled"), got = live.filter((o) => o.picked);
     const sum = (l) => l.reduce((a, o) => a + (Number(o.total) || 0), 0);
-    const pp = sum(got.filter((o) => o.pay === "PayPay")), cash = sum(got.filter((o) => o.pay === "現金"));
     const stat = (k, v, unit, sub, hot) => h("div", { class: "stat" + (hot ? " hot" : "") }, h("div", { class: "k", text: k }), h("div", { class: "v" }, v, h("small", { text: unit })), sub ? h("div", { class: "s", text: sub }) : null);
     $("ad-stats").replaceChildren(
       stat("まだ渡していない", String(live.length - got.length), "件", `全部で ${live.length} 件の予約`, live.length - got.length > 0),
       stat("受取済み", String(got.length), "件", ""),
-      stat("集金済み", sum(got).toLocaleString("ja-JP"), "円", `PayPay ${pp.toLocaleString("ja-JP")}円・現金 ${cash.toLocaleString("ja-JP")}円`),
+      stat("集金済み", sum(got).toLocaleString("ja-JP"), "円", ""),
       stat("売上の予定", sum(live).toLocaleString("ja-JP"), "円", `あと ${(sum(live) - sum(got)).toLocaleString("ja-JP")}円`));
     const bring = $("ad-bring"); bring.replaceChildren();
     for (const p of A.data.products) {
@@ -2106,7 +2130,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     const q = A.q.trim().toLowerCase();
     return A.data.orders
       .filter((o) => A.filter === "all" || orderState(o) === A.filter)
-      .filter((o) => !q || `${o.no} ${o.name} ${o.klass}`.toLowerCase().includes(q))
+      .filter((o) => !q || `${o.no} ${o.name} ${o.klass} ${o.when || ""} ${o.place || ""}`.toLowerCase().includes(q))
       .sort((a, b) => String(a.no).localeCompare(String(b.no), "ja", { numeric: true }));
   }
   function renderOrders() {
@@ -2129,7 +2153,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     for (const o of list) {
       const st = orderState(o);
       const k = okey(o), key = { row: o.row, no: o.no };
-      const pill = st === "picked" ? h("span", { class: "pill ok", text: "受取済み" + (o.pay ? `（${o.pay}）` : "") })
+      const pill = st === "picked" ? h("span", { class: "pill ok", text: "受取済み" })
         : st === "cancelled" ? h("span", { class: "pill bad", text: "取消" }) : h("span", { class: "pill warn", text: "まだ渡していない" });
       const what = Object.keys(o.items || {}).map((id) => `${productName(id)}×${o.items[id]}`).join("、") || o.summary;
       const n = dup[norm(o)] || 0;
@@ -2146,8 +2170,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       } else if (st === "reserved") {
         acts = h("div", { class: "asec", style: "gap:6px" },
           h("div", { class: "acts" },
-            h("button", { type: "button", class: "btn pp", onclick: () => adminCall("adminPick", { ...key, picked: true, pay: "PayPay" }) }, "PayPayで受取"),
-            h("button", { type: "button", class: "btn cash", onclick: () => adminCall("adminPick", { ...key, picked: true, pay: "現金" }) }, "現金で受取")),
+            h("button", { type: "button", class: "btn pp", onclick: () => adminCall("adminPick", { ...key, picked: true }) }, "受け取り")),
           h("div", { class: "minor" },
             h("button", { type: "button", class: "linkbtn", onclick: () => { A.confirm = "c:" + k; renderOrders(); } }, "取り消す"),
             h("button", { type: "button", class: "linkbtn", onclick: () => { A.confirm = "d:" + k; renderOrders(); } }, "完全に消す")));
@@ -2166,6 +2189,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         h("div", { class: "row2" },
           h("div", { class: "who", text: `${o.name}${o.klass ? "　" + o.klass : ""}` }),
           n >= 2 ? h("span", { class: "pill dup", text: `同じ名前で${n}件` }) : null),
+        o.when || o.place ? h("div", { class: "where" }, h("span", { text: "時間 " }), h("b", { text: o.when || "―" }), h("span", { text: "　場所 " }), h("b", { text: o.place || "―" })) : null,
         h("div", { class: "what", text: what + (when ? `　（${when}）` : "") }),
         h("div", { class: "amt", text: yen(o.total) }),
         acts));
@@ -2199,9 +2223,12 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
 
   function renderProducts() {
     const box = $("ad-plist"); box.replaceChildren();
-    const list = [...A.data.products];
-    if (A.drafts.__new) list.unshift({ id: "__new", name: "", desc: "", price: 100, stock: 0, color: "soda", active: true, image: "", reserved: 0, picked: 0, left: 0 });
-    if (!list.length) { box.append(h("div", { class: "empty", text: "商品がありません。「＋ 商品を追加」から追加してください。" })); return; }
+    const nOn = A.data.products.filter((p) => p.active).length, nOff = A.data.products.length - nOn;
+    box.append(h("div", { class: "chips" },
+      [["on", `出品中（${nOn}）`], ["off", `停止中（${nOff}）`]].map(([f, label]) => h("button", { type: "button", "aria-pressed": String(A.pf === f), onclick: () => { A.pf = f; renderProducts(); } }, label))));
+    const list = A.data.products.filter((p) => (A.pf === "off" ? !p.active : p.active));
+    if (A.drafts.__new && A.pf !== "off") list.unshift({ id: "__new", name: "", desc: "", price: 100, stock: 0, color: "soda", active: true, image: "", reserved: 0, picked: 0, left: 0 });
+    if (!list.length) { box.append(h("div", { class: "empty", text: A.pf === "off" ? "停止中の商品はありません。" : "出品中の商品がありません。「＋ 商品を追加」から追加するか、「停止中」から出してください。" })); return; }
     for (const p of list) {
       // 書きかえた商品だけ、下書きとして覚えておく（更新しても消えない）
       const d = A.drafts[p.id] || { ...p };
@@ -2728,7 +2755,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   for (const b of document.querySelectorAll("#ad-filter button")) b.addEventListener("click", () => { A.filter = b.dataset.f; A.confirm = null; renderAdmin(); });
   $("ad-q").addEventListener("input", (ev) => { A.q = ev.target.value; renderOrders(); });
   $("ad-selall").addEventListener("click", () => { for (const o of visibleOrders()) if (!o.picked) A.sel.set(okey(o), { row: o.row, no: o.no }); renderOrders(); });
-  $("ad-padd").addEventListener("click", () => { A.drafts.__new = { id: "__new", name: "", desc: "", price: 100, stock: 0, color: "soda", active: true, image: "" }; renderProducts(); });
+  $("ad-padd").addEventListener("click", () => { A.drafts.__new = { id: "__new", name: "", desc: "", price: 100, stock: 0, color: "soda", active: true, image: "" }; A.pf = "on"; renderProducts(); });
 
   $("form").addEventListener("submit", submit);
   document.addEventListener("visibilitychange", () => {
