@@ -205,6 +205,20 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
 .money .mtiles.three .mtile { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "k v" "s s"; align-items: baseline; gap: 0 8px; }
 @media (min-width: 560px) { .money .mtiles.three .mtile { display: block; } }
 .money .mtile .k { grid-area: k; } .money .mtile .v { grid-area: v; } .money .mtile .s { grid-area: s; }
+.money button.mtile { text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%; }
+.money button.mtile.on { outline: 3px solid var(--pop-purple, #9B5CF0); outline-offset: 1px; }
+.mtile .k .more { margin-left: 8px; font-size: 10px; color: var(--pop-purple, #9B5CF0); white-space: nowrap; }
+.bd { border: 2px dashed var(--line); border-radius: 14px; padding: 8px 12px; display: flex; flex-direction: column; }
+.bd h4 { margin: 2px 0 6px; font: 900 14px var(--font-display); }
+.bd-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--line); font-variant-numeric: tabular-nums; }
+.bd-row .l { min-width: 0; font-weight: 700; font-size: 14px; }
+.bd-row .l small { display: block; font-weight: 500; font-size: 11px; color: var(--muted); }
+.bd-row b { white-space: nowrap; }
+.bd-row.sum { border-bottom: 0; border-top: 2px solid var(--edge); margin-top: 2px; }
+.bd-row.sum b { font: 900 18px var(--font-display); }
+.bd-row.minus b { color: #C7322A; } .bd-row.plus b { color: #138A3E; }
+.bd-row.warn small { color: #B07A00; }
+.pv-mix { font-size: 13px; font-weight: 700; }
 .pv { background: var(--surface); border: 3px solid var(--edge); border-radius: 20px; box-shadow: 4px 4px 0 var(--edge); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
 .pv.off { opacity: .7; }
 .pv-head { display: flex; align-items: center; gap: 8px; }
@@ -2131,7 +2145,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   }
 
   /* ================= 管理画面 ================= */
-  const A = { apw: "", data: null, tab: "orders", filter: "reserved", q: "", confirm: null, busy: false, drafts: {}, sdraft: null, sel: new Map(), evTab: "roulette", pf: "on", editing: null };
+  const A = { apw: "", data: null, tab: "orders", filter: "reserved", q: "", confirm: null, busy: false, drafts: {}, sdraft: null, sel: new Map(), evTab: "roulette", pf: "on", editing: null, mtab: "" };
   const okey = (o) => o.row + ":" + o.no;
   const apwStore = {
     get() { try { return localStorage.getItem("gummy-admin") || ""; } catch (_) { return ""; } },
@@ -2268,18 +2282,30 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
           h("div", { class: "acts" },
             h("button", { type: "button", class: "btn danger", onclick: () => { A.confirm = null; adminCall(del ? "adminDelete" : "adminCancel", key); } }, del ? "完全に消す" : "取り消す"),
             h("button", { type: "button", class: "btn ghost", onclick: () => { A.confirm = null; renderOrders(); } }, "やめる")));
+      } else if (A.confirm === "v:" + k) {
+        const cur = (String(o.summary).match(/（値引き(\d+)円）/) || [])[1] || "";
+        const yenIn = h("input", { type: "number", inputmode: "numeric", min: "0", value: cur, placeholder: "例：20", "aria-label": "値引きする金額" });
+        acts = h("div", { class: "asec", style: "gap:8px" },
+          h("label", { class: "f" }, `何円引きますか？（いま ${yen(o.total)}${cur ? `・${cur}円引き中` : ""}）`, yenIn),
+          h("div", { class: "acts" },
+            h("button", { type: "button", class: "btn", onclick: () => { A.confirm = null; adminCall("adminDiscount", { ...key, yen: Number(yenIn.value) || 0 }); } }, "値引きする"),
+            cur ? h("button", { type: "button", class: "btn ghost", onclick: () => { A.confirm = null; adminCall("adminDiscount", { ...key, yen: 0 }); } }, "値引きをやめる") : null,
+            h("button", { type: "button", class: "btn ghost", onclick: () => { A.confirm = null; renderOrders(); } }, "やめる")));
       } else if (st === "reserved") {
         acts = h("div", { class: "asec", style: "gap:6px" },
           h("div", { class: "acts" },
             h("button", { type: "button", class: "btn pp", onclick: () => adminCall("adminPick", { ...key, picked: true }) }, "受け取り")),
           h("div", { class: "minor" },
+            h("button", { type: "button", class: "linkbtn", onclick: () => { A.confirm = "v:" + k; renderOrders(); } }, "値引き"),
             h("button", { type: "button", class: "linkbtn", onclick: () => { A.confirm = "c:" + k; renderOrders(); } }, "取り消す"),
             h("button", { type: "button", class: "linkbtn", onclick: () => { A.confirm = "d:" + k; renderOrders(); } }, "完全に消す")));
       } else if (st === "cancelled") {
         acts = h("div", { class: "minor" },
           h("button", { type: "button", class: "btn ghost sm", onclick: () => { A.confirm = "d:" + k; renderOrders(); } }, "完全に消す"));
       } else {
-        acts = h("button", { type: "button", class: "btn ghost sm", style: "align-self:flex-start", onclick: () => adminCall("adminPick", { ...key, picked: false }) }, "まちがえた（未受取にもどす）");
+        acts = h("div", { class: "minor" },
+          h("button", { type: "button", class: "btn ghost sm", onclick: () => adminCall("adminPick", { ...key, picked: false }) }, "まちがえた（未受取にもどす）"),
+          h("button", { type: "button", class: "linkbtn", onclick: () => { A.confirm = "v:" + k; renderOrders(); } }, "値引き"));
       }
       const check = st === "picked" ? null : h("input", { type: "checkbox", checked: A.sel.has(k), "aria-label": `${o.no} をえらぶ`,
         onchange: (ev) => { if (ev.target.checked) A.sel.set(k, key); else A.sel.delete(k); renderOrders(); } });
@@ -2292,7 +2318,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
           n >= 2 ? h("span", { class: "pill dup", text: `同じ名前で${n}件` }) : null),
         o.when || o.place ? h("div", { class: "where" }, h("span", { text: "時間 " }), h("b", { text: o.when || "―" }), h("span", { text: "　場所 " }), h("b", { text: o.place || "―" })) : null,
         h("div", { class: "what", text: what + (when ? `　（${when}）` : "") }),
-        h("div", { class: "amt", text: yen(o.total) }),
+        h("div", { class: "amt" }, yen(o.total), (() => { const v = (String(o.summary).match(/（値引き(\d+)円）/) || [])[1]; return v ? h("span", { class: "pill warn", style: "margin-left:8px;font-size:12px", text: `${v}円引き` }) : null; })()),
         acts));
     }
     renderSelbar();
@@ -2328,6 +2354,36 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   // 元が取れる個数（その商品の仕入れ全部 ÷ 値段）。値段が 0 か仕入れ値がないときは null
   const breakEven = (total, price, cost) => (cost > 0 && price > 0 ? Math.ceil((total * cost) / price - 1e-9) : null);
   const COLOR_NAMES = { strawberry: "いちご", grape: "ぶどう", lemon: "レモン", melon: "メロン", soda: "ソーダ", orange: "オレンジ", peach: "もも", cola: "コーラ" };
+  // 売り上げの内訳。予約したときの値段（o.prices）で数えるので、途中で値引きしても正しい。
+  // 前からある予約（値段の記録がない）は、1 種類だけの予約なら 合計÷個数、それ以外は今の値段で数える
+  function salesDetail() {
+    const ps = A.data.products, byId = {};
+    ps.forEach((p) => { byId[p.id] = { p, qty: 0, yen: 0, got: 0, at: {} }; });
+    let gacha = 0, gachaN = 0, coupon = 0, manual = 0, digN = 0, total = 0;
+    for (const o of A.data.orders) {
+      if (o.status === "cancelled") continue;
+      total += Number(o.total) || 0;
+      const sum = String(o.summary || "");
+      if (sum.startsWith("【ガチャ】")) { gacha += Number(o.total) || 0; gachaN++; continue; }
+      if (sum.startsWith("【穴掘り】")) { digN++; continue; }
+      const cm = sum.match(/クーポン(\d+)円引き/), off = cm ? Number(cm[1]) : 0;
+      const vm = sum.match(/（値引き(\d+)円）/), voff = vm ? Number(vm[1]) : 0;
+      coupon += off; manual += voff;
+      const ids = Object.keys(o.items || {});
+      for (const id of ids) {
+        const q = Number(o.items[id]) || 0;
+        if (!byId[id]) byId[id] = { p: { id, name: "（削除された商品）", price: 0, cost: 0, stock: 0 }, qty: 0, yen: 0, got: 0, at: {} };
+        const b = byId[id];
+        const unit = o.prices && o.prices[id] != null ? Number(o.prices[id]) : ids.length === 1 && q ? Math.round(((Number(o.total) || 0) + off + voff) / q) : b.p.price;
+        b.qty += q; b.yen += q * unit; if (o.picked) b.got += q;
+        b.at[unit] = (b.at[unit] || 0) + q;
+      }
+    }
+    const goods = Object.values(byId).reduce((a, b) => a + b.yen, 0);
+    return { byId, gacha, gachaN, coupon, manual, digN, total, goods, adjust: total - (goods - coupon - manual + gacha) };
+  }
+  // 値段ごとの売れた数（値引きしたときに分かる）例：120円×4・100円×3
+  const priceMix = (b) => Object.entries(b.at).sort((x, y) => y[0] - x[0]).map(([u, q]) => `${Number(u).toLocaleString("ja-JP")}円×${q}`).join("・");
   function money() {
     const ps = A.data.products, live = A.data.orders.filter((o) => o.status !== "cancelled");
     const sales = live.reduce((a, o) => a + (Number(o.total) || 0), 0);                       // 売上（予約もふくむ）
@@ -2340,21 +2396,52 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       needQty: rem > 0 && avg > 0 ? Math.ceil(rem / avg - 1e-9) : 0, noCost: ps.filter((p) => !p.cost && p.stock).length };
   }
   function moneyPanel() {
-    const m = money();
-    const tile = (k, v, sub, cls) => h("div", { class: "mtile" + (cls ? " " + cls : "") }, h("div", { class: "k", text: k }), h("div", { class: "v", text: v }), sub ? h("div", { class: "s", text: sub }) : null);
+    const m = money(), sd = salesDetail();
+    const tile = (id, k, v, sub, cls) => h("button", { type: "button", class: "mtile" + (cls ? " " + cls : "") + (A.mtab === id ? " on" : ""), "aria-expanded": String(A.mtab === id),
+      onclick: () => { A.mtab = A.mtab === id ? "" : id; renderProducts(); } },
+      h("div", { class: "k" }, k, h("span", { class: "more", text: A.mtab === id ? "▲ とじる" : "▼ 内訳" })), h("div", { class: "v", text: v }), sub ? h("div", { class: "s", text: sub }) : null);
+    const line = (label, v, sub, cls) => h("div", { class: "bd-row" + (cls ? " " + cls : "") }, h("span", { class: "l" }, label, sub ? h("small", { text: sub }) : null), h("b", { text: v }));
+    const prods = Object.values(sd.byId).filter((b) => b.qty || b.p.stock);
+    let detail = null;
+    if (A.mtab === "cost") {
+      detail = [h("h4", { text: "仕入れ値の内訳" }),
+        ...prods.map((b) => line(b.p.name, yenN(b.p.stock * (b.p.cost || 0)), b.p.cost ? `${b.p.stock}個 × ${yenC(b.p.cost)}` : "仕入れ値が入っていません", b.p.cost ? "" : "warn")),
+        line("合計", yenN(m.cost), "", "sum")];
+    } else if (A.mtab === "sales") {
+      detail = [h("h4", { text: "売り上げの内訳（予約もふくむ）" }),
+        ...prods.filter((b) => b.qty).map((b) => line(b.p.name, yenN(b.yen), priceMix(b) + (Object.keys(b.at).length > 1 ? "（値引きあり）" : ""))),
+        sd.gachaN ? line("ガチャ", yenN(sd.gacha), `${sd.gachaN}回`) : null,
+        sd.coupon ? line("クーポンの値引き", yenN(-sd.coupon), "", "minus") : null,
+        sd.manual ? line("予約ごとの値引き", yenN(-sd.manual), "受け取りタブの「値引き」", "minus") : null,
+        sd.digN ? line("穴掘りで当たったグミ", "0円", `${sd.digN}個（無料）`) : null,
+        Math.abs(sd.adjust) >= 1 ? line("そのほか（前の予約の調整）", yenN(sd.adjust), "") : null,
+        line("合計", yenN(m.sales), `うち受け取り済み ${yenN(m.got)}`, "sum")];
+    } else if (A.mtab === "profit") {
+      detail = [h("h4", { text: "利益の内訳（売り上げ − 仕入れ値）" }),
+        ...prods.map((b) => { const c = b.p.stock * (b.p.cost || 0), pr = b.yen - c; return line(b.p.name, yenN(pr), `売り上げ ${yenN(b.yen)} − 仕入れ ${yenN(c)}`, pr < 0 ? "minus" : "plus"); }),
+        sd.gachaN ? line("ガチャ", yenN(sd.gacha), "仕入れ値は入っていません", "plus") : null,
+        sd.coupon ? line("クーポンの値引き", yenN(-sd.coupon), "", "minus") : null,
+        sd.manual ? line("予約ごとの値引き", yenN(-sd.manual), "", "minus") : null,
+        Math.abs(sd.adjust) >= 1 ? line("そのほか（前の予約の調整）", yenN(sd.adjust), "") : null,
+        line("合計", yenN(m.profit), "", "sum " + (m.profit < 0 ? "minus" : "plus"))];
+    }
     return h("div", { class: "panel money" },
       h("div", { class: "mtiles three" },
-        tile("全体の仕入れ値", yenN(m.cost), "仕入れた数 × 仕入れ値"),
-        tile("全体の売り上げ", yenN(m.sales), `予約もふくむ（受け取り済み ${yenN(m.got)}）`),
-        tile(m.profit >= 0 ? "全体の利益" : "全体の利益（まだ赤字）", yenN(m.profit),
+        tile("cost", "全体の仕入れ値", yenN(m.cost), "仕入れた数 × 仕入れ値"),
+        tile("sales", "全体の売り上げ", yenN(m.sales), `予約もふくむ（受け取り済み ${yenN(m.got)}）`),
+        tile("profit", m.profit >= 0 ? "全体の利益" : "全体の利益（まだ赤字）", yenN(m.profit),
           !m.cost ? "仕入れ値を入れると、本当の利益が出ます" : m.rem <= 0 ? "売り上げ − 仕入れ値。元が取れています！" : `あと ${m.needQty}個くらい売れれば元が取れる`, m.profit >= 0 ? "good" : "bad")),
-      h("p", { class: "small muted", style: "margin:0" }, `全部売れたら利益 ${yenN(m.fullProfit)}`,
-        m.noCost ? h("span", { class: "neg", text: `　・仕入れ値が入っていない商品が ${m.noCost} つ（0円で計算）` }) : null));
+      detail ? h("div", { class: "bd" }, detail) : null,
+      h("p", { class: "small muted", style: "margin:0" }, "数字を押すと内訳が出ます。",
+        m.noCost ? h("span", { class: "neg", text: `仕入れ値が入っていない商品が ${m.noCost} つ（0円で計算）` }) : null));
   }
   // 見る用のカード（1 商品）
-  function productView(p) {
+  function productView(p, sd) {
+    const b = (sd && sd.byId[p.id]) || { yen: p.reserved * p.price, at: {} };
     const c = p.cost || 0, unit = p.price - c, sold = p.reserved, total = p.stock;
-    const lotCost = total * c, lotProfit = sold * p.price - lotCost, be = breakEven(total, p.price, c);
+    const lotCost = total * c, lotProfit = b.yen - lotCost;
+    const beRest = c && p.price > 0 && lotProfit < 0 ? Math.ceil(-lotProfit / p.price - 1e-9) : 0; // 今の値段で、あと何個で元が取れるか
+    const mixed = Object.keys(b.at).length > 1;
     const cell = (k, v, sub, cls) => h("div", { class: "pv-cell" + (cls ? " " + cls : "") }, h("div", { class: "k", text: k }), h("div", { class: "v", text: v }), sub ? h("div", { class: "s", text: sub }) : null);
     return h("div", { class: "pv" + (p.active ? "" : " off") },
       h("div", { class: "pv-head" },
@@ -2366,11 +2453,12 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       h("div", { class: "pv-grid" },
         cell("在庫", `${p.left}個`, p.left <= 0 ? "売り切れ" : "残り", p.left <= 0 ? "bad" : ""),
         cell("売れた数", `${sold}個`, `予約もふくむ（渡した ${p.picked}）`)),
+      mixed ? h("div", { class: "pv-mix" }, h("span", { class: "pill warn", text: "値引きあり" }), ` ${priceMix(b)}（売り上げ ${yenN(b.yen)}）`) : null,
       c ? h("div", { class: "pv-money" },
         h("div", { class: "pv-row head" }, h("span", {}), h("span", { text: "仕入れ値" }), h("span", { text: "利益" })),
         h("div", { class: "pv-row" }, h("span", { text: "1個" }), h("b", { text: yenC(c) }), h("b", { class: unit < 0 ? "neg" : "plus", text: `${yenN(unit)}（${p.price ? Math.round((unit / p.price) * 100) : 0}%）` })),
         h("div", { class: "pv-row" }, h("span", { text: `${total}個まとめて` }), h("b", { text: yenN(lotCost) }), h("b", { class: lotProfit < 0 ? "neg" : "plus", text: yenN(lotProfit) })),
-        h("div", { class: "pv-note", text: `利益＝売れた ${sold}個の売り上げ ${yenN(sold * p.price)} − ${total}個の仕入れ値` + (be == null ? "" : sold >= be ? "。元が取れています！" : be > total ? "。この値段では全部売れても元が取れません" : `。あと${be - sold}個売れたら元が取れる`) }))
+        h("div", { class: "pv-note", text: `利益＝売れた ${sold}個の売り上げ ${yenN(b.yen)} − ${total}個の仕入れ値` + (lotProfit >= 0 ? "。元が取れています！" : beRest > p.left ? "。今の値段では残りが全部売れても元が取れません" : `。今の値段なら、あと${beRest}個売れたら元が取れる`) }))
         : h("div", { class: "pv-note warn", text: "仕入れ値が入っていません。「編集」から入れると利益が出ます。" }));
   }
   function renderProducts() {
@@ -2384,10 +2472,12 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     const list = A.data.products.filter((p) => (A.pf === "off" ? !p.active : p.active));
     if (A.drafts.__new && A.pf !== "off") list.unshift({ id: "__new", name: "", desc: "", price: 100, cost: 0, stock: 0, color: "soda", active: true, image: "", reserved: 0, picked: 0, left: 0 });
     if (!list.length) { box.append(h("div", { class: "empty", text: A.pf === "off" ? "停止中の商品はありません。" : "出品中の商品がありません。「＋ 商品を追加」から追加するか、「停止中」から出してください。" })); return; }
-    for (const p of list) box.append(A.editing === p.id || A.drafts[p.id] ? productEdit(p) : productView(p));
+    const sd = salesDetail();
+    for (const p of list) box.append(A.editing === p.id || A.drafts[p.id] ? productEdit(p, sd) : productView(p, sd));
   }
   // 編集（「編集」を押した商品だけ）
-  function productEdit(p) {
+  function productEdit(p, sd) {
+    const soldYen = sd && sd.byId[p.id] ? sd.byId[p.id].yen : 0; // これまでの売り上げ（予約したときの値段）
     const isNew = p.id === "__new";
     // 書きかえた商品だけ、下書きとして覚えておく（更新しても消えない）
     const d = A.drafts[p.id] || { ...p };
@@ -2408,12 +2498,12 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     const preview = () => {
       const pr = Number(d.price) || 0, c = Number(d.cost) || 0, total = totalNow(), sold = p.reserved || 0;
       if (!c) { put(pre, h("span", { class: "muted", text: "仕入れ値を入れると、利益がここに出ます" })); return; }
-      const be = breakEven(total, pr, c), unit = pr - c;
+      const unit = pr - c, lot = soldYen - total * c, rest = lot < 0 && pr > 0 ? Math.ceil(-lot / pr - 1e-9) : 0;
       put(pre,
         h("span", {}, "1個の利益 ", h("b", { class: unit < 0 ? "neg" : "", text: `${yenN(unit)}（${pr ? Math.round((unit / pr) * 100) : 0}%）` })),
         h("span", {}, `${total}個の仕入れ値 `, h("b", { text: yenN(total * c) })),
-        h("span", {}, "売れた分の利益 ", h("b", { class: sold * pr - total * c < 0 ? "neg" : "", text: yenN(sold * pr - total * c) })),
-        be == null ? null : h("span", { class: "muted", text: be > total ? "全部売れても元が取れない値段です" : sold >= be ? "元が取れています" : `あと${be - sold}個で元が取れる` }));
+        h("span", {}, `売れた${sold}個の利益 `, h("b", { class: lot < 0 ? "neg" : "", text: yenN(lot) })),
+        h("span", { class: "muted", text: lot >= 0 ? "元が取れています" : rest > Math.max(0, total - sold) ? "この値段だと、残りが全部売れても元が取れません" : `この値段なら、あと${rest}個で元が取れる` }));
     };
     preview();
     // 袋の値段から 1 個の仕入れ値を計算する
