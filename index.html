@@ -1017,6 +1017,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   }
   function lock(text) {
     S.pw = ""; pwStore.set("");
+    setTimeout(renderOpeningToday, 0);
     showView("gate");
     if (text) msg("g-msg", "bad", text);
     $("g-btn").disabled = false;
@@ -1032,7 +1033,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       S.error = false; apply(d); showView("main");
     } catch (e) {
       if (e && (e.error === "password" || e.error === "denied")) return;
-      S.error = true; S.loaded = true; render(); showView("main"); if (INAPP) showInApp(true);
+      S.error = true; S.loaded = true; render(); showView("main"); renderOpeningToday(); if (INAPP) showInApp(true);
     }
   }
 
@@ -1105,10 +1106,23 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     autoTimer = setTimeout(() => doOpen(false), 5000); // タップしなかったら、音なしで自動で開く（本日の商品を見られるように少し長め）
   }
   // 最初の「タップして開けよう！」の画面に出す「本日の商品」（売っているグミを 3 つまで。画像と値段）
+  // 前に開いたときの商品を覚えておき、サーバーの返事を待たずにすぐ出す（届いたら新しいものに入れかえる）
+  const todayStore = {
+    get() { try { return JSON.parse(localStorage.getItem("gummy-today") || "null"); } catch (_) { return null; } },
+    set(v) { try { localStorage.setItem("gummy-today", JSON.stringify(v)); } catch (_) {} },
+  };
   function renderOpeningToday() {
     const box = document.getElementById("op-today"); if (!box) return;
-    const list = S.loaded ? [...S.products].sort((a, b) => (b.left > 0) - (a.left > 0)).slice(0, 3) : null;
+    let list = null;
+    if (S.loaded && !S.error) {
+      list = [...S.products].sort((a, b) => (b.left > 0) - (a.left > 0)).slice(0, 3)
+        .map((p) => ({ name: p.name, price: p.price, left: p.left, color: p.color, image: p.image }));
+      todayStore.set(list);
+    } else list = todayStore.get();
+    // 読みこめなかったとき（通信エラーなど）で、前の記録もないときは、枠ごと出さない
+    if ((S.error || S.view === "gate") && !list) { box.hidden = true; return; }
     if (list && !list.length) { box.hidden = true; return; }
+    box.hidden = false;
     put(box,
       h("div", { class: "op-today-h", text: "本日の商品" }),
       h("div", { class: "op-today-list" }, list ? list.map((p) => {
