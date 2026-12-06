@@ -283,6 +283,7 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
 .pcard.dirty { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
 .gc-cnt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; padding: 8px 10px; border-radius: 12px; background: var(--sunk); font-variant-numeric: tabular-nums; }
 .gc-cnt > span { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.gc-rar .small.muted { white-space: pre-line; }
 .gc-rar summary { font-weight: 800; cursor: pointer; }
 .selbar .btn.danger { color: #FF9C93; border-color: #FF9C93; }
 .inapp { background: var(--warn-bg); color: var(--warn); border-radius: var(--r); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
@@ -3131,7 +3132,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       h("div", { class: "btns" },
         h("button", { type: "button", class: "btn ghost sm", onclick: () => addNew({ kind: "coupon", name: "100円引きクーポン", rarity: "SR", yen: 100, weight: 1, left: 5 }) }, "＋ 100円引きクーポン"),
         h("button", { type: "button", class: "btn ghost sm", onclick: () => addNew({ kind: "again", name: "もう一回", rarity: "R", weight: 1, left: 20 }) }, "＋ もう一回")),
-      h("p", { class: "small muted", text: "確率は「残りの個数」で決まります（本物のガチャと同じで、たくさん入っている中身ほど出やすい。例：N 20個・SSR 2個なら、SSR は 2÷22）。「出やすさ」は1個あたりの出やすさで、ふつうは全部 1 のままでOK。ある中身だけ出やすく（出にくく）したいときに、2 や 0.5 にします。残りが 0 の中身は出ません。確率は保存すると計算しなおします。" }),
+      gachaModeSwitch(g),
       gachaRarityPanel(g),
       h("p", { class: "small muted", text: "種類が「値引きクーポン」だと、当たった人にすぐクーポンを渡します（次の予約で1枚使えます）。「もう一回」だと、当たった人が無料でもう1回まわせます（1日の回数には数えません。無料の分は0円の予約になります）。どちらも、まわした分のガチャ代は受け取りのときにもらいます。" }),
       list.map((it) => {
@@ -3179,7 +3180,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
           })() : null,
           h("div", { style: "display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px" },
             h("label", { class: "f" }, "レア度", rsel),
-            h("label", { class: "f" }, "出やすさ（1個）", inp({ type: "number", inputmode: "decimal", min: "0", step: "0.1", value: String(dd.weight), oninput: (e) => { dd.weight = e.target.value; touch(); } })),
+            h("label", { class: "f" }, g.mode === "count" ? "出やすさ（1個）" : "確率（%）", inp({ type: "number", inputmode: "decimal", min: "0", step: g.mode === "count" ? "0.1" : "0.01", value: String(dd.weight), oninput: (e) => { dd.weight = e.target.value; touch(); } })),
             h("label", { class: "f" }, "残りの数", inp({ type: "number", inputmode: "numeric", min: "0", value: String(dd.left), oninput: (e) => { dd.left = e.target.value; touch(); } }))),
           h("label", { class: "sw" }, h("input", { type: "checkbox", checked: dd.active, onchange: (e) => { dd.active = e.target.checked; touch(); } }), "ガチャに入れる"),
           A.confirm === k
@@ -3226,35 +3227,69 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         } }, "まとめて保存")));
   }
   // レア度ごとに、出やすさをまとめて変える（下書きに入れるだけ。「まとめて保存」で保存）
+  // 確率の決め方の切りかえ（percent：自分で%を入れる / count：残りの個数で決まる）
+  function gachaModeSwitch(g) {
+    const mode = g.mode === "count" ? "count" : "percent";
+    const b = (m, label) => h("button", { type: "button", "aria-pressed": String(mode === m), onclick: () => { if (mode !== m) adminCall("adminSaveSettings", { settings: { gachaMode: m } }); } }, label);
+    return h("div", { class: "panel", style: "gap:8px" },
+      h("h3", { text: "確率の決め方" }),
+      h("div", { class: "chips" }, b("percent", "自分で確率（%）を入れる"), b("count", "残りの個数で決める")),
+      h("p", { class: "small muted", style: "margin:0", text: mode === "percent"
+        ? "中身ごとに「確率（%）」を入れます。合計が100%になるようにしてください（ずれていても、割合で自動で調整します）。なくなった中身の分は、ほかの中身に割合で分けます。"
+        : "本物のガチャと同じで、たくさん入っている中身ほど出やすくなります（例：N 20個・SSR 2個なら、SSR は 2÷22）。「出やすさ」は1個あたりで、ふつうは全部 1。" }));
+  }
   function gachaRarityPanel(g) {
+    const pctMode = g.mode !== "count";
     const all = [...Object.keys(A.gcDrafts).filter(gcIsNew).map((k) => A.gcDrafts[k]), ...g.items.map((it) => A.gcDrafts[it.id] || it)];
     const RS = ["N", "R", "SR", "SSR"];
     const A2 = A.gcRar || (A.gcRar = {});
+    const on = (x) => x.active !== false;
+    const live = (x) => on(x) && (Number(x.left) || 0) > 0;
+    const round2 = (n) => Math.round(n * 100) / 100;
+    const cnt = (r) => all.filter((x) => x.rarity === r && on(x)).length;
+    const pieces = (r) => all.filter((x) => x.rarity === r && on(x)).reduce((a, x) => a + (Number(x.left) || 0), 0); // ガチャに入っている残りの個数
+    const rarSum = (r) => round2(all.filter((x) => x.rarity === r && on(x)).reduce((a, x) => a + (Number(x.weight) || 0), 0)); // そのレア度に入れた%の合計
     const cur = {};
-    for (const r of RS) { const ws = [...new Set(all.filter((x) => x.rarity === r).map((x) => Number(x.weight) || 0))]; cur[r] = ws.length === 1 ? ws[0] : null; }
-    // いまの下書きでの、レア度ごとの確率
-    const pct = (vals) => {
+    for (const r of RS) {
+      if (pctMode) cur[r] = cnt(r) ? rarSum(r) : null;
+      else { const ws = [...new Set(all.filter((x) => x.rarity === r).map((x) => Number(x.weight) || 0))]; cur[r] = ws.length === 1 ? ws[0] : null; }
+    }
+    const filled = () => Object.values(A2).some((v) => v !== "" && v != null);
+    const val = (r) => (A2[r] != null && A2[r] !== "" ? Math.max(0, Number(A2[r]) || 0) : null);
+    // 実際に出る確率（なくなった中身はのぞいて計算）
+    const pct = () => {
       const tot = {}; let sum = 0;
       for (const x of all) {
-        if (x.active === false || !((Number(x.left) || 0) > 0)) continue;
-        const w = (vals[x.rarity] != null && vals[x.rarity] !== "" ? Math.max(0, Number(vals[x.rarity]) || 0) : Number(x.weight) || 0) * (Number(x.left) || 0); // 残りの個数 × 出やすさ
+        if (!live(x)) continue;
+        let w;
+        if (pctMode) { const v = val(x.rarity); w = v != null ? v / Math.max(1, cnt(x.rarity)) : Number(x.weight) || 0; }
+        else w = (val(x.rarity) ?? (Number(x.weight) || 0)) * (Number(x.left) || 0);
         tot[x.rarity] = (tot[x.rarity] || 0) + w; sum += w;
       }
       return RS.map((r) => (sum ? Math.round(((tot[r] || 0) / sum) * 1000) / 10 : 0));
     };
     const preview = h("div", { class: "small muted" });
-    const updPrev = () => { const p = pct(A2); preview.textContent = (Object.values(A2).some((v) => v !== "" && v != null) ? "この数字にすると → " : "いまの確率 → ") + RS.map((r, i) => `${r} ${p[i]}%`).join("・") + "（レア度ごとの合計。残りの個数で計算）"; };
-    const cnt = (r) => all.filter((x) => x.rarity === r).length;
-    const pieces = (r) => all.filter((x) => x.rarity === r && x.active !== false).reduce((a, x) => a + (Number(x.left) || 0), 0); // ガチャに入っている残りの個数
-    const inp = (r) => h("input", { type: "number", inputmode: "decimal", min: "0", step: "1", value: A2[r] ?? "", placeholder: cur[r] != null ? String(cur[r]) : "ばらばら",
+    const updPrev = () => {
+      const p = pct();
+      let head = "";
+      if (pctMode) {
+        const total = round2(RS.reduce((a, r) => a + (val(r) ?? cur[r] ?? 0), 0));
+        head = `入れた確率の合計 ${total}%` + (Math.abs(total - 100) > 0.01 ? "（100%になっていません。割合で自動で調整します）" : "（ぴったり）") + "\n";
+        preview.classList.toggle("neg", Math.abs(total - 100) > 0.01);
+      }
+      preview.textContent = head + (filled() ? "この数字にすると、出る確率 → " : "いま出る確率 → ") + RS.map((r, i) => `${r} ${p[i]}%`).join("・") + (pctMode ? "" : "（残りの個数で計算）");
+    };
+    const inp = (r) => h("input", { type: "number", inputmode: "decimal", min: "0", step: pctMode ? "0.01" : "1", value: A2[r] ?? "", placeholder: cur[r] != null ? String(cur[r]) : pctMode ? "0" : "ばらばら",
       style: "font:700 16px var(--font-body);padding:8px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%",
       oninput: (e) => { A2[r] = e.target.value; updPrev(); } });
     updPrev();
     return h("details", { class: "panel bagcalc gc-rar", open: A.gcRarOpen || null, ontoggle: (e) => { A.gcRarOpen = e.target.open; } },
-      h("summary", { text: "レア度ごとに出やすさをまとめて変える" }),
-      h("p", { class: "small muted", text: "入れた数字を、そのレア度の中身ぜんぶの「出やすさ」（1個あたり）に入れます。空のレア度は変えません。全部 1 にすると、残りの個数どおりの確率になります。入れたあと「まとめて保存」を押すと保存されます。" }),
+      h("summary", { text: pctMode ? "レア度ごとに確率をまとめて決める" : "レア度ごとに出やすさをまとめて変える" }),
+      h("p", { class: "small muted", text: pctMode
+        ? "レア度ぜんぶでの確率（%）を入れると、そのレア度の中身に同じだけ分けて入れます（例：SSR 2% で SSR が2種類なら、1つ 1%）。空のレア度は変えません。入れたあと「まとめて保存」を押すと保存されます。"
+        : "入れた数字を、そのレア度の中身ぜんぶの「出やすさ」（1個あたり）に入れます。空のレア度は変えません。全部 1 にすると、残りの個数どおりの確率になります。入れたあと「まとめて保存」を押すと保存されます。" }),
       h("div", { class: "gc-cnt" }, RS.map((r) => h("span", {}, h("span", { class: "rar " + r, text: r }), h("b", { text: ` ${pieces(r)}個` }), h("small", { class: "muted", text: `（${cnt(r)}種類）` })))),
-      h("strong", { class: "small", text: "出やすさ（1個あたり）" }),
+      h("strong", { class: "small", text: pctMode ? "レア度ぜんぶでの確率（%）" : "出やすさ（1個あたり）" }),
       h("div", { style: "display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px" },
         RS.map((r) => h("label", { class: "f" }, h("span", {}, h("span", { class: "rar " + r, text: r })), inp(r)))),
       preview,
@@ -3262,13 +3297,15 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         h("button", { type: "button", class: "btn sm", onclick: () => {
           let n = 0;
           for (const r of RS) {
-            if (A2[r] == null || A2[r] === "") continue;
-            const w = Math.max(0, Math.round((Number(A2[r]) || 0) * 10) / 10);
-            for (const k of Object.keys(A.gcDrafts).filter(gcIsNew)) if (A.gcDrafts[k].rarity === r) { A.gcDrafts[k].weight = w; n++; }
-            for (const it of g.items) { const dd = A.gcDrafts[it.id] || { ...it }; if (dd.rarity !== r) continue; dd.weight = w; A.gcDrafts[it.id] = dd; n++; }
+            const v = val(r); if (v == null) continue;
+            const k = cnt(r);
+            const w = pctMode ? (k ? Math.floor((v / k) * 100) / 100 : 0) : Math.round(v * 100) / 100;
+            const put1 = (dd) => { if (dd.rarity !== r || (pctMode && !on(dd))) return false; dd.weight = w; n++; return true; };
+            for (const key of Object.keys(A.gcDrafts).filter(gcIsNew)) put1(A.gcDrafts[key]);
+            for (const it of g.items) { const dd = A.gcDrafts[it.id] || { ...it }; if (put1(dd)) A.gcDrafts[it.id] = dd; }
           }
           if (!n) { toast("数字を入れてください。", true); return; }
-          A.gcRar = {}; toast(`${n}つの中身の出やすさを変えました。「まとめて保存」で保存します。`); renderGachaAdmin();
+          A.gcRar = {}; toast(`${n}つの中身の${pctMode ? "確率" : "出やすさ"}を変えました。「まとめて保存」で保存します。`); renderGachaAdmin();
         } }, "まとめて入れる")));
   }
 
