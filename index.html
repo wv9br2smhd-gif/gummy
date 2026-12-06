@@ -499,7 +499,10 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
 .gc-show-item { margin: 0; background: #fff; border: 2px solid #2B1340; border-radius: 14px; overflow: hidden; }
 .gc-show-item .ph { position: relative; aspect-ratio: 4 / 3; background: #fff; display: grid; place-items: center; }
 .gc-show-list.one .ph { aspect-ratio: 16 / 10; }
-.gc-show-item img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.gc-show-item img { width: 100%; height: 100%; object-fit: contain; display: block; min-width: 0; }
+.gc-show-item.two .ph { grid-template-columns: 1fr 1fr; gap: 2px; background: #2B1340; }
+.gc-show-item.two .ph img { background: #fff; }
+.gc-show-list:not(.one) .gc-show-item.two { grid-column: 1 / -1; }
 .gc-show-item.out img { filter: grayscale(1); opacity: .5; }
 .gc-show-item .gone { position: absolute; inset: auto 8px 8px; text-align: center; background: #2B1340; color: #fff; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 2px 8px; }
 .gc-show-item figcaption { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px; font-size: 12px; }
@@ -1864,17 +1867,29 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
 
   // SSR の写真（写真を入れた SSR だけ）
   function gcShowcase(items) {
-    const top = items.filter((it) => it.rarity === "SSR" && it.image);
+    // 写真は 1 つの中身に 2 つまで（2 つのときは 1 枚のカードに横にならべる）
+    const top = items.map((it) => ({ ...it, pics: ((it.images && it.images.length) ? it.images : it.image ? [it.image] : []).slice(0, 2) }))
+      .filter((it) => it.rarity === "SSR" && it.pics.length);
     if (!top.length) return null;
+    const one = top.length === 1;
     return h("div", { class: "gc-show" },
       h("div", { class: "gc-show-h" }, h("span", { class: "rar SSR", text: "SSR" }), h("strong", { text: "大当たりはこれ！" })),
-      h("div", { class: "gc-show-list" + (top.length === 1 ? " one" : "") }, top.map((it) => {
-        const img = h("img", { src: it.image, alt: it.name, loading: "lazy", decoding: "async", referrerpolicy: "no-referrer" });
-        const drive = /drive\.google\.com\/thumbnail\?id=([\w-]+)/.exec(it.image);
-        let tried = false;
-        img.addEventListener("error", () => { if (drive && !tried) { tried = true; img.src = `https://lh3.googleusercontent.com/d/${drive[1]}=w600`; } else img.closest(".gc-show-item")?.remove(); });
-        return h("figure", { class: "gc-show-item" + (it.soldOut ? " out" : "") }, h("div", { class: "ph" }, img, it.soldOut ? h("span", { class: "gone", text: "なくなりました" }) : null),
+      h("div", { class: "gc-show-list" + (one ? " one" : "") }, top.map((it) => {
+        const card = h("figure", { class: "gc-show-item" + (it.soldOut ? " out" : "") + (it.pics.length > 1 ? " two" : "") });
+        const imgs = it.pics.map((src) => {
+          const img = h("img", { src, alt: it.name, loading: "lazy", decoding: "async", referrerpolicy: "no-referrer" });
+          const drive = /drive\.google\.com\/thumbnail\?id=([\w-]+)/.exec(src);
+          let tried = false;
+          img.addEventListener("error", () => {
+            if (drive && !tried) { tried = true; img.src = `https://lh3.googleusercontent.com/d/${drive[1]}=w600`; return; }
+            img.remove(); card.classList.remove("two");
+            if (!card.querySelector(".ph img")) card.remove();
+          });
+          return img;
+        });
+        card.append(h("div", { class: "ph" }, imgs, it.soldOut ? h("span", { class: "gone", text: "なくなりました" }) : null),
           h("figcaption", {}, h("b", { text: it.name }), it.price ? h("span", { text: `${it.price.toLocaleString("ja-JP")}円相当` }) : null, it.soldOut ? null : h("span", { class: "pr", text: `出る確率 ${it.prob}%` })));
+        return card;
       })));
   }
   function gcKindTag(it) {
@@ -3150,8 +3165,15 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
                 h("label", { class: "f" }, "値段（◯円相当）", inp({ type: "number", inputmode: "numeric", min: "0", step: "10", value: String(dd.price || 0), oninput: (e) => { dd.price = e.target.value; touch(); upd(); } })),
                 h("label", { class: "f" }, "仕入れ値（1個）", inp({ type: "number", inputmode: "decimal", min: "0", step: "0.01", value: String(dd.cost || 0), oninput: (e) => { dd.cost = e.target.value; touch(); upd(); } }))),
               info,
-              h("label", { class: "f" }, dd.rarity === "SSR" ? "写真のリンク（SSR は予約画面のガチャの説明に出ます）" : "写真のリンク（なくてもOK）",
-                inp({ type: "text", maxlength: "500", value: dd.image || "", placeholder: "Googleドライブの共有リンクなど", oninput: (e) => { dd.image = e.target.value; touch(); } })));
+              ...(() => {
+                // SSR は写真を 2 つまで（予約画面のガチャの説明に 2 枚出る）
+                const urls = String(dd.image || "").split(/[\s|]+/).filter(Boolean);
+                const setUrl = (i) => (e) => { const u = String(dd.image || "").split(/[\s|]+/).filter(Boolean); while (u.length < 2) u.push(""); u[i] = e.target.value.trim(); dd.image = u.filter(Boolean).join(" "); touch(); };
+                const one = (i, label) => h("label", { class: "f" }, label, inp({ type: "text", maxlength: "500", value: urls[i] || "", placeholder: "Googleドライブの共有リンクなど", oninput: setUrl(i) }));
+                return dd.rarity === "SSR"
+                  ? [one(0, "写真のリンク 1（SSR は予約画面のガチャの説明に出ます）"), one(1, "写真のリンク 2（なくてもOK）")]
+                  : [one(0, "写真のリンク（なくてもOK）")];
+              })());
           })() : null,
           h("div", { style: "display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px" },
             h("label", { class: "f" }, "レア度", rsel),
