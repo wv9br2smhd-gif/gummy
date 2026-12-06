@@ -1888,7 +1888,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
           return img;
         });
         card.append(h("div", { class: "ph" }, imgs, it.soldOut ? h("span", { class: "gone", text: "なくなりました" }) : null),
-          h("figcaption", {}, h("b", { text: it.name }), it.price ? h("span", { text: `${it.price.toLocaleString("ja-JP")}円相当` }) : null, it.soldOut ? null : h("span", { class: "pr", text: `出る確率 ${it.prob}%` })));
+          h("figcaption", {}, h("b", { text: it.name }), it.price ? h("span", { text: `${it.price.toLocaleString("ja-JP")}円相当` }) : null));
         return card;
       })));
   }
