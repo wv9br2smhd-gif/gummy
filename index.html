@@ -280,6 +280,8 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
   border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
 .selbar .btns .btn { flex: 1 1 auto; padding: 10px 12px; font-size: 14px; }
 .selbar .btn.ghost { color: var(--bg); border-color: rgba(255,255,255,.35); }
+.pcard.dirty { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+.gc-rar summary { font-weight: 800; cursor: pointer; }
 .selbar .btn.danger { color: #FF9C93; border-color: #FF9C93; }
 .inapp { background: var(--warn-bg); color: var(--warn); border-radius: var(--r); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
 .inapp .btn { align-self: stretch; text-align: center; text-decoration: none; }
@@ -3085,9 +3087,12 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     if (!g) { put(box, h("div", { class: "empty", text: "Apps Script を新しいまとめ版に貼りかえると使えます。" })); return; }
     const d = A.gsDraft || (A.gsDraft = { gachaName: g.name, gachaPrice: g.price, gachaPerDay: g.perDay });
     const set = (k) => (e) => { d[k] = e.target.value; };
-    const list = [...g.items];
-    if (A.gcDrafts.__new) list.push({ ...A.gcDrafts.__new, prob: 0, out: 0 });
-    const addNew = (o) => { A.gcDrafts.__new = { id: "__new", name: "", rarity: "N", weight: 10, left: 10, active: true, kind: "gummy", yen: 100, ...o }; renderGachaAdmin(); };
+    // 新しい中身はいくつでも足せる（__new1, __new2 …）。上に出す
+    const newKeys = Object.keys(A.gcDrafts).filter(gcIsNew).sort((a, b) => Number(b.slice(5)) - Number(a.slice(5)));
+    const known = new Set(g.items.map((it) => it.id));
+    for (const k of Object.keys(A.gcDrafts)) if (!gcIsNew(k) && !known.has(k)) delete A.gcDrafts[k]; // 消された中身の下書きはすてる
+    const list = [...newKeys.map((k) => ({ ...A.gcDrafts[k], id: k, prob: 0, out: 0 })), ...g.items];
+    const addNew = (o) => { A.gcSeq = (A.gcSeq || 0) + 1; const k = "__new" + A.gcSeq; A.gcDrafts[k] = { id: k, name: "", rarity: "N", weight: 10, left: 10, active: true, kind: "gummy", yen: 100, price: 0, cost: 0, image: "", ...o }; renderGachaAdmin(); };
     const KIND = { gummy: "グミ（ふつうの中身）", coupon: "値引きクーポン", again: "もう一回（無料でもう1回）" };
     const inp = (attrs) => h("input", { ...attrs, style: "font:500 16px var(--font-body);padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%" });
     put(box,
@@ -3110,16 +3115,17 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         h("button", { type: "button", class: "btn ghost sm", onclick: () => addNew({ kind: "coupon", name: "100円引きクーポン", rarity: "SR", yen: 100, weight: 5, left: 5 }) }, "＋ 100円引きクーポン"),
         h("button", { type: "button", class: "btn ghost sm", onclick: () => addNew({ kind: "again", name: "もう一回", rarity: "R", weight: 10, left: 20 }) }, "＋ もう一回")),
       h("p", { class: "small muted", text: "「出やすさ」は数字の割合で決まります（例：N 60・R 25・SR 10・SSR 5 なら、合計100のうちの割合）。残りが 0 の中身は出ません。確率は保存すると計算しなおします。" }),
+      gachaRarityPanel(g),
       h("p", { class: "small muted", text: "種類が「値引きクーポン」だと、当たった人にすぐクーポンを渡します（次の予約で1枚使えます）。「もう一回」だと、当たった人が無料でもう1回まわせます（1日の回数には数えません。無料の分は0円の予約になります）。どちらも、まわした分のガチャ代は受け取りのときにもらいます。" }),
       list.map((it) => {
-        const isNew = it.id === "__new";
+        const isNew = gcIsNew(it.id);
         const dd = A.gcDrafts[it.id] || { ...it };
-        const touch = () => { A.gcDrafts[it.id] = dd; };
+        const touch = () => { A.gcDrafts[it.id] = dd; renderGcSavebar(); };
         const k = "gcd:" + it.id;
         const rsel = h("select", { onchange: (e) => { dd.rarity = e.target.value; touch(); renderGachaAdmin(); }, style: "font:700 16px var(--font-body);padding:8px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%" },
           ["N", "R", "SR", "SSR"].map((x) => h("option", { value: x, text: x })));
         rsel.value = dd.rarity;
-        return h("div", { class: "pcard" + (dd.active ? "" : " off") },
+        return h("div", { class: "pcard" + (dd.active ? "" : " off") + (isNew || gcDirty(it.id) ? " dirty" : "") },
           h("div", { class: "row2" }, h("span", {}, h("span", { class: "rar " + dd.rarity, text: dd.rarity }), " ", h("strong", { text: isNew ? "新しい中身" : it.name }), gcKindTag(it)),
             isNew ? null : h("span", { class: "nums" }, "確率 ", h("b", { text: `${it.prob}%` }), "・出た ", h("b", { text: String(it.out) }), "・残り ", h("b", { text: String(it.left) }))),
           h("label", { class: "f" }, "中身の名前", inp({ type: "text", maxlength: "30", value: dd.name, placeholder: "例：ぶどうグミ1袋", oninput: (e) => { dd.name = e.target.value; touch(); } })),
@@ -3157,15 +3163,83 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
                 h("button", { type: "button", class: "btn danger sm", onclick: () => { A.confirm = null; delete A.gcDrafts[it.id]; adminCall("adminDeleteGachaItem", { id: it.id }); } }, "消す"),
                 h("button", { type: "button", class: "btn ghost sm", onclick: () => { A.confirm = null; renderGachaAdmin(); } }, "やめる"))
             : h("div", { class: "btns", style: "justify-content:flex-end" },
-                isNew ? h("button", { type: "button", class: "btn ghost sm", onclick: () => { delete A.gcDrafts.__new; renderGachaAdmin(); } }, "やめる")
+                isNew ? h("button", { type: "button", class: "btn ghost sm", onclick: () => { delete A.gcDrafts[it.id]; renderGachaAdmin(); } }, "やめる")
                       : h("button", { type: "button", class: "btn ghost sm", onclick: () => { A.confirm = k; renderGachaAdmin(); } }, "消す"),
                 h("button", { type: "button", class: "btn sm", onclick: async () => {
                   const r = await adminCall("adminSaveGachaItem", { item: { ...dd, id: isNew ? "" : it.id } });
                   if (r && r.ok) { delete A.gcDrafts[it.id]; renderAdmin(); }
                 } }, isNew ? "追加する" : "保存")));
       }),
-      h("p", { class: "small muted", text: "ガチャで出たものは「受け取り」タブに【ガチャ】として入ります（無料の分は［無料］がつきます）。受け取りや取り消しは、ふつうの予約と同じです。取り消すと、中身は残りの数にもどり、まだ使っていないクーポンは消えます。" }));
+      h("p", { class: "small muted", text: "ガチャで出たものは「受け取り」タブに【ガチャ】として入ります（無料の分は［無料］がつきます）。受け取りや取り消しは、ふつうの予約と同じです。取り消すと、中身は残りの数にもどり、まだ使っていないクーポンは消えます。" }),
+      h("div", { class: "selbar", id: "gc-savebar", hidden: true }));
+    renderGcSavebar();
     renderAdminBusy();
+  }
+  const gcIsNew = (id) => String(id).startsWith("__new");
+  const GC_FIELDS = ["name", "rarity", "weight", "left", "active", "kind", "yen", "price", "cost", "image"];
+  // 下書きが、保存してある中身とちがうか
+  function gcDirty(id) {
+    const dd = A.gcDrafts[id]; if (!dd) return false;
+    if (gcIsNew(id)) return true;
+    const it = ((A.data.gacha && A.data.gacha.items) || []).find((x) => x.id === id); if (!it) return false;
+    const norm = (f, v) => (f === "name" || f === "rarity" || f === "kind" || f === "image" ? String(v ?? "").trim() : f === "active" ? v !== false : Number(v) || 0);
+    return GC_FIELDS.some((f) => norm(f, dd[f]) !== norm(f, it[f]));
+  }
+  function renderGcSavebar() {
+    const bar = $("gc-savebar"); if (!bar) return;
+    const keys = Object.keys(A.gcDrafts).filter(gcDirty);
+    bar.hidden = !keys.length;
+    if (!keys.length) { bar.replaceChildren(); return; }
+    const nNew = keys.filter(gcIsNew).length;
+    bar.replaceChildren(
+      h("strong", { text: `変えた中身 ${keys.length - nNew}つ` + (nNew ? `・新しい中身 ${nNew}つ` : "") }),
+      h("div", { class: "btns" },
+        h("button", { type: "button", class: "btn ghost", onclick: () => { A.gcDrafts = {}; renderGachaAdmin(); } }, "変更をやめる"),
+        h("button", { type: "button", class: "btn", onclick: async () => {
+          const items = keys.map((k) => ({ ...A.gcDrafts[k], id: gcIsNew(k) ? "" : k }));
+          const r = await adminCall("adminSaveGachaItems", { items });
+          if (r && r.ok && r.error !== "rejected") { A.gcDrafts = {}; renderAdmin(); }
+        } }, "まとめて保存")));
+  }
+  // レア度ごとに、出やすさをまとめて変える（下書きに入れるだけ。「まとめて保存」で保存）
+  function gachaRarityPanel(g) {
+    const all = [...Object.keys(A.gcDrafts).filter(gcIsNew).map((k) => A.gcDrafts[k]), ...g.items.map((it) => A.gcDrafts[it.id] || it)];
+    const RS = ["N", "R", "SR", "SSR"];
+    const inPool = (x) => x.active !== false && (Number(x.left) || 0) > 0 && (Number(x.weight) || 0) > 0;
+    const A2 = A.gcRar || (A.gcRar = {});
+    const cur = {};
+    for (const r of RS) { const ws = [...new Set(all.filter((x) => x.rarity === r).map((x) => Number(x.weight) || 0))]; cur[r] = ws.length === 1 ? ws[0] : null; }
+    // いまの下書きでの、レア度ごとの確率
+    const pct = (vals) => {
+      const tot = {}; let sum = 0;
+      for (const x of all) { if (!inPool(x)) continue; const w = vals[x.rarity] != null && vals[x.rarity] !== "" ? Math.max(0, Number(vals[x.rarity]) || 0) : Number(x.weight) || 0; tot[x.rarity] = (tot[x.rarity] || 0) + w; sum += w; }
+      return RS.map((r) => (sum ? Math.round(((tot[r] || 0) / sum) * 1000) / 10 : 0));
+    };
+    const preview = h("div", { class: "small muted" });
+    const updPrev = () => { const p = pct(A2); preview.textContent = "この数字にすると → " + RS.map((r, i) => `${r} ${p[i]}%`).join("・") + "（レア度ぜんぶの合計の確率）"; };
+    const cnt = (r) => all.filter((x) => x.rarity === r).length;
+    const inp = (r) => h("input", { type: "number", inputmode: "decimal", min: "0", step: "1", value: A2[r] ?? "", placeholder: cur[r] != null ? String(cur[r]) : "ばらばら",
+      style: "font:700 16px var(--font-body);padding:8px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%",
+      oninput: (e) => { A2[r] = e.target.value; updPrev(); } });
+    updPrev();
+    return h("details", { class: "panel bagcalc gc-rar", open: A.gcRarOpen || null, ontoggle: (e) => { A.gcRarOpen = e.target.open; } },
+      h("summary", { text: "レア度ごとに出やすさをまとめて変える" }),
+      h("p", { class: "small muted", text: "入れた数字を、そのレア度の中身ぜんぶの「出やすさ」に入れます（1つあたりの数字）。空のレア度は変えません。入れたあと「まとめて保存」を押すと保存されます。" }),
+      h("div", { style: "display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px" },
+        RS.map((r) => h("label", { class: "f" }, h("span", {}, h("span", { class: "rar " + r, text: r }), h("small", { class: "muted", text: ` ${cnt(r)}つ` })), inp(r)))),
+      preview,
+      h("div", { class: "btns", style: "justify-content:flex-end" },
+        h("button", { type: "button", class: "btn sm", onclick: () => {
+          let n = 0;
+          for (const r of RS) {
+            if (A2[r] == null || A2[r] === "") continue;
+            const w = Math.max(0, Math.round((Number(A2[r]) || 0) * 10) / 10);
+            for (const k of Object.keys(A.gcDrafts).filter(gcIsNew)) if (A.gcDrafts[k].rarity === r) { A.gcDrafts[k].weight = w; n++; }
+            for (const it of g.items) { const dd = A.gcDrafts[it.id] || { ...it }; if (dd.rarity !== r) continue; dd.weight = w; A.gcDrafts[it.id] = dd; n++; }
+          }
+          if (!n) { toast("数字を入れてください。", true); return; }
+          A.gcRar = {}; toast(`${n}つの中身の出やすさを変えました。「まとめて保存」で保存します。`); renderGachaAdmin();
+        } }, "まとめて入れる")));
   }
 
 
