@@ -281,6 +281,8 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
 .selbar .btns .btn { flex: 1 1 auto; padding: 10px 12px; font-size: 14px; }
 .selbar .btn.ghost { color: var(--bg); border-color: rgba(255,255,255,.35); }
 .pcard.dirty { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+.gc-cnt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; padding: 8px 10px; border-radius: 12px; background: var(--sunk); font-variant-numeric: tabular-nums; }
+.gc-cnt > span { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .gc-rar summary { font-weight: 800; cursor: pointer; }
 .selbar .btn.danger { color: #FF9C93; border-color: #FF9C93; }
 .inapp { background: var(--warn-bg); color: var(--warn); border-radius: var(--r); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
@@ -3107,7 +3109,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     const known = new Set(g.items.map((it) => it.id));
     for (const k of Object.keys(A.gcDrafts)) if (!gcIsNew(k) && !known.has(k)) delete A.gcDrafts[k]; // 消された中身の下書きはすてる
     const list = [...newKeys.map((k) => ({ ...A.gcDrafts[k], id: k, prob: 0, out: 0 })), ...g.items];
-    const addNew = (o) => { A.gcSeq = (A.gcSeq || 0) + 1; const k = "__new" + A.gcSeq; A.gcDrafts[k] = { id: k, name: "", rarity: "N", weight: 10, left: 10, active: true, kind: "gummy", yen: 100, price: 0, cost: 0, image: "", ...o }; renderGachaAdmin(); };
+    const addNew = (o) => { A.gcSeq = (A.gcSeq || 0) + 1; const k = "__new" + A.gcSeq; A.gcDrafts[k] = { id: k, name: "", rarity: "N", weight: 1, left: 10, active: true, kind: "gummy", yen: 100, price: 0, cost: 0, image: "", ...o }; renderGachaAdmin(); };
     const KIND = { gummy: "グミ（ふつうの中身）", coupon: "値引きクーポン", again: "もう一回（無料でもう1回）" };
     const inp = (attrs) => h("input", { ...attrs, style: "font:500 16px var(--font-body);padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%" });
     put(box,
@@ -3127,9 +3129,9 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       h("div", { class: "row2" }, h("h3", { text: "中身" }),
         h("button", { type: "button", class: "btn sm", onclick: () => addNew({}) }, "＋ 中身を追加")),
       h("div", { class: "btns" },
-        h("button", { type: "button", class: "btn ghost sm", onclick: () => addNew({ kind: "coupon", name: "100円引きクーポン", rarity: "SR", yen: 100, weight: 5, left: 5 }) }, "＋ 100円引きクーポン"),
-        h("button", { type: "button", class: "btn ghost sm", onclick: () => addNew({ kind: "again", name: "もう一回", rarity: "R", weight: 10, left: 20 }) }, "＋ もう一回")),
-      h("p", { class: "small muted", text: "「出やすさ」は数字の割合で決まります（例：N 60・R 25・SR 10・SSR 5 なら、合計100のうちの割合）。残りが 0 の中身は出ません。確率は保存すると計算しなおします。" }),
+        h("button", { type: "button", class: "btn ghost sm", onclick: () => addNew({ kind: "coupon", name: "100円引きクーポン", rarity: "SR", yen: 100, weight: 1, left: 5 }) }, "＋ 100円引きクーポン"),
+        h("button", { type: "button", class: "btn ghost sm", onclick: () => addNew({ kind: "again", name: "もう一回", rarity: "R", weight: 1, left: 20 }) }, "＋ もう一回")),
+      h("p", { class: "small muted", text: "確率は「残りの個数」で決まります（本物のガチャと同じで、たくさん入っている中身ほど出やすい。例：N 20個・SSR 2個なら、SSR は 2÷22）。「出やすさ」は1個あたりの出やすさで、ふつうは全部 1 のままでOK。ある中身だけ出やすく（出にくく）したいときに、2 や 0.5 にします。残りが 0 の中身は出ません。確率は保存すると計算しなおします。" }),
       gachaRarityPanel(g),
       h("p", { class: "small muted", text: "種類が「値引きクーポン」だと、当たった人にすぐクーポンを渡します（次の予約で1枚使えます）。「もう一回」だと、当たった人が無料でもう1回まわせます（1日の回数には数えません。無料の分は0円の予約になります）。どちらも、まわした分のガチャ代は受け取りのときにもらいます。" }),
       list.map((it) => {
@@ -3177,7 +3179,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
           })() : null,
           h("div", { style: "display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px" },
             h("label", { class: "f" }, "レア度", rsel),
-            h("label", { class: "f" }, "出やすさ", inp({ type: "number", inputmode: "decimal", min: "0", step: "1", value: String(dd.weight), oninput: (e) => { dd.weight = e.target.value; touch(); } })),
+            h("label", { class: "f" }, "出やすさ（1個）", inp({ type: "number", inputmode: "decimal", min: "0", step: "0.1", value: String(dd.weight), oninput: (e) => { dd.weight = e.target.value; touch(); } })),
             h("label", { class: "f" }, "残りの数", inp({ type: "number", inputmode: "numeric", min: "0", value: String(dd.left), oninput: (e) => { dd.left = e.target.value; touch(); } }))),
           h("label", { class: "sw" }, h("input", { type: "checkbox", checked: dd.active, onchange: (e) => { dd.active = e.target.checked; touch(); } }), "ガチャに入れる"),
           A.confirm === k
@@ -3227,28 +3229,34 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   function gachaRarityPanel(g) {
     const all = [...Object.keys(A.gcDrafts).filter(gcIsNew).map((k) => A.gcDrafts[k]), ...g.items.map((it) => A.gcDrafts[it.id] || it)];
     const RS = ["N", "R", "SR", "SSR"];
-    const inPool = (x) => x.active !== false && (Number(x.left) || 0) > 0 && (Number(x.weight) || 0) > 0;
     const A2 = A.gcRar || (A.gcRar = {});
     const cur = {};
     for (const r of RS) { const ws = [...new Set(all.filter((x) => x.rarity === r).map((x) => Number(x.weight) || 0))]; cur[r] = ws.length === 1 ? ws[0] : null; }
     // いまの下書きでの、レア度ごとの確率
     const pct = (vals) => {
       const tot = {}; let sum = 0;
-      for (const x of all) { if (!inPool(x)) continue; const w = vals[x.rarity] != null && vals[x.rarity] !== "" ? Math.max(0, Number(vals[x.rarity]) || 0) : Number(x.weight) || 0; tot[x.rarity] = (tot[x.rarity] || 0) + w; sum += w; }
+      for (const x of all) {
+        if (x.active === false || !((Number(x.left) || 0) > 0)) continue;
+        const w = (vals[x.rarity] != null && vals[x.rarity] !== "" ? Math.max(0, Number(vals[x.rarity]) || 0) : Number(x.weight) || 0) * (Number(x.left) || 0); // 残りの個数 × 出やすさ
+        tot[x.rarity] = (tot[x.rarity] || 0) + w; sum += w;
+      }
       return RS.map((r) => (sum ? Math.round(((tot[r] || 0) / sum) * 1000) / 10 : 0));
     };
     const preview = h("div", { class: "small muted" });
-    const updPrev = () => { const p = pct(A2); preview.textContent = "この数字にすると → " + RS.map((r, i) => `${r} ${p[i]}%`).join("・") + "（レア度ぜんぶの合計の確率）"; };
+    const updPrev = () => { const p = pct(A2); preview.textContent = (Object.values(A2).some((v) => v !== "" && v != null) ? "この数字にすると → " : "いまの確率 → ") + RS.map((r, i) => `${r} ${p[i]}%`).join("・") + "（レア度ごとの合計。残りの個数で計算）"; };
     const cnt = (r) => all.filter((x) => x.rarity === r).length;
+    const pieces = (r) => all.filter((x) => x.rarity === r && x.active !== false).reduce((a, x) => a + (Number(x.left) || 0), 0); // ガチャに入っている残りの個数
     const inp = (r) => h("input", { type: "number", inputmode: "decimal", min: "0", step: "1", value: A2[r] ?? "", placeholder: cur[r] != null ? String(cur[r]) : "ばらばら",
       style: "font:700 16px var(--font-body);padding:8px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%",
       oninput: (e) => { A2[r] = e.target.value; updPrev(); } });
     updPrev();
     return h("details", { class: "panel bagcalc gc-rar", open: A.gcRarOpen || null, ontoggle: (e) => { A.gcRarOpen = e.target.open; } },
       h("summary", { text: "レア度ごとに出やすさをまとめて変える" }),
-      h("p", { class: "small muted", text: "入れた数字を、そのレア度の中身ぜんぶの「出やすさ」に入れます（1つあたりの数字）。空のレア度は変えません。入れたあと「まとめて保存」を押すと保存されます。" }),
+      h("p", { class: "small muted", text: "入れた数字を、そのレア度の中身ぜんぶの「出やすさ」（1個あたり）に入れます。空のレア度は変えません。全部 1 にすると、残りの個数どおりの確率になります。入れたあと「まとめて保存」を押すと保存されます。" }),
+      h("div", { class: "gc-cnt" }, RS.map((r) => h("span", {}, h("span", { class: "rar " + r, text: r }), h("b", { text: ` ${pieces(r)}個` }), h("small", { class: "muted", text: `（${cnt(r)}種類）` })))),
+      h("strong", { class: "small", text: "出やすさ（1個あたり）" }),
       h("div", { style: "display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px" },
-        RS.map((r) => h("label", { class: "f" }, h("span", {}, h("span", { class: "rar " + r, text: r }), h("small", { class: "muted", text: ` ${cnt(r)}つ` })), inp(r)))),
+        RS.map((r) => h("label", { class: "f" }, h("span", {}, h("span", { class: "rar " + r, text: r })), inp(r)))),
       preview,
       h("div", { class: "btns", style: "justify-content:flex-end" },
         h("button", { type: "button", class: "btn sm", onclick: () => {
