@@ -1628,12 +1628,12 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     put(box,
       h("div", { class: "dig-head" }, h("h2", { text: d.name }), h("span", { class: "gc-price", text: `${d.dug} / ${d.total} 掘った` })),
       h("div", { class: "dig-meter", "aria-hidden": "true" }, h("i", { style: `width:${(d.dug / d.total) * 100}%` })),
-      h("p", { class: "small muted", text: `みんなで同じ地面を掘ります。1日1回、好きなマスを掘れます。グミを受け取ると、受け取った個数ぶん「掘る回数ルーレット」が回せて、1回ごとに 1〜5 回追加で掘れます。「${d.prize}」や ${d.couponYen}円引きクーポンがかくれています。` }),
+      h("p", { class: "small muted", text: `みんなで同じ地面を掘ります。1日1回、好きなマスを掘れます。グミを受け取ると、受け取った個数ぶん「掘る回数ルーレット」が回せて、1回ごとに 1〜3 回追加で掘れます（友だち招待のルーレットは 1〜5 回）。「${d.prize}」や ${d.couponYen}円引きクーポンがかくれています。` }),
       h("div", { class: "dig-stats" }, h("span", { class: "players", text: `参加 ${d.players ?? 0}人` }), h("span", { text: `残りのグミ ${d.gummyLeft}個` }), h("span", { text: `残りのクーポン ${d.couponLeft}枚` }),
         S.coupons ? h("span", { text: `あなたのクーポン ${S.coupons.count}枚` }) : null,
         me && me.extra > 0 ? h("span", { text: `追加で掘れる ${me.extra}回` }) : null),
       status,
-      me && me.spins > 0 ? h("button", { type: "button", class: "btn go", style: "background:linear-gradient(120deg,#FF4F99,#9B5CF0);color:#fff", onclick: openInviteRoulette }, `掘る回数ルーレットを回す（${me.spins}回）`) : null,
+      ...digSpinButtons(me),
       field,
       can && S.digSel >= 0 ? h("div", { class: "dig-act" }, h("span", { text: `${Math.floor(S.digSel / d.cols) + 1}行目・${S.digSel % d.cols + 1}列目` }),
         h("button", { type: "button", class: "btn", id: "dig-go", onclick: startDig }, "ここを掘る！")) : null,
@@ -1657,12 +1657,25 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       h("div", { class: "code-row" }, h("code", { text: me.code }), h("button", { type: "button", class: "btn sm", onclick: copy }, "コピー")),
       st ? h("p", { class: "small muted", text: `あなたが招待されたとき：${st}` }) : null);
   }
-  function openInviteRoulette() {
-    const wheel = h("div", { class: "wheel" }, [1, 2, 3, 4, 5].map((n, i) => h("span", { style: `--a:${i * 72 + 36}deg`, text: String(n) })));
+  // 掘る回数ルーレットのボタン（グミ購入：1〜3回 / 友だち招待：1〜5回）
+  function digSpinButtons(me) {
+    if (!me || !(me.spins > 0)) return [];
+    const buy = me.buySpins ?? 0, inv = me.inviteSpins ?? (me.spins - buy);
+    const st = "background:linear-gradient(120deg,#FF4F99,#9B5CF0);color:#fff";
+    return [
+      buy > 0 ? h("button", { type: "button", class: "btn go", style: st, onclick: () => openInviteRoulette("buy") }, `🍬 グミ購入のルーレット（1〜3回）を回す ×${buy}`) : null,
+      inv > 0 ? h("button", { type: "button", class: "btn go", style: st, onclick: () => openInviteRoulette("invite") }, `👫 招待のルーレット（1〜5回）を回す ×${inv}`) : null,
+    ];
+  }
+  const WHEEL_COLORS = ["#FF7EB6", "#FFD23F", "#7FD8FF", "#8CF5C8", "#C58BFF"];
+  function openInviteRoulette(kind) {
+    const max = kind === "buy" ? 3 : 5, seg = 360 / max;
+    const wheel = h("div", { class: "wheel", style: `background:conic-gradient(${WHEEL_COLORS.slice(0, max).map((c, i) => `${c} ${i * seg}deg ${(i + 1) * seg}deg`).join(",")})` },
+      Array.from({ length: max }, (_, i) => h("span", { style: `--a:${i * seg + seg / 2}deg`, text: String(i + 1) })));
     const result = h("div", { class: "asec", style: "gap:8px;min-height:84px;align-items:center;justify-content:center", "aria-live": "polite" }, h("p", { class: "small muted", text: "回しています…" }));
     const closeBtn = h("button", { type: "button", class: "btn ghost", disabled: true, onclick: () => { m.remove(); renderDig(); renderNav(); } }, "とじる");
     const m = h("div", { class: "evmodal", role: "dialog", "aria-modal": "true" }, h("div", { class: "evcard" },
-      h("h2", { text: "掘る回数ルーレット" }), h("p", { class: "small muted", text: "出た数だけ、追加で掘れる回数がふえます" }),
+      h("h2", { text: kind === "buy" ? "グミ購入のルーレット" : "招待のルーレット" }), h("p", { class: "small muted", text: `出た数（1〜${max}）だけ、追加で掘れる回数がふえます` }),
       h("div", { class: "wheelbox" }, h("div", { class: "pin" }), wheel, h("div", { class: "hub", text: "SPIN" })),
       result, h("div", { class: "btns" }, closeBtn)));
     document.body.append(m);
@@ -1671,12 +1684,13 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       await new Promise((r) => setTimeout(r, 400));
       wheel.style.transition = "transform 1.2s linear"; wheel.style.transform = "rotate(720deg)";
       for (let i = 0; i < 6; i++) tone(900, i * 0.2, 0.03, "square", 0.06);
-      let d; try { d = await api("POST", { action: "digInviteSpin" }); } catch (_) { d = null; }
+      let d; try { d = await api("POST", { action: "digInviteSpin", kind }); } catch (_) { d = null; }
       if (!d || !d.ok) { wheel.style.transition = ""; wheel.style.transform = ""; if (d && d.dig) S.dig = d.dig; result.replaceChildren(h("p", { text: !d ? "通信を確認して、あとでもう一度ためしてね。" : "回せませんでした。" })); closeBtn.disabled = false; return; }
-      const target = 720 + 360 * 4 + (360 - ((d.gain - 1) * 72 + 36)) + (Math.random() * 40 - 20);
+      const sg = 360 / (d.max || max); // サーバーの答えに合わせる
+      const target = 720 + 360 * 4 + (360 - ((d.gain - 1) * sg + sg / 2)) + (Math.random() * sg * 0.5 - sg * 0.25);
       wheel.style.transition = "transform 3.6s cubic-bezier(.15,.85,.25,1)"; wheel.style.transform = `rotate(${target}deg)`;
       await new Promise((r) => setTimeout(r, 3700));
-      S.dig = d.dig; SND.fanfare(d.gain >= 4 ? "SR" : "R");
+      S.dig = d.dig; SND.fanfare(d.gain >= (d.max || max) ? "SR" : "R");
       result.replaceChildren(h("div", { class: "gain", text: `+${d.gain}回 掘れる！` }), h("p", { text: `追加で掘れる回数：あと ${d.dig.me.extra} 回` }));
       closeBtn.disabled = false;
     })();
