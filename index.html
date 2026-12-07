@@ -494,7 +494,9 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
 .gc-lineup { display: flex; flex-direction: column; gap: 6px; }
 .gc-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 14px; background: var(--sunk); }
 .gc-row.out { opacity: .5; }
-.gc-worth { display: block; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .gc-left { color: var(--ink); font-weight: 800; white-space: nowrap; }
+    .gc-total { text-align: center; font-weight: 800; margin: 4px 0 8px; }
+    .gc-worth { display: block; font-size: 12px; font-weight: 700; color: var(--muted); }
 .gc-show { border: 3px solid #2B1340; border-radius: 20px; padding: 12px; background: linear-gradient(135deg, #FFF3C4, #FFD9EC 55%, #E6DAFF); color: #2B1340; box-shadow: 4px 4px 0 #FFC21A; }
 .gc-show-h { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-family: var(--font-display); }
 .gc-show-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -1838,9 +1840,10 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
           } }, `1回まわす（${g.price.toLocaleString("ja-JP")}円）`)) : null,
       g.leftToday != null && g.leftToday > 0 ? h("p", { class: "small muted", style: "text-align:center", text: `今日はあと ${g.leftToday} 回まわせます` }) : null,
       h("h3", { class: "rv-h", text: "ガチャの中身" }),
+      items.some((it) => it.left != null) ? h("p", { class: "gc-total", text: `ガチャの残り：ぜんぶで ${items.reduce((n, it) => n + (it.left || 0), 0)}個` }) : null,
       h("div", { class: "gc-lineup" }, items.map((it) => h("div", { class: "gc-row" + (it.soldOut ? " out" : "") },
         h("span", { class: "rar " + it.rarity, text: it.rarity }), h("span", { class: "nm" }, it.name, gcKindTag(it), it.price && it.rarity !== "SSR" ? h("small", { class: "gc-worth", text: `${it.price.toLocaleString("ja-JP")}円相当` }) : null),
-        it.soldOut ? h("span", { class: "pr", text: "なくなりました" }) : h("span")))),
+        it.soldOut ? h("span", { class: "pr", text: "なくなりました" }) : it.left != null ? h("span", { class: "pr gc-left", text: `のこり ${it.left}個` }) : h("span")))),
       h("p", { class: "small muted", text: "なくなった中身は出ません。" }));
   }
 
