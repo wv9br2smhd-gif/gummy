@@ -2707,7 +2707,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         isNew ? null : h("span", { class: "small muted", text: `売れた ${p.reserved}個（渡した ${p.picked}）` })),
       h("label", { class: "f" }, "商品名", h("input", { type: "text", maxlength: "30", value: d.name, placeholder: "例：ぶどうグミ", oninput: set("name") })),
       h("div", { class: "pe-3" },
-        h("label", { class: "f" }, "値段", h("input", { type: "number", inputmode: "numeric", min: "0", step: "10", value: String(d.price), oninput: (e) => { set("price")(e); preview(); } })),
+        h("label", { class: "f" }, "値段", h("input", { type: "number", inputmode: "numeric", min: "0", step: "1", value: String(d.price), oninput: (e) => { set("price")(e); preview(); } })),
         h("label", { class: "f" }, "仕入れ値(1個)", costIn),
         h("label", { class: "f" }, "在庫（残り）", h("div", { class: "stock" },
           h("button", { type: "button", "aria-label": "1つ減らす", onclick: bump(-1) }, "−"), stockIn,
@@ -3124,7 +3124,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         h("h3", { text: "ガチャの設定" }),
         h("label", { class: "f" }, "ガチャの名前", inp({ type: "text", maxlength: "30", value: d.gachaName, oninput: set("gachaName") })),
         h("div", { style: "display:grid;grid-template-columns:1fr 1fr;gap:10px" },
-          h("label", { class: "f" }, "1回の値段（円）", inp({ type: "number", inputmode: "numeric", min: "0", step: "10", value: String(d.gachaPrice), oninput: set("gachaPrice") })),
+          h("label", { class: "f" }, "1回の値段（円）", inp({ type: "number", inputmode: "numeric", min: "0", step: "1", value: String(d.gachaPrice), oninput: set("gachaPrice") })),
           h("label", { class: "f" }, "1人1日の回数（0は制限なし）", inp({ type: "number", inputmode: "numeric", min: "0", value: String(d.gachaPerDay), oninput: set("gachaPerDay") }))),
         h("div", { class: "btns", style: "justify-content:flex-end" }, h("button", { type: "submit", class: "btn sm" }, "保存"))),
       h("div", { class: "row2" }, h("h3", { text: "中身" }),
@@ -3153,7 +3153,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
             ksel.value = dd.kind || "gummy";
             return h("div", { style: `display:grid;grid-template-columns:${dd.kind === "coupon" ? "2fr 1fr" : "1fr"};gap:8px` },
               h("label", { class: "f" }, "種類", ksel),
-              dd.kind === "coupon" ? h("label", { class: "f" }, "値引き（円）", inp({ type: "number", inputmode: "numeric", min: "1", step: "10", value: String(dd.yen || 100), oninput: (e) => { dd.yen = e.target.value; touch(); } })) : null);
+              dd.kind === "coupon" ? h("label", { class: "f" }, "値引き（円）", inp({ type: "number", inputmode: "numeric", min: "1", step: "1", value: String(dd.yen || 100), oninput: (e) => { dd.yen = e.target.value; touch(); } })) : null);
           })(),
           (dd.kind || "gummy") === "gummy" ? (() => {
             const out = isNew ? 0 : it.out;
@@ -3165,7 +3165,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
             upd();
             return h("div", { style: "display:flex;flex-direction:column;gap:6px" },
               h("div", { style: "display:grid;grid-template-columns:1fr 1fr;gap:8px" },
-                h("label", { class: "f" }, "値段（◯円相当）", inp({ type: "number", inputmode: "numeric", min: "0", step: "10", value: String(dd.price || 0), oninput: (e) => { dd.price = e.target.value; touch(); upd(); } })),
+                h("label", { class: "f" }, "値段（◯円相当）", inp({ type: "number", inputmode: "numeric", min: "0", step: "1", value: String(dd.price || 0), oninput: (e) => { dd.price = e.target.value; touch(); upd(); } })),
                 h("label", { class: "f" }, "仕入れ値（1個）", inp({ type: "number", inputmode: "decimal", min: "0", step: "0.01", value: String(dd.cost || 0), oninput: (e) => { dd.cost = e.target.value; touch(); upd(); } }))),
               info,
               ...(() => {
@@ -3352,7 +3352,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         h("div", { style: "display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px" },
           h("label", { class: "f" }, "グミの数", inp({ type: "number", inputmode: "numeric", min: "0", max: "250", value: String(d.digGummy), oninput: set("digGummy") })),
           h("label", { class: "f" }, "クーポンの数", inp({ type: "number", inputmode: "numeric", min: "0", max: "250", value: String(d.digCoupon), oninput: set("digCoupon") })),
-          h("label", { class: "f" }, "値引き（円）", inp({ type: "number", inputmode: "numeric", min: "1", step: "10", value: String(d.digCouponYen), oninput: set("digCouponYen") }))),
+          h("label", { class: "f" }, "値引き（円）", inp({ type: "number", inputmode: "numeric", min: "1", step: "1", value: String(d.digCouponYen), oninput: set("digCouponYen") }))),
         h("label", { class: "f" }, "招待でルーレットがもらえる上限（1人あたり何人まで。0は招待なし）", inp({ type: "number", inputmode: "numeric", min: "0", value: String(d.inviteCap), oninput: set("inviteCap") })),
         h("p", { class: "small muted", text: "グミやクーポンの数を変えると、まだ掘っていないマスにお宝を置き直します（見つかった分はそのまま）。地面は全部で250マスです。" }),
         h("div", { class: "btns", style: "justify-content:flex-end" }, h("button", { type: "submit", class: "btn sm" }, "保存"))),
