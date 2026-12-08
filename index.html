@@ -243,6 +243,14 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
 .pv-row b.plus { color: #138A3E; }
 .pv-note { font-size: 12px; color: var(--muted); padding-top: 4px; }
 .pv-note.warn { background: #FFF5D6; color: #7A5A00; border-radius: 12px; padding: 8px 10px; }
+.pb-tool .pb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+.pb-tool .pb-grid .f, .pb-tool .pb-grid input, .pb-tool .pb-grid select { min-width: 0; }
+.pb-tool input, .pb-tool select { font: 700 16px var(--font-body); padding: 8px; border: 2px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); width: 100%; }
+.pb-card .pb-top { display: flex; align-items: center; gap: 8px; }
+.pb-card .pb-top input[type="text"] { flex: 1; min-width: 0; font-weight: 800; }
+.pb-card .pb-check { width: 22px; height: 22px; flex: none; accent-color: var(--pink, #FF4F99); }
+.pb-card.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.pb-card.pb-dirty { box-shadow: inset 4px 0 0 #FF8A00; }
 .pe .pe-3 { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px; }
 .pe .pe-3 .f, .pe .pe-2 .f { min-width: 0; }
 .pe .pe-3 input { min-width: 0; }
@@ -2668,18 +2676,123 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   }
   function renderProducts() {
     const box = $("ad-plist"); box.replaceChildren();
+    if (A.pBulk) { renderProductBulk(box); return; }
     box.append(moneyPanel());
     const nOn = A.data.products.filter((p) => p.active).length, nOff = A.data.products.length - nOn;
     box.append(h("div", { class: "row2" },
       h("div", { class: "chips", style: "margin:0" },
         [["on", `出品中（${nOn}）`], ["off", `停止中（${nOff}）`]].map(([f, label]) => h("button", { type: "button", "aria-pressed": String(A.pf === f), onclick: () => { A.pf = f; renderProducts(); } }, label))),
-      h("button", { type: "button", class: "btn sm", onclick: () => { A.drafts.__new = { id: "__new", name: "", desc: "", price: 100, cost: 0, stock: 0, color: "soda", active: true, image: "" }; A.editing = "__new"; A.pf = "on"; renderProducts(); } }, "＋ 商品を追加")));
+      h("div", { class: "btns" },
+        A.data.products.length ? h("button", { type: "button", class: "btn ghost sm", id: "pb-open", onclick: () => { A.pBulk = true; A.pb = {}; A.pbSel = new Set(); A.pbAll = {}; A.editing = null; A.drafts = {}; renderProducts(); } }, "まとめて編集") : null,
+        h("button", { type: "button", class: "btn sm", onclick: () => { A.drafts.__new = { id: "__new", name: "", desc: "", price: 100, cost: 0, stock: 0, color: "soda", active: true, image: "" }; A.editing = "__new"; A.pf = "on"; renderProducts(); } }, "＋ 商品を追加"))));
     const list = A.data.products.filter((p) => (A.pf === "off" ? !p.active : p.active));
     if (A.drafts.__new && A.pf !== "off") list.unshift({ id: "__new", name: "", desc: "", price: 100, cost: 0, stock: 0, color: "soda", active: true, image: "", reserved: 0, picked: 0, left: 0 });
     if (!list.length) { box.append(h("div", { class: "empty", text: A.pf === "off" ? "停止中の商品はありません。" : "出品中の商品がありません。「＋ 商品を追加」から追加するか、「停止中」から出してください。" })); return; }
     const sd = salesDetail();
     for (const p of list) box.append(A.editing === p.id || A.drafts[p.id] ? productEdit(p, sd) : productView(p, sd));
   }
+  // ---- まとめて編集（全部の商品の全部の項目を、1つの画面で変えて、まとめて保存） ----
+  const PB_KEYS = ["name", "price", "cost", "leftIn", "color", "active", "desc", "image"];
+  const pbBase = (p) => ({ name: p.name, price: p.price, cost: p.cost || 0, leftIn: Math.max(0, p.left), color: p.color in COLORS ? p.color : "strawberry", active: !!p.active, desc: p.desc || "", image: p.image || "" });
+  const pbGet = (p) => A.pb[p.id] || pbBase(p);
+  const pbDirty = (p) => { const d = A.pb[p.id]; if (!d) return false; const b = pbBase(p); return PB_KEYS.some((k) => String(d[k]) !== String(b[k])); };
+  function renderProductBulk(box) {
+    const ps = A.data.products;
+    const all = A.pbAll;
+    const field = (k, label, type, extra) => h("label", { class: "f" }, label, h("input", { type, inputmode: type === "number" ? (k === "cost" ? "decimal" : "numeric") : null, min: type === "number" ? "0" : null, step: type === "number" ? (k === "cost" ? "any" : "1") : null,
+      value: all[k] ?? "", placeholder: extra || "変えない", oninput: (e) => { all[k] = e.target.value; } }));
+    const colorAll = h("select", { "aria-label": "色", onchange: (e) => { all.color = e.target.value; } }, h("option", { value: "", text: "変えない" }), Object.entries(COLOR_NAMES).map(([k, l]) => h("option", { value: k, text: l })));
+    colorAll.value = all.color || "";
+    const showAll = h("select", { "aria-label": "サイトに出す", onchange: (e) => { all.active = e.target.value; } }, [["", "変えない"], ["on", "出す"], ["off", "止める"]].map(([v, l]) => h("option", { value: v, text: l })));
+    showAll.value = all.active || "";
+    const nSel = A.pbSel.size;
+    const apply = () => {
+      if (!nSel) { toast("先に商品にチェックを入れてください。", true); return; }
+      const num = (v, dec) => (v === "" || v == null ? null : Math.max(0, dec ? Math.round((Number(v) || 0) * 100) / 100 : Math.floor(Number(v) || 0)));
+      const pr = num(all.price), co = num(all.cost, true), lf = num(all.left), add = all.add === "" || all.add == null ? null : Math.floor(Number(all.add) || 0);
+      if (pr == null && co == null && lf == null && add == null && !all.color && !all.active && !(all.desc || "").trim()) { toast("変えたい項目に入れてください。", true); return; }
+      for (const p of ps) {
+        if (!A.pbSel.has(p.id)) continue;
+        const d = { ...pbGet(p) };
+        if (pr != null) d.price = pr;
+        if (co != null) d.cost = co;
+        if (lf != null) d.leftIn = lf;
+        if (add != null) d.leftIn = Math.max(0, (Number(d.leftIn) || 0) + add);
+        if (all.color) d.color = all.color;
+        if (all.active) d.active = all.active === "on";
+        if ((all.desc || "").trim()) d.desc = all.desc.trim().slice(0, 60);
+        A.pb[p.id] = d;
+      }
+      toast(`${nSel}つの商品に入れました。「まとめて保存」で保存します。`);
+      A.pbAll = {}; renderProducts();
+    };
+    box.append(h("div", { class: "row2" },
+      h("strong", { style: "font-family:var(--font-display);font-size:17px", text: "まとめて編集" }),
+      h("button", { type: "button", class: "btn ghost sm", onclick: () => { A.pBulk = false; A.pb = {}; renderProducts(); } }, "ふつうの表示にもどる")));
+    box.append(h("details", { class: "panel bagcalc pb-tool", open: A.pbToolOpen ?? true, ontoggle: (e) => { A.pbToolOpen = e.target.open; } },
+      h("summary", { text: "チェックした商品に、同じ値をまとめて入れる" }),
+      h("p", { class: "small muted", text: "下の商品にチェックを入れて、変えたい項目だけ入れてください。空の項目は変えません。入れたあと「まとめて保存」を押すと保存されます。" }),
+      h("div", { class: "pb-grid" },
+        field("price", "値段", "number"),
+        field("cost", "仕入れ値(1個)", "number"),
+        field("left", "在庫（残り）を", "number", "変えない"),
+        field("add", "在庫を増やす（−で減らす）", "number", "例：10"),
+        h("label", { class: "f" }, "色", colorAll),
+        h("label", { class: "f" }, "サイトに", showAll)),
+      field("desc", "説明", "text"),
+      h("div", { class: "btns", style: "justify-content:space-between" },
+        h("div", { class: "btns" },
+          h("button", { type: "button", class: "btn ghost sm", onclick: () => { ps.forEach((p) => A.pbSel.add(p.id)); renderProducts(); } }, "全部チェック"),
+          nSel ? h("button", { type: "button", class: "btn ghost sm", onclick: () => { A.pbSel.clear(); renderProducts(); } }, "チェックを外す") : null),
+        h("button", { type: "button", class: "btn sm", id: "pb-apply", onclick: apply }, nSel ? `チェックした${nSel}つに入れる` : "チェックした商品に入れる"))));
+    const bar = h("div", { class: "selbar", id: "pb-savebar", hidden: true });
+    const updBar = () => {
+      const dirty = ps.filter(pbDirty);
+      bar.hidden = !dirty.length;
+      if (!dirty.length) { bar.replaceChildren(); return; }
+      bar.replaceChildren(
+        h("strong", { text: `変えた商品 ${dirty.length}つ` }),
+        h("div", { class: "btns" },
+          h("button", { type: "button", class: "btn ghost", onclick: () => { A.pb = {}; renderProducts(); } }, "変更をやめる"),
+          h("button", { type: "button", class: "btn", id: "pb-save", onclick: async () => {
+            const products = dirty.map((p) => { const d = A.pb[p.id]; return { ...d, id: p.id, stockLeft: d.leftIn, leftAtLoad: Math.max(0, p.left) }; });
+            const r = await adminCall("adminSaveProducts", { products });
+            if (r && r.ok && r.error !== "rejected") { A.pb = {}; renderAdmin(); }
+          } }, "まとめて保存")));
+    };
+    for (const p of ps) {
+      const d0 = pbGet(p);
+      const card = h("div", { class: "pcard pe pb-card" + (d0.active ? "" : " off") + (pbDirty(p) ? " pb-dirty" : "") + (A.pbSel.has(p.id) ? " sel" : "") });
+      const edit = (k, conv) => (e) => {
+        const d = A.pb[p.id] || (A.pb[p.id] = { ...pbBase(p) });
+        d[k] = conv ? conv(e.target) : e.target.value;
+        card.classList.toggle("pb-dirty", pbDirty(p)); card.classList.toggle("off", !d.active); updBar();
+      };
+      const n = (t) => Math.max(0, Math.floor(Number(t.value) || 0));
+      const colorSel = h("select", { "aria-label": "色", onchange: edit("color") }, Object.entries(COLOR_NAMES).map(([k, l]) => h("option", { value: k, text: l })));
+      colorSel.value = d0.color;
+      card.append(
+        h("div", { class: "pb-top" },
+          h("input", { type: "checkbox", class: "pb-check", checked: A.pbSel.has(p.id), "aria-label": `${p.name} をえらぶ`, onchange: (e) => { if (e.target.checked) A.pbSel.add(p.id); else A.pbSel.delete(p.id); renderProducts(); } }),
+          h("input", { type: "text", maxlength: "30", value: d0.name, "aria-label": "商品名", oninput: edit("name") }),
+          h("span", { class: "small muted", style: "white-space:nowrap", text: `売れた${p.reserved}個` })),
+        h("div", { class: "pe-3" },
+          h("label", { class: "f" }, "値段", h("input", { type: "number", inputmode: "numeric", min: "0", step: "1", value: String(d0.price), oninput: edit("price", n) })),
+          h("label", { class: "f" }, "仕入れ値(1個)", h("input", { type: "number", inputmode: "decimal", min: "0", step: "any", value: String(d0.cost), oninput: edit("cost", (t) => Math.max(0, Number(t.value) || 0)) })),
+          h("label", { class: "f" }, "在庫（残り）", h("input", { type: "number", inputmode: "numeric", min: "0", step: "1", value: String(d0.leftIn), oninput: edit("leftIn", n) }))),
+        h("div", { class: "pe-2" },
+          h("label", { class: "f" }, "色", colorSel),
+          h("label", { class: "sw" }, h("input", { type: "checkbox", checked: d0.active, onchange: edit("active", (t) => t.checked) }), "サイトに出す")),
+        h("details", { class: "bagcalc" }, h("summary", { text: "説明・画像" }),
+          h("div", { class: "asec", style: "gap:8px;margin-top:8px" },
+            h("label", { class: "f" }, "説明", h("input", { type: "text", maxlength: "60", value: d0.desc, oninput: edit("desc") })),
+            h("label", { class: "f" }, "画像のリンク", h("input", { type: "text", maxlength: "500", value: d0.image, placeholder: "Googleドライブの共有リンクなど", oninput: edit("image") })))));
+      box.append(card);
+    }
+    box.append(bar);
+    updBar();
+  }
+
   // 編集（「編集」を押した商品だけ）
   function productEdit(p, sd) {
     const soldYen = sd && sd.byId[p.id] ? sd.byId[p.id].yen : 0; // これまでの売り上げ（予約したときの値段）
