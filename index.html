@@ -1641,7 +1641,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     put(box,
       h("div", { class: "dig-head" }, h("h2", { text: d.name }), h("span", { class: "gc-price", text: `${d.dug} / ${d.total} 掘った` })),
       h("div", { class: "dig-meter", "aria-hidden": "true" }, h("i", { style: `width:${(d.dug / d.total) * 100}%` })),
-      h("p", { class: "small muted", text: `みんなで同じ地面を掘ります。1日1回、好きなマスを掘れます。グミを受け取ると、受け取った個数ぶん「掘る回数ルーレット」が回せて、1回ごとに 1〜3 回追加で掘れます（友だち招待のルーレットは 1〜5 回）。「${d.prize}」や ${d.couponYen}円引きクーポンがかくれています。` }),
+      h("p", { class: "small muted", text: `みんなで同じ地面を掘ります。1日1回、好きなマスを掘れます。グミを受け取ると、受け取った個数ぶん「掘る回数ルーレット」が回せて、1回ごとに ${rangeText("buy")} 回追加で掘れます（友だち招待のルーレットは ${rangeText("invite")} 回）。「${d.prize}」や ${d.couponYen}円引きクーポンがかくれています。` }),
       h("div", { class: "dig-stats" }, h("span", { class: "players", text: `参加 ${d.players ?? 0}人` }), h("span", { text: `残りのグミ ${d.gummyLeft}個` }), h("span", { text: `残りのクーポン ${d.couponLeft}枚` }),
         S.coupons ? h("span", { text: `あなたのクーポン ${S.coupons.count}枚` }) : null,
         me && me.extra > 0 ? h("span", { text: `追加で掘れる ${me.extra}回` }) : null),
@@ -1655,7 +1655,10 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       inviteBox(me),
       h("p", { class: "small muted", text: "グミが当たると予約に入り、受け取りのときにもらえます（0円）。クーポンは、次の予約で1枚使えます。" + NAME_RULE + DIG_RULE }));
   }
-  // 招待コード：友だちが参加して運営が確認すると、2 人ともルーレットで 1〜5 回追加で掘れる
+  // 掘る回数ルーレットの 最小〜最大（管理画面で変えられる。古いサーバーなら 1〜3 / 1〜5）
+  const digRange = (kind) => { const r = S.dig && S.dig.spin && S.dig.spin[kind]; return r ? r : kind === "buy" ? { min: 1, max: 3 } : { min: 1, max: 5 }; };
+  const rangeText = (kind) => { const r = digRange(kind); return r.min === r.max ? `${r.min}` : `${r.min}〜${r.max}`; };
+  // 招待コード：友だちが参加して運営が確認すると、2 人ともルーレットで追加で掘れる
   function inviteBox(me) {
     if (!me || !me.joined || !me.inviteCap) return null;
     const copy = () => {
@@ -1666,7 +1669,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     const st = { pending: "運営が確認しています", approved: "承認されました", rejected: "招待は認められませんでした", cap: "招待した人が上限に達していたので、ルーレットはありません" }[me.invited];
     return h("div", { class: "invite" },
       h("div", { class: "row2" }, h("strong", { text: "友だちを招待しよう" }), h("span", { class: "small muted", text: `承認 ${me.invites.approved} / ${me.inviteCap}人` + (me.invites.pending ? `・確認中 ${me.invites.pending}人` : "") })),
-      h("p", { class: "small", text: `はじめて参加する友だちに、参加するときにこのコードを入れてもらってね。運営が確認したら、2人ともルーレットで 1〜5 回追加で掘れるよ（1人 ${me.inviteCap} 人まで）。` }),
+      h("p", { class: "small", text: `はじめて参加する友だちに、参加するときにこのコードを入れてもらってね。運営が確認したら、2人ともルーレットで ${rangeText("invite")} 回追加で掘れるよ（1人 ${me.inviteCap} 人まで）。` }),
       h("div", { class: "code-row" }, h("code", { text: me.code }), h("button", { type: "button", class: "btn sm", onclick: copy }, "コピー")),
       st ? h("p", { class: "small muted", text: `あなたが招待されたとき：${st}` }) : null);
   }
@@ -1676,19 +1679,21 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     const buy = me.buySpins ?? 0, inv = me.inviteSpins ?? (me.spins - buy);
     const st = "background:linear-gradient(120deg,#FF4F99,#9B5CF0);color:#fff";
     return [
-      buy > 0 ? h("button", { type: "button", class: "btn go", style: st, onclick: () => openInviteRoulette("buy") }, `🍬 グミ購入のルーレット（1〜3回）を回す ×${buy}`) : null,
-      inv > 0 ? h("button", { type: "button", class: "btn go", style: st, onclick: () => openInviteRoulette("invite") }, `👫 招待のルーレット（1〜5回）を回す ×${inv}`) : null,
+      buy > 0 ? h("button", { type: "button", class: "btn go", style: st, onclick: () => openInviteRoulette("buy") }, `🍬 グミ購入のルーレット（${rangeText("buy")}回）を回す ×${buy}`) : null,
+      inv > 0 ? h("button", { type: "button", class: "btn go", style: st, onclick: () => openInviteRoulette("invite") }, `👫 招待のルーレット（${rangeText("invite")}回）を回す ×${inv}`) : null,
     ];
   }
   const WHEEL_COLORS = ["#FF7EB6", "#FFD23F", "#7FD8FF", "#8CF5C8", "#C58BFF"];
   function openInviteRoulette(kind) {
-    const max = kind === "buy" ? 3 : 5, seg = 360 / max;
-    const wheel = h("div", { class: "wheel", style: `background:conic-gradient(${WHEEL_COLORS.slice(0, max).map((c, i) => `${c} ${i * seg}deg ${(i + 1) * seg}deg`).join(",")})` },
-      Array.from({ length: max }, (_, i) => h("span", { style: `--a:${i * seg + seg / 2}deg`, text: String(i + 1) })));
+    const { min, max } = digRange(kind), n = max - min + 1;
+    // 数が1つだけのときも、ルーレットらしく見えるように 2 マス以上にする
+    const segs = n === 1 ? [min, min] : Array.from({ length: n }, (_, i) => min + i), seg = 360 / segs.length;
+    const wheel = h("div", { class: "wheel", style: `background:conic-gradient(${segs.map((_, i) => `${WHEEL_COLORS[i % WHEEL_COLORS.length]} ${i * seg}deg ${(i + 1) * seg}deg`).join(",")})` },
+      segs.map((v, i) => h("span", { style: `--a:${i * seg + seg / 2}deg` + (segs.length > 8 ? ";font-size:14px" : ""), text: String(v) })));
     const result = h("div", { class: "asec", style: "gap:8px;min-height:84px;align-items:center;justify-content:center", "aria-live": "polite" }, h("p", { class: "small muted", text: "回しています…" }));
     const closeBtn = h("button", { type: "button", class: "btn ghost", disabled: true, onclick: () => { m.remove(); renderDig(); renderNav(); } }, "とじる");
     const m = h("div", { class: "evmodal", role: "dialog", "aria-modal": "true" }, h("div", { class: "evcard" },
-      h("h2", { text: kind === "buy" ? "グミ購入のルーレット" : "招待のルーレット" }), h("p", { class: "small muted", text: `出た数（1〜${max}）だけ、追加で掘れる回数がふえます` }),
+      h("h2", { text: kind === "buy" ? "グミ購入のルーレット" : "招待のルーレット" }), h("p", { class: "small muted", text: `出た数（${rangeText(kind)}）だけ、追加で掘れる回数がふえます` }),
       h("div", { class: "wheelbox" }, h("div", { class: "pin" }), wheel, h("div", { class: "hub", text: "SPIN" })),
       result, h("div", { class: "btns" }, closeBtn)));
     document.body.append(m);
@@ -1699,11 +1704,12 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       for (let i = 0; i < 6; i++) tone(900, i * 0.2, 0.03, "square", 0.06);
       let d; try { d = await api("POST", { action: "digInviteSpin", kind }); } catch (_) { d = null; }
       if (!d || !d.ok) { wheel.style.transition = ""; wheel.style.transform = ""; if (d && d.dig) S.dig = d.dig; result.replaceChildren(h("p", { text: !d ? "通信を確認して、あとでもう一度ためしてね。" : "回せませんでした。" })); closeBtn.disabled = false; return; }
-      const sg = 360 / (d.max || max); // サーバーの答えに合わせる
-      const target = 720 + 360 * 4 + (360 - ((d.gain - 1) * sg + sg / 2)) + (Math.random() * sg * 0.5 - sg * 0.25);
+      // 止まるマスは、サーバーの答え（gain）のマス
+      const idx = Math.max(0, segs.indexOf(d.gain));
+      const target = 720 + 360 * 4 + (360 - (idx * seg + seg / 2)) + (Math.random() * seg * 0.5 - seg * 0.25);
       wheel.style.transition = "transform 3.6s cubic-bezier(.15,.85,.25,1)"; wheel.style.transform = `rotate(${target}deg)`;
       await new Promise((r) => setTimeout(r, 3700));
-      S.dig = d.dig; SND.fanfare(d.gain >= (d.max || max) ? "SR" : "R");
+      S.dig = d.dig; SND.fanfare(d.gain >= (d.max || max) && n > 1 ? "SR" : "R");
       result.replaceChildren(h("div", { class: "gain", text: `+${d.gain}回 掘れる！` }), h("p", { text: `追加で掘れる回数：あと ${d.dig.me.extra} 回` }));
       closeBtn.disabled = false;
     })();
@@ -3481,13 +3487,15 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     const box = $("ad-dig");
     const g = A.data.dig;
     if (!g) { put(box, h("div", { class: "empty", text: "Apps Script を新しいまとめ版に貼りかえると使えます。" })); return; }
-    const d = A.dgDraft || (A.dgDraft = { digName: g.name, digPrize: g.prize, digGummy: g.gummy, digCoupon: g.coupon, digCouponYen: g.couponYen, inviteCap: g.inviteCap });
+    const sp = g.spin || { buy: { min: 1, max: 3 }, invite: { min: 1, max: 5 } };
+    const d = A.dgDraft || (A.dgDraft = { digName: g.name, digPrize: g.prize, digGummy: g.gummy, digCoupon: g.coupon, digCouponYen: g.couponYen, inviteCap: g.inviteCap,
+      digBuyMin: sp.buy.min, digBuyMax: sp.buy.max, digInviteMin: sp.invite.min, digInviteMax: sp.invite.max });
     const inv = g.invites || [];
     const pend = inv.filter((x) => x.status === "pending" || x.status === "cap");
     const stLabel = { pending: ["warn", "確認待ち"], cap: ["warn", "上限"], approved: ["ok", "承認"], rejected: ["bad", "却下"] };
     const inviteList = h("div", { class: "asec", style: "gap:10px" },
       h("h3", { text: `招待（確認待ち ${pend.length}件）` }),
-      h("p", { class: "small muted", text: "招待コードで参加した人です。知らない本名や、同じ人が何回も参加していそうなものは「却下」してください。「承認」すると、2人ともルーレットを1回回せます（1〜5回追加で掘れる）。" }),
+      h("p", { class: "small muted", text: `招待コードで参加した人です。知らない本名や、同じ人が何回も参加していそうなものは「却下」してください。「承認」すると、2人ともルーレットを1回回せます（${sp.invite.min}〜${sp.invite.max}回追加で掘れる）。` }),
       inv.length ? inv.map((x) => h("div", { class: "ocard" + (x.status === "pending" || x.status === "cap" ? "" : " done") },
         h("div", { class: "row2" }, h("strong", { text: `${x.host.nick} → ${x.guest.nick}` }), h("span", { class: "pill " + stLabel[x.status][0], text: stLabel[x.status][1] })),
         h("div", { class: "small" }, "招待した人の本名：", h("b", { text: x.host.name }), `　承認ずみ ${x.host.approved}人`),
@@ -3518,6 +3526,13 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
           h("label", { class: "f" }, "グミの数", inp({ type: "number", inputmode: "numeric", min: "0", max: "250", value: String(d.digGummy), oninput: set("digGummy") })),
           h("label", { class: "f" }, "クーポンの数", inp({ type: "number", inputmode: "numeric", min: "0", max: "250", value: String(d.digCoupon), oninput: set("digCoupon") })),
           h("label", { class: "f" }, "値引き（円）", inp({ type: "number", inputmode: "numeric", min: "1", step: "1", value: String(d.digCouponYen), oninput: set("digCouponYen") }))),
+        h("strong", { class: "small", text: "掘る回数ルーレットで出る数（1〜12）" }),
+        h("div", { style: "display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px" },
+          h("label", { class: "f" }, "🍬購入 最小", inp({ type: "number", inputmode: "numeric", min: "1", max: "12", step: "1", value: String(d.digBuyMin), oninput: set("digBuyMin") })),
+          h("label", { class: "f" }, "🍬購入 最大", inp({ type: "number", inputmode: "numeric", min: "1", max: "12", step: "1", value: String(d.digBuyMax), oninput: set("digBuyMax") })),
+          h("label", { class: "f" }, "👫招待 最小", inp({ type: "number", inputmode: "numeric", min: "1", max: "12", step: "1", value: String(d.digInviteMin), oninput: set("digInviteMin") })),
+          h("label", { class: "f" }, "👫招待 最大", inp({ type: "number", inputmode: "numeric", min: "1", max: "12", step: "1", value: String(d.digInviteMax), oninput: set("digInviteMax") }))),
+        h("p", { class: "small muted", text: "グミ購入のルーレットは、グミやガチャを受け取ったときにもらえます。最小と最大を同じにすると、いつもその回数になります。" }),
         h("label", { class: "f" }, "招待でルーレットがもらえる上限（1人あたり何人まで。0は招待なし）", inp({ type: "number", inputmode: "numeric", min: "0", value: String(d.inviteCap), oninput: set("inviteCap") })),
         h("p", { class: "small muted", text: "グミやクーポンの数を変えると、まだ掘っていないマスにお宝を置き直します（見つかった分はそのまま）。地面は全部で250マスです。" }),
         h("div", { class: "btns", style: "justify-content:flex-end" }, h("button", { type: "submit", class: "btn sm" }, "保存"))),
