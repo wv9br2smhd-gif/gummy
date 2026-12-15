@@ -244,6 +244,11 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
 .pv-note { font-size: 12px; color: var(--muted); padding-top: 4px; }
 .pv-note.warn { background: #FFF5D6; color: #7A5A00; border-radius: 12px; padding: 8px 10px; }
 .spin-range { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 6px 8px; }
+.pm { display: flex; flex-direction: column; gap: 8px; }
+.pm-gacha { display: flex; flex-direction: column; gap: 8px; border: 2px dashed var(--line); border-radius: 12px; padding: 8px 10px; }
+.pm-gacha[hidden] { display: none; }
+.pm-row { display: flex; gap: 8px; align-items: center; }
+.pm-row input { flex: 1; min-width: 0; }
 .pb-tool .pb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
 .pb-tool .pb-grid .f, .pb-tool .pb-grid input, .pb-tool .pb-grid select { min-width: 0; }
 .pb-tool input, .pb-tool select { font: 700 16px var(--font-body); padding: 8px; border: 2px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); width: 100%; }
@@ -2672,7 +2677,8 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         h("span", { class: "dot", style: `--g:${COLORS[p.color] || COLORS.strawberry}` }),
         h("strong", { class: "pv-name", text: p.name }),
         h("span", { class: "pv-price", text: yenN(p.price) }),
-        p.active ? null : h("span", { class: "pill bad", text: "停止中" }),
+        pMode(p) === "gacha" ? h("span", { class: "pill warn", text: "ガチャ" }) : pMode(p) === "off" ? h("span", { class: "pill bad", text: "出さない" }) : p.left <= 0 ? h("span", { class: "pill bad", text: "売り切れ" }) : null,
+        p.gachaQty > 0 ? h("span", { class: "pill warn", text: `ガチャへ${p.gachaQty}個` }) : null,
         p._pending ? h("span", { class: "pill warn", text: p._new ? "追加前" : "未保存" }) : null,
         h("button", { type: "button", class: "btn ghost sm", onclick: () => { A.editing = p.id; renderProducts(); } }, "編集")),
       h("div", { class: "pv-grid" },
@@ -2692,23 +2698,47 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     if (A.pBulk) { renderProductBulk(box); return; }
     box.append(moneyPanel());
     const all = pbProducts();
-    const nOn = all.filter((p) => p.active).length, nOff = all.length - nOn;
+    // 売り切れた商品は「出さない」に入れて見せる（在庫を入れるとまた「サイトに出す」にもどる）
+    const tab = (p) => (pMode(p) === "gacha" ? "gacha" : pMode(p) === "on" && p.left > 0 ? "on" : "off");
+    if (!["on", "off", "gacha"].includes(A.pf)) A.pf = "on";
+    const cnt = (f) => all.filter((p) => tab(p) === f).length;
     box.append(h("div", { class: "row2" },
       h("div", { class: "chips", style: "margin:0" },
-        [["on", `出品中（${nOn}）`], ["off", `停止中（${nOff}）`]].map(([f, label]) => h("button", { type: "button", "aria-pressed": String(A.pf === f), onclick: () => { A.pf = f; renderProducts(); } }, label))),
+        [["on", `サイトに出す（${cnt("on")}）`], ["off", `出さない（${cnt("off")}）`], ["gacha", `ガチャ（${cnt("gacha")}）`]].map(([f, label]) => h("button", { type: "button", "aria-pressed": String(A.pf === f), onclick: () => { A.pf = f; renderProducts(); } }, label))),
       h("div", { class: "btns" },
         A.data.products.length ? h("button", { type: "button", class: "btn ghost sm", id: "pb-open", onclick: () => { A.pBulk = true; A.pbSel = new Set(); A.pbAll = {}; A.editing = null; A.drafts = {}; renderProducts(); } }, "まとめて編集") : null,
-        h("button", { type: "button", class: "btn sm", onclick: () => { A.drafts.__new = { id: "__new", name: "", desc: "", price: 100, cost: 0, stock: 0, color: "soda", active: true, image: "" }; A.editing = "__new"; A.pf = "on"; renderProducts(); } }, "＋ 商品を追加"))));
-    const list = all.filter((p) => (A.pf === "off" ? !p.active : p.active));
+        h("button", { type: "button", class: "btn sm", onclick: () => { A.drafts.__new = { id: "__new", name: "", desc: "", price: 100, cost: 0, stock: 0, color: "soda", active: true, mode: "on", image: "" }; A.editing = "__new"; A.pf = "on"; renderProducts(); } }, "＋ 商品を追加"))));
+    const list = all.filter((p) => tab(p) === A.pf);
     if (A.drafts.__new && A.pf !== "off") list.unshift({ id: "__new", name: "", desc: "", price: 100, cost: 0, stock: 0, color: "soda", active: true, image: "", reserved: 0, picked: 0, left: 0 });
-    if (!list.length) box.append(h("div", { class: "empty", text: A.pf === "off" ? "停止中の商品はありません。" : "出品中の商品がありません。「＋ 商品を追加」から追加するか、「停止中」から出してください。" }));
+    if (!list.length) box.append(h("div", { class: "empty", text: { off: "出さない商品・売り切れの商品はありません。", gacha: "ガチャに出した商品はありません。商品の「編集」で「ガチャに出す」をえらぶと、ここに入ります。", on: "サイトに出している商品がありません。「＋ 商品を追加」から追加するか、「出さない」から出してください。" }[A.pf] }));
     const sd = salesDetail();
     for (const p of list) box.append(A.editing === p.id || A.drafts[p.id] ? productEdit(p, sd) : productView(p, sd));
     box.append(pbBar());
   }
   // ---- まとめて編集（全部の商品の全部の項目を、1つの画面で変えて、まとめて保存） ----
-  const PB_KEYS = ["name", "price", "cost", "leftIn", "color", "active", "desc", "image"];
-  const pbBase = (p) => ({ name: p.name, price: p.price, cost: p.cost || 0, leftIn: Math.max(0, p.left), color: p.color in COLORS ? p.color : "strawberry", active: !!p.active, desc: p.desc || "", image: p.image || "" });
+  const PB_KEYS = ["name", "price", "cost", "leftIn", "color", "mode", "gachaQty", "desc", "image"];
+  const pMode = (p) => p.mode || (p.active ? "on" : "off");
+  const pbBase = (p) => ({ name: p.name, price: p.price, cost: p.cost || 0, leftIn: Math.max(0, p.left), color: p.color in COLORS ? p.color : "strawberry", mode: pMode(p), active: pMode(p) === "on", gachaQty: 0, gachaRarity: "N", desc: p.desc || "", image: p.image || "" });
+  // サイトに出す / 出さない / ガチャに出す をえらぶ欄（ガチャのときは、入れる個数とレア度も）
+  function modeField(d, onchange, compact) {
+    const qty = h("input", { type: "number", inputmode: "numeric", min: "0", step: "1", value: String(d.gachaQty || 0), "aria-label": "ガチャに入れる個数",
+      oninput: (e) => { d.gachaQty = Math.max(0, Math.min(Number(d.leftIn) || 0, Math.floor(Number(e.target.value) || 0))); onchange(); } });
+    const rar = h("select", { "aria-label": "レア度", onchange: (e) => { d.gachaRarity = e.target.value; onchange(); } }, ["N", "R", "SR", "SSR"].map((r) => h("option", { value: r, text: r })));
+    rar.value = d.gachaRarity || "N";
+    const sub = h("div", { class: "pm-gacha", hidden: d.mode !== "gacha" },
+      h("label", { class: "f" }, `ガチャに入れる個数（残り ${Number(d.leftIn) || 0}個まで）`, h("div", { class: "pm-row" }, qty,
+        h("button", { type: "button", class: "btn ghost sm", onclick: () => { d.gachaQty = Number(d.leftIn) || 0; qty.value = String(d.gachaQty); onchange(); } }, "全部"))),
+      h("label", { class: "f" }, "レア度（新しく入れるとき）", rar),
+      h("p", { class: "small muted", text: "保存すると、この個数を在庫からガチャの中身に移します。同じ名前の中身がもうあれば、その残りに足します。確率はガチャの画面で決めてください。" }));
+    const sel = h("select", { "aria-label": "サイトに出す・出さない・ガチャに出す", onchange: (e) => {
+      d.mode = e.target.value; d.active = d.mode === "on";
+      if (d.mode === "gacha" && !d.gachaQty) { d.gachaQty = Number(d.leftIn) || 0; qty.value = String(d.gachaQty); }
+      if (d.mode !== "gacha") d.gachaQty = 0;
+      sub.hidden = d.mode !== "gacha"; onchange(); } },
+      [["on", "サイトに出す"], ["off", "出さない"], ["gacha", "ガチャに出す"]].map(([v, l]) => h("option", { value: v, text: l })));
+    sel.value = d.mode || "on";
+    return h("div", { class: "pm" }, h("label", { class: "f" }, compact ? "出し方" : "サイトに出す・出さない・ガチャに出す", sel), sub);
+  }
   const pbGet = (p) => A.pb[p.id] || pbBase(p);
   const pbOrig = (id) => A.data.products.find((x) => x.id === id);
   const pbDirty = (p) => { const d = A.pb[p.id]; if (!d) return false; if (d._new) return true; const o = pbOrig(p.id); if (!o) return false; const b = pbBase(o); return PB_KEYS.some((k) => String(d[k]) !== String(b[k])); };
@@ -2717,10 +2747,10 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   function pbProducts() {
     const out = A.data.products.map((p) => {
       const d = A.pb[p.id]; if (!d || !pbDirty(p)) return p;
-      return { ...p, name: d.name, price: Number(d.price) || 0, cost: Number(d.cost) || 0, color: d.color, active: !!d.active, desc: d.desc, image: d.image,
+      return { ...p, name: d.name, price: Number(d.price) || 0, cost: Number(d.cost) || 0, color: d.color, active: d.mode === "on", mode: d.mode, gachaQty: d.gachaQty, desc: d.desc, image: d.image,
         left: Number(d.leftIn) || 0, stock: Math.max(p.reserved, p.stock + (Number(d.leftIn) || 0) - Math.max(0, p.left)), _pending: true };
     });
-    for (const k of Object.keys(A.pb)) { const d = A.pb[k]; if (d && d._new) out.unshift({ id: k, ...d, price: Number(d.price) || 0, cost: Number(d.cost) || 0, left: Number(d.leftIn) || 0, stock: Number(d.leftIn) || 0, reserved: 0, picked: 0, _new: true, _pending: true }); }
+    for (const k of Object.keys(A.pb)) { const d = A.pb[k]; if (d && d._new) out.unshift({ id: k, ...d, active: d.mode === "on", price: Number(d.price) || 0, cost: Number(d.cost) || 0, left: Number(d.leftIn) || 0, stock: Number(d.leftIn) || 0, reserved: 0, picked: 0, _new: true, _pending: true }); }
     return out;
   }
   // 変えた商品をまとめて保存するバー（下にずっと出る）
@@ -2751,7 +2781,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       value: all[k] ?? "", placeholder: extra || "変えない", oninput: (e) => { all[k] = e.target.value; } }));
     const colorAll = h("select", { "aria-label": "色", onchange: (e) => { all.color = e.target.value; } }, h("option", { value: "", text: "変えない" }), Object.entries(COLOR_NAMES).map(([k, l]) => h("option", { value: k, text: l })));
     colorAll.value = all.color || "";
-    const showAll = h("select", { "aria-label": "サイトに出す", onchange: (e) => { all.active = e.target.value; } }, [["", "変えない"], ["on", "出す"], ["off", "止める"]].map(([v, l]) => h("option", { value: v, text: l })));
+    const showAll = h("select", { "aria-label": "サイトに出す", onchange: (e) => { all.active = e.target.value; } }, [["", "変えない"], ["on", "サイトに出す"], ["off", "出さない"], ["gacha", "ガチャに出す（残り全部）"]].map(([v, l]) => h("option", { value: v, text: l })));
     showAll.value = all.active || "";
     const nSel = A.pbSel.size;
     const apply = () => {
@@ -2767,7 +2797,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         if (lf != null) d.leftIn = lf;
         if (add != null) d.leftIn = Math.max(0, (Number(d.leftIn) || 0) + add);
         if (all.color) d.color = all.color;
-        if (all.active) d.active = all.active === "on";
+        if (all.active) { d.mode = all.active; d.active = all.active === "on"; d.gachaQty = all.active === "gacha" ? Number(d.leftIn) || 0 : 0; }
         if ((all.desc || "").trim()) d.desc = all.desc.trim().slice(0, 60);
         A.pb[p.id] = d;
       }
@@ -2786,7 +2816,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         field("left", "在庫（残り）を", "number", "変えない"),
         field("add", "在庫を増やす（−で減らす）", "number", "例：10"),
         h("label", { class: "f" }, "色", colorAll),
-        h("label", { class: "f" }, "サイトに", showAll)),
+        h("label", { class: "f" }, "出し方", showAll)),
       field("desc", "説明", "text"),
       h("div", { class: "btns", style: "justify-content:space-between" },
         h("div", { class: "btns" },
@@ -2797,12 +2827,14 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     const updBar = () => { const nb = pbBar(); bar.replaceWith(nb); bar = nb; };
     for (const p of ps) {
       const d0 = pbGet(p);
-      const card = h("div", { class: "pcard pe pb-card" + (d0.active ? "" : " off") + (pbDirty(p) ? " pb-dirty" : "") + (A.pbSel.has(p.id) ? " sel" : "") });
+      const card = h("div", { class: "pcard pe pb-card" + (d0.mode === "on" ? "" : " off") + (pbDirty(p) ? " pb-dirty" : "") + (A.pbSel.has(p.id) ? " sel" : "") });
+      const dm = A.pb[p.id] || { ...pbBase(p) };
       const edit = (k, conv) => (e) => {
-        const d = A.pb[p.id] || (A.pb[p.id] = { ...pbBase(p) });
+        const d = A.pb[p.id] || (A.pb[p.id] = dm);
         d[k] = conv ? conv(e.target) : e.target.value;
-        card.classList.toggle("pb-dirty", pbDirty(p)); card.classList.toggle("off", !d.active); updBar();
+        card.classList.toggle("pb-dirty", pbDirty(p)); card.classList.toggle("off", d.mode !== "on"); updBar();
       };
+      const modeEl = modeField(dm, () => { A.pb[p.id] = dm; card.classList.toggle("pb-dirty", pbDirty(p)); card.classList.toggle("off", dm.mode !== "on"); updBar(); }, true);
       const n = (t) => Math.max(0, Math.floor(Number(t.value) || 0));
       const colorSel = h("select", { "aria-label": "色", onchange: edit("color") }, Object.entries(COLOR_NAMES).map(([k, l]) => h("option", { value: k, text: l })));
       colorSel.value = d0.color;
@@ -2817,7 +2849,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
           h("label", { class: "f" }, "在庫（残り）", h("input", { type: "number", inputmode: "numeric", min: "0", step: "1", value: String(d0.leftIn), oninput: edit("leftIn", n) }))),
         h("div", { class: "pe-2" },
           h("label", { class: "f" }, "色", colorSel),
-          h("label", { class: "sw" }, h("input", { type: "checkbox", checked: d0.active, onchange: edit("active", (t) => t.checked) }), "サイトに出す")),
+          modeEl),
         h("details", { class: "bagcalc" }, h("summary", { text: "説明・画像" }),
           h("div", { class: "asec", style: "gap:8px;margin-top:8px" },
             h("label", { class: "f" }, "説明", h("input", { type: "text", maxlength: "60", value: d0.desc, oninput: edit("desc") })),
@@ -2883,7 +2915,8 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       pre,
       h("div", { class: "pe-2" },
         h("label", { class: "f" }, "色", colorSel),
-        h("label", { class: "sw" }, h("input", { type: "checkbox", checked: d.active, onchange: set("active") }), "サイトに出す")),
+        h("span")),
+      modeField(d, touch),
       h("details", { class: "bagcalc" }, h("summary", { text: "説明・画像（なくてもOK）" }),
         h("div", { class: "asec", style: "gap:8px;margin-top:8px" },
           h("label", { class: "f" }, "説明", h("input", { type: "text", maxlength: "60", value: d.desc, oninput: set("desc") })),
@@ -2895,7 +2928,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
           // ここでは保存しない。下の「まとめて保存」で、ほかの変更といっしょに保存する
           if (!String(d.name || "").trim()) { toast("商品名を入れてください。", true); return; }
           const v = { name: String(d.name).trim(), price: Math.max(0, Math.floor(Number(d.price) || 0)), cost: Math.max(0, Number(d.cost) || 0), leftIn: Math.max(0, Math.floor(Number(d.leftIn) || 0)),
-            color: d.color in COLORS ? d.color : "strawberry", active: !!d.active, desc: d.desc || "", image: d.image || "" };
+            color: d.color in COLORS ? d.color : "strawberry", mode: d.mode || "on", active: (d.mode || "on") === "on", gachaQty: d.mode === "gacha" ? Math.min(Number(d.gachaQty) || 0, Math.max(0, Math.floor(Number(d.leftIn) || 0))) : 0, gachaRarity: d.gachaRarity || "N", desc: d.desc || "", image: d.image || "" };
           const k = p.id === "__new" ? "__n" + (A.pbN = (A.pbN || 0) + 1) : p.id;
           A.pb[k] = isNew ? { ...v, _new: true } : v;
           delete A.drafts[p.id]; A.editing = null;
