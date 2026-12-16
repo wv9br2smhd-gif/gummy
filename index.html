@@ -257,6 +257,31 @@ h3 { margin: 0; font-size: 16px; line-height: 1.4; }
 .pb-card .pb-check { width: 22px; height: 22px; flex: none; accent-color: var(--pink, #FF4F99); }
 .pb-card.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .pb-card.pb-dirty { box-shadow: inset 4px 0 0 #FF8A00; }
+/* 商品の欄（サイトに出す・出さない・ガチャ）と、つかんで移す */
+.ptabs { padding: 2px 0 0; }
+.gsheet input, .gsheet select { font: 700 16px var(--font-body); padding: 9px 10px; border: 2px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); width: 100%; min-width: 0; }
+.gsheet .pm-row { display: flex; gap: 8px; align-items: center; }
+.dragh { flex: none; width: 34px; height: 40px; margin: -6px 0 -6px -6px; border: 2px dashed var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font: 900 20px/1 var(--font-body); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.dragh:active { cursor: grabbing; }
+.pv.dragging { opacity: .35; }
+.pv.pend { box-shadow: 4px 4px 0 var(--edge), inset 5px 0 0 #FF8A00; }
+.drag-ghost { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; opacity: .92; box-shadow: 0 16px 30px rgba(0,0,0,.25); }
+.dropbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 55; background: var(--ink); color: var(--bg); padding: 12px 12px calc(14px + env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 -8px 24px rgba(0,0,0,.25); }
+.dropbar-t { font: 800 14px var(--font-body); text-align: center; }
+.dropzones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.dz { min-height: 76px; border: 3px dashed rgba(255,255,255,.5); border-radius: 16px; background: rgba(255,255,255,.08); color: var(--bg); font: 900 15px var(--font-display); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
+.dz small { font: 700 11px var(--font-body); opacity: .75; }
+.dz.here { opacity: .45; }
+.dz.over, .dz:hover { border-style: solid; background: #FF8A00; border-color: #FFE14D; color: #2B1340; }
+.dz-gacha.over { background: #8C5CF0; color: #fff; }
+.dz-cancel { align-self: center; color: var(--bg); border-color: rgba(255,255,255,.35); }
+.rk-chip { flex: none; min-width: 44px; text-align: center; font: 900 13px var(--font-display); padding: 3px 8px; border-radius: 8px; color: #fff; background: #8AA0BE; }
+.rk-chip.R { background: #4DADFF; } .rk-chip.SR { background: #8C5CF0; } .rk-chip.SSR { background: linear-gradient(120deg,#FF9A5A,#FF5FA2,#B98BFF); }
+.gv-left { font: 900 14px var(--font-display); white-space: nowrap; }
+.gv-rank { flex-direction: row; align-items: center; gap: 10px; }
+.gv-rank select { font: 700 16px var(--font-body); padding: 8px; border: 2px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); flex: 1; }
+.gsheet-ov { position: fixed; inset: 0; z-index: 70; background: rgba(20,10,30,.45); display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
+.gsheet { width: min(480px, 100%); display: flex; flex-direction: column; gap: 12px; margin-bottom: env(safe-area-inset-bottom, 0px); }
 .pe .pe-3 { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px; }
 .pe .pe-3 .f, .pe .pe-2 .f { min-width: 0; }
 .pe .pe-3 input { min-width: 0; }
@@ -2674,10 +2699,11 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     const cell = (k, v, sub, cls) => h("div", { class: "pv-cell" + (cls ? " " + cls : "") }, h("div", { class: "k", text: k }), h("div", { class: "v", text: v }), sub ? h("div", { class: "s", text: sub }) : null);
     return h("div", { class: "pv" + (p.active ? "" : " off") },
       h("div", { class: "pv-head" },
+        dragHandle({ type: "p", p, name: p.name, tab: pTab(p) }),
         h("span", { class: "dot", style: `--g:${COLORS[p.color] || COLORS.strawberry}` }),
         h("strong", { class: "pv-name", text: p.name }),
         h("span", { class: "pv-price", text: yenN(p.price) }),
-        pMode(p) === "gacha" ? h("span", { class: "pill warn", text: "ガチャ" }) : pMode(p) === "off" ? h("span", { class: "pill bad", text: "出さない" }) : p.left <= 0 ? h("span", { class: "pill bad", text: "売り切れ" }) : null,
+        p.left <= 0 ? h("span", { class: "pill bad", text: "売り切れ" }) : null,
         p.gachaQty > 0 ? h("span", { class: "pill warn", text: `ガチャへ${p.gachaQty}個` }) : null,
         p._pending ? h("span", { class: "pill warn", text: p._new ? "追加前" : "未保存" }) : null,
         h("button", { type: "button", class: "btn ghost sm", onclick: () => { A.editing = p.id; renderProducts(); } }, "編集")),
@@ -2695,25 +2721,182 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   function renderProducts() {
     const box = $("ad-plist"); box.replaceChildren();
     if (!A.pb) A.pb = {};
+    if (!A.gm) A.gm = {};
+    if (!A.gr) A.gr = {};
     if (A.pBulk) { renderProductBulk(box); return; }
     box.append(moneyPanel());
     const all = pbProducts();
-    // 売り切れた商品は「出さない」に入れて見せる（在庫を入れるとまた「サイトに出す」にもどる）
-    const tab = (p) => (pMode(p) === "gacha" ? "gacha" : pMode(p) === "on" && p.left > 0 ? "on" : "off");
     if (!["on", "off", "gacha"].includes(A.pf)) A.pf = "on";
-    const cnt = (f) => all.filter((p) => tab(p) === f).length;
+    const gIn = gcItems().filter((g) => g.left > 0 && !A.gm[g.id]);          // 今ガチャに入っている中身
+    const gPend = all.filter((p) => p._pending && Number(p.gachaQty) > 0);     // 保存するとガチャに入る商品
+    const gOut = gcItems().filter((g) => A.gm[g.id]);                          // 保存するとガチャから出る中身
+    const cnt = (f) => (f === "gacha" ? gIn.length + gPend.length : all.filter((p) => pTab(p) === f).length + gOut.filter((g) => A.gm[g.id] === f).length);
     box.append(h("div", { class: "row2" },
-      h("div", { class: "chips", style: "margin:0" },
-        [["on", `サイトに出す（${cnt("on")}）`], ["off", `出さない（${cnt("off")}）`], ["gacha", `ガチャ（${cnt("gacha")}）`]].map(([f, label]) => h("button", { type: "button", "aria-pressed": String(A.pf === f), onclick: () => { A.pf = f; renderProducts(); } }, label))),
       h("div", { class: "btns" },
         A.data.products.length ? h("button", { type: "button", class: "btn ghost sm", id: "pb-open", onclick: () => { A.pBulk = true; A.pbSel = new Set(); A.pbAll = {}; A.editing = null; A.drafts = {}; renderProducts(); } }, "まとめて編集") : null,
-        h("button", { type: "button", class: "btn sm", onclick: () => { A.drafts.__new = { id: "__new", name: "", desc: "", price: 100, cost: 0, stock: 0, color: "soda", active: true, mode: "on", image: "" }; A.editing = "__new"; A.pf = "on"; renderProducts(); } }, "＋ 商品を追加"))));
-    const list = all.filter((p) => tab(p) === A.pf);
-    if (A.drafts.__new && A.pf !== "off") list.unshift({ id: "__new", name: "", desc: "", price: 100, cost: 0, stock: 0, color: "soda", active: true, image: "", reserved: 0, picked: 0, left: 0 });
-    if (!list.length) box.append(h("div", { class: "empty", text: { off: "出さない商品・売り切れの商品はありません。", gacha: "ガチャに出した商品はありません。商品の「編集」で「ガチャに出す」をえらぶと、ここに入ります。", on: "サイトに出している商品がありません。「＋ 商品を追加」から追加するか、「出さない」から出してください。" }[A.pf] }));
+        h("button", { type: "button", class: "btn sm", onclick: () => { if (A.pf === "gacha") A.pf = "on"; A.drafts.__new = { id: "__new", name: "", desc: "", price: 100, cost: 0, stock: 0, color: "soda", active: A.pf === "on", mode: A.pf, image: "" }; A.editing = "__new"; renderProducts(); } }, "＋ 商品を追加"))));
+    box.append(h("div", { class: "ptabs" },
+      h("div", { class: "chips", style: "margin:0" },
+        PTABS.map(([f, label]) => h("button", { type: "button", "data-drop": f, "aria-pressed": String(A.pf === f), onclick: () => { A.pf = f; renderProducts(); } }, `${label}（${cnt(f)}）`))),
+      h("p", { class: "small muted", style: "margin:6px 2px 0" }, "左の ", h("b", { text: "⠿" }, ), " をつかんで「サイトに出す・出さない・ガチャ」に動かすと、商品を移せます（⠿ を押すだけでもえらべます）。")));
     const sd = salesDetail();
-    for (const p of list) box.append(A.editing === p.id || A.drafts[p.id] ? productEdit(p, sd) : productView(p, sd));
+    const cards = [];
+    if (A.pf === "gacha") {
+      for (const p of gPend) cards.push(gachaPendView(p));
+      for (const g of gIn) cards.push(gachaRankView(g));
+    } else {
+      if (A.drafts.__new && A.editing === "__new") cards.push(productEdit({ id: "__new", name: "", desc: "", price: 100, cost: 0, stock: 0, color: "soda", active: A.pf === "on", mode: A.pf, image: "", reserved: 0, picked: 0, left: 0 }, sd));
+      for (const g of gOut) if (A.gm[g.id] === A.pf) cards.push(gachaBackView(g));
+      for (const p of all) if (pTab(p) === A.pf) cards.push(A.editing === p.id || A.drafts[p.id] ? productEdit(p, sd) : productView(p, sd));
+    }
+    if (!cards.length) box.append(h("div", { class: "empty", text: { off: "出さない商品・売り切れの商品はありません。", gacha: "ガチャに入っているものはありません。商品の ⠿ をつかんで「ガチャ」に入れると、ここに入ります。", on: "サイトに出している商品がありません。「＋ 商品を追加」から追加するか、「出さない」の商品を ⠿ でつかんで「サイトに出す」に入れてください。" }[A.pf] }));
+    box.append(...cards);
     box.append(pbBar());
+  }
+  const PTABS = [["on", "サイトに出す"], ["off", "出さない"], ["gacha", "ガチャ"]];
+  const gcItems = () => ((A.data.gacha && A.data.gacha.items) || []);
+  // 商品がどの欄に入るか（売り切れは「出さない」。全部ガチャに入れた商品は、ガチャの中身のほうで見せる）
+  const pTab = (p) => (pMode(p) === "gacha" ? (p.left > 0 ? "off" : "") : pMode(p) === "on" && p.left > 0 ? "on" : "off");
+  const rankSel = (val, label, on) => { const sel = h("select", { "aria-label": label, onchange: (e) => on(e.target.value) }, ["N", "R", "SR", "SSR"].map((r) => h("option", { value: r, text: r }))); sel.value = val || "N"; return sel; };
+  const kindName = (g) => ({ coupon: "値引きクーポン", again: "もう一回" }[g.kind] || "");
+  // ガチャの欄：今入っている中身（ここではランクだけ変えられる）
+  function gachaRankView(g) {
+    const r = A.gr[g.id] || g.rarity;
+    return h("div", { class: "pv gv" + (A.gr[g.id] ? " pend" : "") },
+      h("div", { class: "pv-head" },
+        dragHandle({ type: "g", g, name: g.name, tab: "gacha" }),
+        h("span", { class: "rk-chip " + r, text: r }),
+        h("strong", { class: "pv-name", text: g.name }),
+        kindName(g) ? h("span", { class: "pill", text: kindName(g) }) : null,
+        A.gr[g.id] ? h("span", { class: "pill warn", text: "未保存" }) : null,
+        h("span", { class: "gv-left", text: `のこり ${g.left}個` })),
+      h("label", { class: "f gv-rank" }, "ランク", rankSel(r, `${g.name} のランク`, (v) => { if (v === g.rarity) delete A.gr[g.id]; else A.gr[g.id] = v; renderProducts(); })));
+  }
+  // ガチャの欄：保存するとガチャに入る商品
+  function gachaPendView(p) {
+    const d = A.pb[p.id];
+    const same = gcItems().find((g) => g.name === String(d.name).trim() && (g.kind || "gummy") === "gummy");
+    return h("div", { class: "pv gv pend" },
+      h("div", { class: "pv-head" },
+        dragHandle({ type: "pg", p, name: d.name, tab: "gacha" }),
+        h("span", { class: "rk-chip " + (same ? same.rarity : d.gachaRarity || "N"), text: same ? same.rarity : d.gachaRarity || "N" }),
+        h("strong", { class: "pv-name", text: d.name }),
+        h("span", { class: "pill warn", text: "保存前" }),
+        h("span", { class: "gv-left", text: `${d.gachaQty}個 入れる` })),
+      same ? h("p", { class: "small muted", style: "margin:0", text: `ガチャにある「${same.name}」（のこり${same.left}個）に足します。` })
+        : h("label", { class: "f gv-rank" }, "ランク", rankSel(d.gachaRarity, `${d.name} のランク`, (v) => { d.gachaRarity = v; renderProducts(); })));
+  }
+  // サイトに出す・出さないの欄：保存するとガチャから出す中身
+  function gachaBackView(g) {
+    return h("div", { class: "pv pend" + (A.gm[g.id] === "on" ? "" : " off") },
+      h("div", { class: "pv-head" },
+        dragHandle({ type: "g", g, name: g.name, tab: A.gm[g.id] }),
+        h("strong", { class: "pv-name", text: g.name }),
+        h("span", { class: "pill warn", text: "保存前" })),
+      h("p", { class: "small muted", style: "margin:0", text: `保存すると、ガチャの残り ${g.left}個を商品にもどして${A.gm[g.id] === "on" ? "サイトに出します" : "「出さない」に入れます"}。同じ名前の商品があれば、その在庫に足します。` }));
+  }
+  // ⠿：つかんで動かす（押すだけなら、行き先をえらぶ）
+  function dragHandle(it) {
+    const b = h("button", { type: "button", class: "dragh", "aria-label": `${it.name} を移す`, text: "⠿" });
+    b.addEventListener("pointerdown", (e) => startDrag(e, it, b));
+    b.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showZones(it, false); } });
+    return b;
+  }
+  let zoneEl = null;
+  function showZones(it, dragging) {
+    hideZones();
+    zoneEl = h("div", { class: "dropbar" + (dragging ? " dragging" : "") },
+      h("div", { class: "dropbar-t", text: dragging ? `「${it.name}」をどこに入れる？（指をはなす）` : `「${it.name}」をどこに入れる？` }),
+      h("div", { class: "dropzones" }, PTABS.map(([f, label]) => h("button", { type: "button", class: "dz dz-" + f + (f === it.tab ? " here" : ""), "data-drop": f,
+        onclick: () => { hideZones(); moveTo(it, f); } }, label, f === it.tab ? h("small", { text: "いまここ" }) : null))),
+      dragging ? null : h("button", { type: "button", class: "btn ghost sm dz-cancel", onclick: hideZones }, "やめる"));
+    document.body.append(zoneEl);
+  }
+  function hideZones() { if (zoneEl) { zoneEl.remove(); zoneEl = null; } }
+  function startDrag(e, it, b) {
+    if (e.button) return;
+    e.preventDefault();
+    const card = b.closest(".pv");
+    const rect = card.getBoundingClientRect();
+    const sx = e.clientX, sy = e.clientY, ox = sx - rect.left, oy = sy - rect.top;
+    let moved = false, ghost = null, over = null;
+    try { b.setPointerCapture(e.pointerId); } catch (_) {}
+    const mv = (ev) => {
+      if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8) return;
+      if (!moved) {
+        moved = true;
+        ghost = card.cloneNode(true); ghost.classList.add("drag-ghost"); ghost.style.width = rect.width + "px";
+        document.body.append(ghost); card.classList.add("dragging"); showZones(it, true);
+      }
+      ghost.style.transform = `translate(${ev.clientX - ox}px, ${ev.clientY - oy}px) rotate(-2deg)`;
+      const el = document.elementFromPoint(ev.clientX, ev.clientY);
+      const z = el && el.closest("[data-drop]");
+      if (over && over !== z) over.classList.remove("over");
+      over = z; if (z) z.classList.add("over");
+    };
+    const end = (ev, cancel) => {
+      b.removeEventListener("pointermove", mv); b.removeEventListener("pointerup", up); b.removeEventListener("pointercancel", cc);
+      if (ghost) ghost.remove(); card.classList.remove("dragging");
+      if (!moved) { if (!cancel) showZones(it, false); return; }
+      hideZones();
+      if (!cancel && over) moveTo(it, over.dataset.drop);
+    };
+    const up = (ev) => end(ev, false), cc = (ev) => end(ev, true);
+    b.addEventListener("pointermove", mv); b.addEventListener("pointerup", up); b.addEventListener("pointercancel", cc);
+  }
+  const TAB_NAME = { on: "サイトに出す", off: "出さない", gacha: "ガチャ" };
+  // 欄を移す（ここでは保存しない。下の「まとめて保存」で保存）
+  function moveTo(it, to) {
+    if (!to || to === it.tab) return;
+    const done = (msg) => { toast(msg || `「${it.name}」を「${TAB_NAME[to]}」に入れました。最後に「まとめて保存」を押すと保存されます。`); renderProducts(); };
+    if (it.type === "g") {
+      const g = it.g;
+      if (to === "gacha") { delete A.gm[g.id]; done(); return; }
+      if ((g.kind || "gummy") !== "gummy") { toast(`${kindName(g) || "これ"}はガチャの中にしか入れられません。`, true); return; }
+      A.gm[g.id] = to; delete A.gr[g.id]; done(); return;
+    }
+    const p = it.p;
+    const d = { ...(A.pb[p.id] || pbBase(pbOrig(p.id) || p)) };
+    if (to === "gacha") {
+      if (!(Number(d.leftIn) > 0)) { toast("在庫が0なのでガチャに入れられません。「編集」で在庫を入れてからにしてください。", true); return; }
+      openGachaSheet(p, d); return;
+    }
+    d.mode = to; d.active = to === "on"; d.gachaQty = 0;
+    A.pb[p.id] = d;
+    if (to === "on" && !(Number(d.leftIn) > 0)) done(`「${it.name}」は在庫が0なので「出さない」に入ったままです。「編集」で在庫を入れるとサイトに出ます。`);
+    else done();
+  }
+  // ガチャに入れるとき：入れる個数・残りの出し方・ランクをえらぶ
+  function openGachaSheet(p, d) {
+    const max = Math.max(0, Number(d.leftIn) || 0);
+    const same = gcItems().find((g) => g.name === String(d.name).trim() && (g.kind || "gummy") === "gummy");
+    const v = { qty: max, rest: pTab(p) === "on" ? "on" : "off", rar: d.gachaRarity || "N" };
+    const restLabel = h("span"), restSel = h("select", { "aria-label": "残りの個数", onchange: (e) => { v.rest = e.target.value; } }, [["on", "サイトに出す"], ["off", "出さない"]].map(([k, l]) => h("option", { value: k, text: l })));
+    restSel.value = v.rest;
+    const restBox = h("label", { class: "f" }, restLabel, restSel);
+    const upd = () => { const r = max - v.qty; restLabel.textContent = `残りの ${r}個は`; restBox.hidden = r <= 0; };
+    const qty = h("input", { type: "number", inputmode: "numeric", min: "1", max: String(max), step: "1", value: String(max), "aria-label": "ガチャに入れる個数",
+      oninput: (e) => { v.qty = Math.max(0, Math.min(max, Math.floor(Number(e.target.value) || 0))); upd(); } });
+    const close = () => ov.remove();
+    const ov = h("div", { class: "gsheet-ov", onclick: (e) => { if (e.target === ov) close(); } },
+      h("div", { class: "panel gsheet", role: "dialog", "aria-label": "ガチャに入れる" },
+        h("h3", { style: "font-family:var(--font-display);margin:0", text: `「${d.name}」をガチャに入れる` }),
+        h("label", { class: "f" }, `入れる個数（在庫 ${max}個まで）`, h("div", { class: "pm-row" }, qty,
+          h("button", { type: "button", class: "btn ghost sm", onclick: () => { v.qty = max; qty.value = String(max); upd(); } }, "全部"))),
+        restBox,
+        same ? h("p", { class: "small muted", style: "margin:0", text: `ガチャにもう「${same.name}」（${same.rarity}・のこり${same.left}個）があるので、そこに足します。` })
+          : h("label", { class: "f" }, "ランク", rankSel(v.rar, "ランク", (x) => { v.rar = x; })),
+        h("div", { class: "btns", style: "justify-content:flex-end" },
+          h("button", { type: "button", class: "btn ghost sm", onclick: close }, "やめる"),
+          h("button", { type: "button", class: "btn sm", id: "gsheet-ok", onclick: () => {
+            if (!(v.qty > 0)) { toast("入れる個数を1以上にしてください。", true); return; }
+            d.mode = "gacha"; d.gachaQty = v.qty; d.gachaRarity = v.rar; d.restMode = v.rest; d.active = false;
+            A.pb[p.id] = d; close();
+            toast(`「${d.name}」を${v.qty}個ガチャに入れます。最後に「まとめて保存」を押すと保存されます。`); renderProducts();
+          } }, "ガチャに入れる"))));
+    upd();
+    document.body.append(ov);
+    qty.focus();
   }
   // ---- まとめて編集（全部の商品の全部の項目を、1つの画面で変えて、まとめて保存） ----
   const PB_KEYS = ["name", "price", "cost", "leftIn", "color", "mode", "gachaQty", "desc", "image"];
@@ -2721,39 +2904,11 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   // ガチャに一部だけ入れたとき、残りをサイトに出すか（残りが0なら「ガチャ」）
   const effMode = (d) => (d.mode === "gacha" && (Number(d.leftIn) || 0) - (Number(d.gachaQty) || 0) > 0 ? d.restMode || "on" : d.mode);
   const pbBase = (p) => ({ name: p.name, price: p.price, cost: p.cost || 0, leftIn: Math.max(0, p.left), color: p.color in COLORS ? p.color : "strawberry", mode: pMode(p), active: pMode(p) === "on", gachaQty: 0, gachaRarity: "N", desc: p.desc || "", image: p.image || "" });
-  // サイトに出す / 出さない / ガチャに出す をえらぶ欄（ガチャのときは、入れる個数とレア度も）
-  function modeField(d, onchange, compact) {
-    if (!d.restMode) d.restMode = "on";
-    const restLabel = h("span");
-    const restSel = h("select", { "aria-label": "残りの個数", onchange: (e) => { d.restMode = e.target.value; onchange(); } }, [["on", "サイトに出す"], ["off", "出さない"]].map(([v, l]) => h("option", { value: v, text: l })));
-    restSel.value = d.restMode;
-    const restBox = h("label", { class: "f" }, restLabel, restSel);
-    const updRest = () => { const r = Math.max(0, (Number(d.leftIn) || 0) - (Number(d.gachaQty) || 0)); restLabel.textContent = `残りの ${r}個は`; restBox.hidden = r <= 0; };
-    const qty = h("input", { type: "number", inputmode: "numeric", min: "0", step: "1", value: String(d.gachaQty || 0), "aria-label": "ガチャに入れる個数",
-      oninput: (e) => { d.gachaQty = Math.max(0, Math.min(Number(d.leftIn) || 0, Math.floor(Number(e.target.value) || 0))); updRest(); onchange(); } });
-    const rar = h("select", { "aria-label": "レア度", onchange: (e) => { d.gachaRarity = e.target.value; onchange(); } }, ["N", "R", "SR", "SSR"].map((r) => h("option", { value: r, text: r })));
-    rar.value = d.gachaRarity || "N";
-    const sub = h("div", { class: "pm-gacha", hidden: d.mode !== "gacha" },
-      h("label", { class: "f" }, `ガチャに入れる個数（残り ${Number(d.leftIn) || 0}個まで）`, h("div", { class: "pm-row" }, qty,
-        h("button", { type: "button", class: "btn ghost sm", onclick: () => { d.gachaQty = Number(d.leftIn) || 0; qty.value = String(d.gachaQty); updRest(); onchange(); } }, "全部"))),
-      restBox,
-      h("label", { class: "f" }, "レア度（新しく入れるとき）", rar),
-      h("p", { class: "small muted", text: "保存すると、この個数を在庫からガチャの中身に移します。残りは、えらんだとおりサイトに出す・出さないにします。同じ名前の中身がもうあれば、その残りに足します。確率はガチャの画面で決めてください。" }));
-    const sel = h("select", { "aria-label": "サイトに出す・出さない・ガチャに出す", onchange: (e) => {
-      d.mode = e.target.value; d.active = d.mode === "on";
-      if (d.mode === "gacha" && !d.gachaQty) { d.gachaQty = Number(d.leftIn) || 0; qty.value = String(d.gachaQty); }
-      if (d.mode !== "gacha") d.gachaQty = 0;
-      updRest();
-      sub.hidden = d.mode !== "gacha"; onchange(); } },
-      [["on", "サイトに出す"], ["off", "出さない"], ["gacha", "ガチャに出す"]].map(([v, l]) => h("option", { value: v, text: l })));
-    sel.value = d.mode || "on";
-    updRest();
-    return h("div", { class: "pm" }, h("label", { class: "f" }, compact ? "出し方" : "サイトに出す・出さない・ガチャに出す", sel), sub);
-  }
   const pbGet = (p) => A.pb[p.id] || pbBase(p);
   const pbOrig = (id) => A.data.products.find((x) => x.id === id);
   const pbDirty = (p) => { const d = A.pb[p.id]; if (!d) return false; if (d._new) return true; const o = pbOrig(p.id); if (!o) return false; const b = pbBase(o); return PB_KEYS.some((k) => String(d[k]) !== String(b[k])); };
   const pbPending = () => Object.keys(A.pb || {}).filter((k) => pbDirty({ id: k }));
+  const pbAnyPending = () => pbPending().length + Object.keys(A.gm || {}).length + Object.keys(A.gr || {}).length;
   // 保存前の変更を入れた商品の一覧（新しく追加する商品もふくむ）
   function pbProducts() {
     const out = A.data.products.map((p) => {
@@ -2768,20 +2923,23 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   function pbBar() {
     const bar = h("div", { class: "selbar", id: "pb-savebar", hidden: true });
     const keys = pbPending();
-    if (!keys.length) return bar;
+    const nGm = Object.keys(A.gm || {}).length, nGr = Object.keys(A.gr || {}).length;
+    if (!keys.length && !nGm && !nGr) return bar;
     bar.hidden = false;
     const nNew = keys.filter((k) => A.pb[k]._new).length;
     bar.append(
-      h("strong", { text: "未保存：" + [keys.length - nNew ? `変更 ${keys.length - nNew}つ` : "", nNew ? `追加 ${nNew}つ` : ""].filter(Boolean).join("・") }),
+      h("strong", { text: "未保存：" + [keys.length - nNew + nGm ? `変更 ${keys.length - nNew + nGm}つ` : "", nNew ? `追加 ${nNew}つ` : "", nGr ? `ランク ${nGr}つ` : ""].filter(Boolean).join("・") }),
       h("div", { class: "btns" },
-        h("button", { type: "button", class: "btn ghost", onclick: () => { A.pb = {}; A.drafts = {}; A.editing = null; renderProducts(); } }, "変更をやめる"),
+        h("button", { type: "button", class: "btn ghost", onclick: () => { A.pb = {}; A.gm = {}; A.gr = {}; A.drafts = {}; A.editing = null; renderProducts(); } }, "変更をやめる"),
         h("button", { type: "button", class: "btn", id: "pb-save", onclick: async () => {
           if (Object.keys(A.drafts).length) { toast("開いている「編集」があります。「変更に入れる」か「やめる」を押してから保存してください。", true); return; }
           const products = pbPending().map((k) => { const d = A.pb[k];
             if (d._new) return { ...d, id: "", stockLeft: d.leftIn, leftAtLoad: null };
             const o = pbOrig(k); return { ...d, id: k, stockLeft: d.leftIn, leftAtLoad: Math.max(0, o.left) }; });
-          const r = await adminCall("adminSaveProducts", { products });
-          if (r && r.ok && r.error !== "rejected") { A.pb = {}; renderAdmin(); }
+          const gachaMoves = Object.entries(A.gm || {}).map(([id, to]) => ({ id, to }));
+          const gachaRanks = Object.entries(A.gr || {}).map(([id, rarity]) => ({ id, rarity }));
+          const r = await adminCall("adminSaveProducts", { products, gachaMoves, gachaRanks });
+          if (r && r.ok && r.error !== "rejected") { A.pb = {}; A.gm = {}; A.gr = {}; renderAdmin(); }
         } }, "まとめて保存")));
     return bar;
   }
@@ -2792,14 +2950,12 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       value: all[k] ?? "", placeholder: extra || "変えない", oninput: (e) => { all[k] = e.target.value; } }));
     const colorAll = h("select", { "aria-label": "色", onchange: (e) => { all.color = e.target.value; } }, h("option", { value: "", text: "変えない" }), Object.entries(COLOR_NAMES).map(([k, l]) => h("option", { value: k, text: l })));
     colorAll.value = all.color || "";
-    const showAll = h("select", { "aria-label": "サイトに出す", onchange: (e) => { all.active = e.target.value; } }, [["", "変えない"], ["on", "サイトに出す"], ["off", "出さない"], ["gacha", "ガチャに出す（残り全部）"]].map(([v, l]) => h("option", { value: v, text: l })));
-    showAll.value = all.active || "";
     const nSel = A.pbSel.size;
     const apply = () => {
       if (!nSel) { toast("先に商品にチェックを入れてください。", true); return; }
       const num = (v, dec) => (v === "" || v == null ? null : Math.max(0, dec ? Math.round((Number(v) || 0) * 100) / 100 : Math.floor(Number(v) || 0)));
       const pr = num(all.price), co = num(all.cost, true), lf = num(all.left), add = all.add === "" || all.add == null ? null : Math.floor(Number(all.add) || 0);
-      if (pr == null && co == null && lf == null && add == null && !all.color && !all.active && !(all.desc || "").trim()) { toast("変えたい項目に入れてください。", true); return; }
+      if (pr == null && co == null && lf == null && add == null && !all.color && !(all.desc || "").trim()) { toast("変えたい項目に入れてください。", true); return; }
       for (const p of ps) {
         if (!A.pbSel.has(p.id)) continue;
         const d = { ...pbGet(p) };
@@ -2808,7 +2964,6 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         if (lf != null) d.leftIn = lf;
         if (add != null) d.leftIn = Math.max(0, (Number(d.leftIn) || 0) + add);
         if (all.color) d.color = all.color;
-        if (all.active) { d.mode = all.active; d.active = all.active === "on"; d.gachaQty = all.active === "gacha" ? Number(d.leftIn) || 0 : 0; }
         if ((all.desc || "").trim()) d.desc = all.desc.trim().slice(0, 60);
         A.pb[p.id] = d;
       }
@@ -2826,8 +2981,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         field("cost", "仕入れ値(1個)", "number"),
         field("left", "在庫（残り）を", "number", "変えない"),
         field("add", "在庫を増やす（−で減らす）", "number", "例：10"),
-        h("label", { class: "f" }, "色", colorAll),
-        h("label", { class: "f" }, "出し方", showAll)),
+        h("label", { class: "f" }, "色", colorAll)),
       field("desc", "説明", "text"),
       h("div", { class: "btns", style: "justify-content:space-between" },
         h("div", { class: "btns" },
@@ -2845,7 +2999,6 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         d[k] = conv ? conv(e.target) : e.target.value;
         card.classList.toggle("pb-dirty", pbDirty(p)); card.classList.toggle("off", d.mode !== "on"); updBar();
       };
-      const modeEl = modeField(dm, () => { A.pb[p.id] = dm; card.classList.toggle("pb-dirty", pbDirty(p)); card.classList.toggle("off", dm.mode !== "on"); updBar(); }, true);
       const n = (t) => Math.max(0, Math.floor(Number(t.value) || 0));
       const colorSel = h("select", { "aria-label": "色", onchange: edit("color") }, Object.entries(COLOR_NAMES).map(([k, l]) => h("option", { value: k, text: l })));
       colorSel.value = d0.color;
@@ -2860,7 +3013,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
           h("label", { class: "f" }, "在庫（残り）", h("input", { type: "number", inputmode: "numeric", min: "0", step: "1", value: String(d0.leftIn), oninput: edit("leftIn", n) }))),
         h("div", { class: "pe-2" },
           h("label", { class: "f" }, "色", colorSel),
-          modeEl),
+          h("span")),
         h("details", { class: "bagcalc" }, h("summary", { text: "説明・画像" }),
           h("div", { class: "asec", style: "gap:8px;margin-top:8px" },
             h("label", { class: "f" }, "説明", h("input", { type: "text", maxlength: "60", value: d0.desc, oninput: edit("desc") })),
@@ -2927,7 +3080,6 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       h("div", { class: "pe-2" },
         h("label", { class: "f" }, "色", colorSel),
         h("span")),
-      modeField(d, touch),
       h("details", { class: "bagcalc" }, h("summary", { text: "説明・画像（なくてもOK）" }),
         h("div", { class: "asec", style: "gap:8px;margin-top:8px" },
           h("label", { class: "f" }, "説明", h("input", { type: "text", maxlength: "60", value: d.desc, oninput: set("desc") })),
@@ -2938,8 +3090,12 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         h("button", { type: "button", class: "btn sm", onclick: () => {
           // ここでは保存しない。下の「まとめて保存」で、ほかの変更といっしょに保存する
           if (!String(d.name || "").trim()) { toast("商品名を入れてください。", true); return; }
-          const v = { name: String(d.name).trim(), price: Math.max(0, Math.floor(Number(d.price) || 0)), cost: Math.max(0, Number(d.cost) || 0), leftIn: Math.max(0, Math.floor(Number(d.leftIn) || 0)),
-            color: d.color in COLORS ? d.color : "strawberry", mode: d.mode || "on", active: (d.mode || "on") === "on", gachaQty: d.mode === "gacha" ? Math.min(Number(d.gachaQty) || 0, Math.max(0, Math.floor(Number(d.leftIn) || 0))) : 0, gachaRarity: d.gachaRarity || "N", restMode: d.restMode || "on", desc: d.desc || "", image: d.image || "" };
+          // サイトに出す・出さない・ガチャは、欄を移して決める（ここでは今のまま）
+          const base = pend || (isNew ? { mode: A.pf === "off" ? "off" : "on", gachaQty: 0 } : pbBase(pbOrig(p.id) || p));
+          const leftIn = Math.max(0, Math.floor(Number(d.leftIn) || 0));
+          const v = { name: String(d.name).trim(), price: Math.max(0, Math.floor(Number(d.price) || 0)), cost: Math.max(0, Number(d.cost) || 0), leftIn,
+            color: d.color in COLORS ? d.color : "strawberry", mode: base.mode || "on", active: (base.mode || "on") === "on", gachaQty: base.mode === "gacha" ? Math.min(Number(base.gachaQty) || 0, leftIn) : 0, gachaRarity: base.gachaRarity || "N", restMode: base.restMode || "on", desc: d.desc || "", image: d.image || "" };
+          if (v.mode === "gacha" && !v.gachaQty) { v.mode = v.restMode; v.active = v.mode === "on"; }
           const k = p.id === "__new" ? "__n" + (A.pbN = (A.pbN || 0) + 1) : p.id;
           A.pb[k] = isNew ? { ...v, _new: true } : v;
           delete A.drafts[p.id]; A.editing = null;
@@ -3628,7 +3784,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   for (const b of document.querySelectorAll("#ad-filter button")) b.addEventListener("click", () => { A.filter = b.dataset.f; A.confirm = null; renderAdmin(); });
   $("ad-q").addEventListener("input", (ev) => { A.q = ev.target.value; renderOrders(); });
   // 保存していない商品の変更があるときは、ページをとじる前に確認する
-  window.addEventListener("beforeunload", (e) => { if (A.pb && A.data && pbPending().length) { e.preventDefault(); e.returnValue = ""; } });
+  window.addEventListener("beforeunload", (e) => { if (A.pb && A.data && pbAnyPending()) { e.preventDefault(); e.returnValue = ""; } });
   $("ad-selall").addEventListener("click", () => { for (const o of visibleOrders()) if (!o.picked) A.sel.set(okey(o), { row: o.row, no: o.no }); renderOrders(); });
 
   $("form").addEventListener("submit", submit);
