@@ -737,6 +737,58 @@ header.top .gummy.big { width: 70px; height: 64px; }
 .evtabs .et-dig[aria-selected="true"] { background: #A0612B; }
 .evtabs .et-gacha[aria-selected="true"] { background: linear-gradient(120deg, #FF8A00, #FFD23F); color: #2B1340; }
 .evtabs button { padding: 10px 6px; font-size: 15px; white-space: nowrap; }
+.evtabs .et-def[aria-selected="true"] { background: linear-gradient(120deg, #2F5BFF, #8E5CF7); }
+.panel.defp { box-shadow: 5px 5px 0 #2F5BFF; display: grid; gap: 12px; }
+.def-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.def-head h2 { font-size: 22px; }
+.def-prizebox { border: 3px solid var(--edge); border-radius: 14px; padding: 6px 12px; background: #FFF3C4; color: #2B1340; display: grid; text-align: center; }
+.def-prizebox small { font-size: 11px; font-weight: 800; }
+.def-win { display: grid; justify-items: center; gap: 2px; padding: 14px; border: 3px solid var(--edge); border-radius: 18px; background: linear-gradient(120deg, #FFD23F, #FF8A00); color: #2B1340; }
+.def-win b { font-size: 28px; }
+.def-join { display: grid; gap: 8px; justify-items: center; text-align: center; }
+.def-me { display: grid; gap: 10px; border: 3px solid var(--edge); border-radius: 18px; padding: 14px; background: var(--bg); }
+.def-score { display: flex; align-items: baseline; gap: 6px; }
+.def-score small { flex: 1; font-weight: 800; }
+.def-score b { font-size: 36px; line-height: 1; }
+.def-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.def-stats div { display: grid; justify-items: center; border: 2px solid var(--line); border-radius: 12px; padding: 6px; background: var(--surface); }
+.def-stats b { font-size: 22px; }
+.def-left { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; font-weight: 800; }
+.def-left span { border: 2px solid var(--line); border-radius: 999px; padding: 2px 10px; }
+.def-left .on { background: #2F5BFF; color: #fff; border-color: #2F5BFF; }
+.def-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.def-card { display: flex; align-items: center; gap: 6px; border: 2px solid var(--line); border-radius: 12px; padding: 6px 8px; font-size: 13px; background: var(--surface); }
+.def-card span { flex: 1; font-weight: 800; }
+.def-card.none { opacity: .5; }
+.def-card .btn.sm { padding: 4px 10px; }
+.def-conv summary, .def-rules summary, .def-log summary { cursor: pointer; font-weight: 800; }
+.def-convrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 4px; }
+.def-num { font: 500 16px var(--font-body); color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 10px; padding: 8px 10px; width: 100%; min-width: 0; }
+.def-pt { display: grid; grid-template-columns: 1fr 90px; align-items: center; gap: 8px; }
+.def-pt span { display: grid; }
+.def-pt small { font-size: 11px; opacity: .75; font-weight: 500; }
+.def-sum { font-weight: 800; text-align: right; }
+.def-sum.bad { color: var(--bad); }
+.def-offers, .def-co { display: grid; gap: 8px; border: 2px dashed var(--line); border-radius: 14px; padding: 12px; }
+.def-offer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; font-size: 14px; }
+.def-offer.out { opacity: .8; }
+.def-members { display: grid; gap: 6px; }
+.def-members div { display: grid; grid-template-columns: 1fr auto 80px; align-items: center; gap: 8px; }
+.def-members div:not(:has(input)) { grid-template-columns: 1fr auto; }
+.def-field { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.def-field li > button, .def-field li.me, .def-field li:not(:has(button)) { width: 100%; display: flex; align-items: center; gap: 8px; border: 2px solid var(--line); border-radius: 12px; padding: 8px 10px; background: var(--surface); color: var(--ink); font: inherit; text-align: left; }
+.def-field li > button { cursor: pointer; }
+.def-field li.me { border-color: #2F5BFF; background: #EAF0FF; color: #2B1340; }
+.def-field .rk { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--edge); color: #fff; font-weight: 800; font-size: 13px; flex: none; }
+.def-field .nk { flex: 1; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.def-field small { font-size: 11px; opacity: .8; }
+.def-rules ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; }
+.def-big { font-size: 18px; }
+.def-big b { font-size: 34px; }
+.def-sub { display: grid; gap: 8px; border-top: 2px dashed var(--line); padding-top: 10px; text-align: left; }
+.def-sub h3 { font-size: 16px; }
+.def-prize { font-size: 28px; font-weight: 900; padding: 18px; border: 3px solid var(--edge); border-radius: 18px; background: #FFF3C4; color: #2B1340; }
+.def-prize.card { background: linear-gradient(120deg, #2F5BFF, #8E5CF7); color: #fff; }
 .evtabs .badge { position: absolute; top: -9px; right: -6px; border: 2px solid var(--edge); }
 .pnav .p-gacha[aria-current="page"] { background: linear-gradient(120deg, #FF8A00, #FFD23F); color: #2B1340; }
 .pnav .p-event[aria-current="page"] { background: var(--pop-purple); }
@@ -907,6 +959,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     <div class="evtabs" id="ad-evtabs" role="tablist" hidden></div>
     <section class="asec" id="ad-event" hidden></section>
     <section class="asec" id="ad-dig" hidden></section>
+    <section class="asec" id="ad-def" hidden></section>
     <section class="asec" id="ad-gacha" hidden></section>
     <section class="asec" id="ad-settings" hidden></section>
   </div>
@@ -952,6 +1005,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     <div class="evtabs" id="evtabs" role="tablist" aria-label="イベント"></div>
     <section class="panel event" id="event" hidden></section>
     <section class="panel dig" id="dig" hidden></section>
+    <section class="panel defp" id="def" hidden></section>
     <section class="panel gacha" id="gacha" hidden></section>
   </div>
   <div class="page" data-page="review" hidden><section class="panel reviews" id="reviews"></section></div>
@@ -1346,6 +1400,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     S.reviews = d.reviews || null;
     S.gacha = d.gacha || null;
     S.dig = d.dig || null;
+    S.def = d.def || null;
     S.coupons = d.coupons || null;
     S.loaded = true;
     checkNewProducts();
@@ -1384,7 +1439,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     else if (S.error) b.append(h("div", { class: "notice bad" }, "予約の情報を読み込めませんでした。通信を確認してください。 ", h("button", { type: "button", class: "btn ghost sm", onclick: loadCatalog }, "もう一度読み込む")));
     else if (S.loaded && s.open === false) b.append(h("div", { class: "notice warn", text: "いまは予約を受け付けていません。" }));
 
-    renderGrid(); renderTotal(); renderTicket(); renderSurvey(); renderEvent(); renderChat(); renderReviews(); renderGacha(); renderDig(); renderEvTabs(); renderNav();
+    renderGrid(); renderTotal(); renderTicket(); renderSurvey(); renderEvent(); renderChat(); renderReviews(); renderGacha(); renderDig(); renderDef(); renderEvTabs(); renderNav();
     const lim = Number(s.limit) || 0;
     $("limitnote").textContent = (lim ? `1回の予約で ${lim} 個まで選べます。` : "") + "受け取りのときは、予約した名前を伝えてください。";
   }
@@ -1525,7 +1580,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   function pagesAvailable() {
     return [
       ["shop", "グミ", true],
-      ["event", "イベント", !!S.event || !!S.dig || !!S.gacha],
+      ["event", "イベント", !!S.event || !!S.dig || !!S.gacha || !!S.def],
       ["review", "レビュー", !!S.reviews && S.products.length > 0],
       ["survey", "アンケート", !!(S.survey && S.survey.questions && S.survey.questions.length)],
       ["chat", "メッセージ", !!S.chat],
@@ -1535,11 +1590,12 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   S.evTab = "";
   function renderEvTabs() {
     const box = $("evtabs"); if (!box) return;
-    const tabs = [["roulette", "ルーレット", !!S.event, evCanSpin()], ["dig", "穴掘り", !!S.dig, digCan() || digSpins() > 0], ["gacha", "ガチャ", !!S.gacha, false]].filter((t) => t[2]);
+    const tabs = [["roulette", "ルーレット", !!S.event, evCanSpin()], ["dig", "穴掘り", !!S.dig, digCan() || digSpins() > 0], ["gacha", "ガチャ", !!S.gacha, false], ["def", "防衛戦", !!S.def, defCan()]].filter((t) => t[2]);
     if (!tabs.some((t) => t[0] === S.evTab)) S.evTab = tabs.length ? (tabs.find((t) => t[3]) || tabs[0])[0] : "";
     $("event").hidden = !S.event || S.evTab !== "roulette";
     $("dig").hidden = !S.dig || S.evTab !== "dig";
     $("gacha").hidden = !S.gacha || S.evTab !== "gacha";
+    $("def").hidden = !S.def || S.evTab !== "def";
     put(box, tabs.length > 1 ? tabs.map(([id, label, , todo]) => h("button", { type: "button", role: "tab", class: "et-" + id, "aria-selected": String(S.evTab === id),
       onclick: () => { S.evTab = id; S.digSel = -1; renderEvTabs(); } }, label, todo ? h("span", { class: "badge", text: "!" }) : null)) : []);
     box.hidden = tabs.length < 2;
@@ -1550,7 +1606,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     if (!pages.some((x) => x[0] === S.page)) goPage("shop", true);
     const rv = S.reviews;
     const rvTodo = rv ? rv.canReview.filter((id) => !rv.mine[id] && S.products.some((p) => p.id === id)).length : 0;
-    const badge = { chat: S.chat && S.chat.unread, review: rvTodo, survey: surveyOpen() ? "!" : 0, event: (evCanSpin() || digCan() || digSpins()) ? "!" : 0 };
+    const badge = { chat: S.chat && S.chat.unread, review: rvTodo, survey: surveyOpen() ? "!" : 0, event: (evCanSpin() || digCan() || digSpins() || defCan()) ? "!" : 0 };
     put(nav, pages.map(([id, label]) => h("button", { type: "button", class: "p-" + id, "aria-current": S.page === id ? "page" : null, onclick: () => goPage(id) },
       label, badge[id] ? h("span", { class: "badge", text: String(badge[id]) }) : null)));
     nav.hidden = pages.length < 2;
@@ -1643,6 +1699,213 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   }
 
   /* ---- 穴掘りイベント ---- */
+  /* ---- 防衛戦（個人戦のゲーム） ---- */
+  const DEF_ERR = {
+    closed: "いまは防衛戦をしていません。", not_yet: "まだ始まっていません。", over: "防衛戦は終わりました。", banned: "このスマホの参加は、運営が無効にしました。",
+    already: "もう参加しています。", no_nick: "ニックネームを入れてね。", no_name: "本名を入れてね。", dup_nick: "そのニックネームはもう使われています。",
+    bad_points: "攻め・守り・運の合計を正しく入れてね。", not_joined: "先に参加してね。", no_target: "その人は見つかりません。", self: "自分には使えません。",
+    no_attacks: "今日はもう攻められません。", treaty: "条約を結んでいる相手は攻められません。", same_company: "同じ会社の人は攻められません。",
+    already_hit: "この人はもう攻めました（同一カードがあれば、もう一度攻められます）。", no_gacha: "今日のガチャはもう回しました。",
+    bad_card: "そのカードは使えません。", no_card: "カードを持っていません。", barrier_on: "バリアはもう使っています。",
+    conv_limit: "今日振り分けられるのは、あと少しです。", no_score: "得点が足りません。", treaty_already: "もう条約を結んでいます。",
+    pending: "もう申し込んでいます。返事を待ってね。", not_higher: "会社に誘えるのは、自分より得点が低い人だけです。", has_company: "その人はもう会社に入っています。",
+    not_boss: "会社のことを決められるのは社長だけです。", bad_pay: "わたす得点を正しく入れてね。", no_offer: "その申し込みはもうありません。",
+    stale: "状況が変わったので、成立しませんでした。", bad_split: "分ける得点を入れてね。", over_pool: "会社の得点より多くは分けられません。", busy: "混み合っています。もう一度押してね。",
+  };
+  const DEF_PHASE = { before: "まもなく開始", open: "開催中", over: "終了" };
+  const defMD = (s) => { const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(s || ""); return m ? `${+m[1]}/${+m[2]}` : ""; };
+  function defCan() { const d = S.def, m = d && d.me; return !!(d && d.phase === "open" && m && m.joined && (m.attacksLeft > 0 || m.gachaLeft > 0 || m.offersIn.length)); }
+  async function defCall(payload, okText) {
+    if (S.defBusy) return null;
+    S.defBusy = true; renderDef();
+    try {
+      const r = await api("POST", payload);
+      if (r && r.def) S.def = r.def;
+      if (!r || !r.ok) { toast(DEF_ERR[r && r.error] || "できませんでした。もう一度ためしてね。", true); return r; }
+      if (okText) toast(okText);
+      return r;
+    } catch (_) { toast("通信を確認して、もう一度ためしてね。", true); return null; }
+    finally { S.defBusy = false; renderDef(); renderEvTabs(); renderNav(); }
+  }
+  const defNum = (v, attrs) => h("input", { type: "number", inputmode: "numeric", min: "0", step: "1", value: String(v), class: "def-num", ...(attrs || {}) });
+  function defModal(title, build) {
+    const m = h("div", { class: "evmodal", role: "dialog", "aria-modal": "true" });
+    const close = () => m.remove();
+    m.append(h("div", { class: "evcard" }, h("h2", { text: title }), ...build(close)));
+    m.addEventListener("click", (e) => { if (e.target === m) close(); });
+    document.body.append(m);
+    return close;
+  }
+  function openDefJoin() {
+    const d = S.def, R = d.rules, last = S.last || {};
+    const nick = h("input", { type: "text", maxlength: "12", placeholder: "例：グミ将軍" });
+    const name = h("input", { type: "text", maxlength: "40", autocomplete: "name", placeholder: "例：山田 花子", value: $("f-name").value || last.name || "" });
+    const v = { atk: 10, def: 10, luck: 10 };
+    const sum = h("div", { class: "def-sum" });
+    const hint = h("p", { class: "small muted" });
+    const showSum = () => {
+      const t = v.atk + v.def + v.luck;
+      sum.textContent = `合計 ${t} / ${R.points}`; sum.classList.toggle("bad", t !== R.points);
+      hint.textContent = `ガチャは1日 ${1 + Math.floor(v.luck / 5)} 回（運5ごとに＋1回）`;
+    };
+    const field = (k, label, note) => h("label", { class: "f def-pt" }, h("span", {}, h("b", { text: label }), h("small", { text: note })),
+      defNum(v[k], { max: String(R.points), oninput: (e) => { v[k] = Math.max(0, Math.floor(Number(e.target.value) || 0)); showSum(); } }));
+    const msgBox = h("div", { "aria-live": "polite" });
+    const go = h("button", { type: "submit", class: "btn go" }, "参加する");
+    showSum();
+    defModal(`${d.name}に参加`, (close) => [
+      h("p", { text: `得点 ${R.start} 点からスタート。攻め・守り・運に ${R.points} ポイントを振り分けてね。` }),
+      h("div", { class: "notice warn", style: "text-align:left", text: NAME_RULE }),
+      h("form", { class: "asec", style: "gap:10px", novalidate: true, onsubmit: async (e) => {
+        e.preventDefault();
+        if (!nick.value.trim() || !name.value.trim()) { msgBox.replaceChildren(h("div", { class: "notice bad", text: "ニックネームと本名を入れてください。" })); return; }
+        if (v.atk + v.def + v.luck !== R.points) { msgBox.replaceChildren(h("div", { class: "notice bad", text: `合計がちょうど ${R.points} になるようにしてね。` })); return; }
+        go.disabled = true;
+        const r = await defCall({ action: "defJoin", nick: nick.value.trim(), name: name.value.trim(), ...v });
+        go.disabled = false;
+        if (r && r.ok) { close(); SND.fanfare("R"); toast("参加しました！さっそく攻めてみよう"); }
+        else msgBox.replaceChildren(h("div", { class: "notice bad", text: DEF_ERR[r && r.error] || "参加できませんでした。" }));
+      } },
+        h("label", { class: "f" }, "ニックネーム（フィールドに出ます）", nick),
+        h("label", { class: "f" }, "本名（運営にだけ表示されます。賞品を渡すために使います）", name),
+        field("atk", "⚔️ 攻め", "相手の守りより大きいと、差の分の得点をうばえる"),
+        field("def", "🛡️ 守り", "攻めより大きい（同じ）と防衛成功で＋" + R.win + "点"),
+        field("luck", "🍀 運", "5ごとにガチャが1日＋1回"),
+        sum, hint,
+        h("p", { class: "small", style: "text-align:left;color:var(--bad)", text: DIG_RULE.replace("掘れなくなります", "参加できなくなります") }),
+        msgBox,
+        h("div", { class: "btns" }, go, h("button", { type: "button", class: "btn ghost", onclick: close }, "やめる"))),
+    ]);
+  }
+  function openDefTarget(p) {
+    const d = S.def, me = d.me;
+    const hit = me.hit.includes(p.pid), tr = me.treaty.includes(p.pid);
+    const mate = me.company && me.company.members.some((x) => x.pid === p.pid);
+    const out = me.offersOut.filter((o) => o.toPid === p.pid);
+    const pay = defNum(Math.min(5, me.score), { max: String(me.score) });
+    defModal(p.nick, (close) => {
+      const act = (fn) => async () => { const r = await fn(); if (r && r.ok) close(); };
+      let attack;
+      if (tr) attack = h("div", { class: "notice ok", text: "🤝 条約を結んでいるので、おたがい攻められません。" });
+      else if (mate) attack = h("div", { class: "notice ok", text: "🏢 同じ会社の仲間です。" });
+      else if (me.attacksLeft <= 0) attack = h("div", { class: "notice warn", text: "今日の攻める回数は使い切りました。" });
+      else if (hit && !me.cards.same) attack = h("div", { class: "notice warn", text: "この人はもう攻めました。同一カードがあれば、もう一度攻められます。" });
+      else attack = h("button", { type: "button", class: "btn go", onclick: act(() => defDoAttack(p, hit)) }, hit ? "同一カードを使って攻める" : "⚔️ 攻める");
+      return [
+        h("p", { class: "def-big" }, `${p.rank}位　`, h("b", { text: String(p.score) }), " 点"),
+        h("p", { class: "small muted", text: `あなたの攻め ${me.atk}。相手の守りは見えません。攻めが守りより大きければ、差の分の得点をうばえます。` }),
+        attack,
+        !tr && !mate ? h("div", { class: "def-sub" },
+          h("h3", { text: "🤝 条約（おたがい攻めない）" }),
+          out.some((o) => o.type === "treaty") ? h("p", { class: "small muted", text: "申し込み中です。返事を待ってね。" })
+            : me.cards.treaty ? h("button", { type: "button", class: "btn sm", onclick: act(() => defCall({ action: "defOffer", type: "treaty", target: p.pid }, "条約を申し込みました")) }, `交渉権を使って申し込む（${me.cards.treaty}枚）`)
+            : h("p", { class: "small muted", text: "ガチャで「交渉権」が出たら申し込めます。" })) : null,
+        !mate && me.score > p.score && (!me.company || me.company.boss) ? h("div", { class: "def-sub" },
+          h("h3", { text: "🏢 会社に誘う" }),
+          out.some((o) => o.type === "company") ? h("p", { class: "small muted", text: "誘っています。返事を待ってね。" }) : [
+            h("p", { class: "small muted", text: `入ってくれたら自分の得点からわたす点数を決めてね。会社ができると、入るたびに「人数×${d.rules.coBonus}点」が会社に入り、社長が分けられます。` }),
+            h("label", { class: "f def-pt" }, h("span", {}, h("b", { text: "わたす得点" })), pay),
+            h("button", { type: "button", class: "btn sm", onclick: act(() => defCall({ action: "defOffer", type: "company", target: p.pid, pay: Math.floor(Number(pay.value) || 0) }, "会社に誘いました")) }, "誘う")]) : null,
+        h("div", { class: "btns" }, h("button", { type: "button", class: "btn ghost", onclick: close }, "とじる")),
+      ];
+    });
+  }
+  async function defDoAttack(p, same) {
+    const r = await defCall({ action: "defAttack", target: p.pid, same: !!same });
+    if (r && r.ok && r.result) {
+      const x = r.result;
+      if (x.kind === "win") { SND.fanfare(x.take >= 5 ? "SR" : "R"); defModal("攻撃成功！", (c) => [h("p", { class: "def-big" }, h("b", { text: `＋${x.take}` }), " 点"), h("p", { text: `${x.targetNick} さんから ${x.take} 点うばった！` }), h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: c }, "OK"))]); }
+      else defModal(x.kind === "barrier" ? "バリアにはじかれた！" : "防がれた…", (c) => [h("p", { text: `${x.targetNick} さんが守り切りました（相手に＋${S.def.rules.win}点）。` }), h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: c }, "OK"))]);
+    }
+    return r;
+  }
+  async function defDoGacha() {
+    const r = await defCall({ action: "defGacha" });
+    if (r && r.ok && r.item) {
+      const it = r.item, card = !["atk", "def", "score"].includes(it.k);
+      SND.fanfare(card ? "SR" : "R");
+      defModal("ガチャの結果", (c) => [h("div", { class: "def-prize" + (card ? " card" : "") , text: it.label }),
+        h("p", { class: "small muted", text: { barrier: "使った日は2回まで必ず守れます。", same: "もう攻めた人を、もう一度攻められます。", extra: "使うと今日の攻める回数が＋1回。", treaty: "相手を選んで、おたがい攻めない条約を申し込めます。" }[it.k] || "" }),
+        h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: c }, "OK"))]);
+    }
+  }
+  function renderDef() {
+    const box = $("def"); if (!box) return;
+    const d = S.def;
+    if (!d) { box.replaceChildren(); return; }
+    const me = d.me, R = d.rules, busy = !!S.defBusy;
+    const period = d.start || d.end ? `${defMD(d.start) || "?"} 〜 ${defMD(d.end) || "?"}` : "";
+    const head = h("div", { class: "def-head" },
+      h("div", {}, h("h2", { text: `🛡️ ${d.name}` }), h("div", { class: "small" }, h("span", { class: "pill " + (d.phase === "open" ? "ok" : "warn"), text: DEF_PHASE[d.phase] }), period ? `　${period}` : "")),
+      d.prize ? h("div", { class: "def-prizebox" }, h("small", { text: "優勝賞品" }), h("b", { text: d.prize })) : null);
+    const rules = h("details", { class: "def-rules" }, h("summary", { text: "ルール" }), h("ul", {},
+      h("li", { text: `はじめは ${R.start} 点。攻め・守り・運に ${R.points} ポイントを振り分けて参加。` }),
+      h("li", { text: `1日 ${R.attacks} 回、ほかの人を攻められる。一度攻めた人は期間中もう攻められない（同一カードで例外）。` }),
+      h("li", { text: `攻め ＞ 相手の守り なら、差の分の得点をうばう。守りの方が大きい（同じ）なら防衛成功で、守った人が ＋${R.win} 点。` }),
+      h("li", { text: "ガチャは1日1回＋運5ごとに1回。攻め・守り・得点アップや、バリア・同一・攻め回数カード、交渉権が出る。" }),
+      h("li", { text: `得点を1日 ${R.conv} ポイントまで、攻め・守り・運に振り分けられる（得点はその分へる）。` }),
+      h("li", { text: `得点の高い人は、低い人を得点をわたして会社に誘える。入るたびに会社に「人数×${R.coBonus}点」が入り、社長がメンバーに分ける。同じ会社の人は攻められない。` }),
+      h("li", { text: "期間の最後に得点1位の人が優勝！同点なら先にその点数になった人。" })));
+    const parts = [head];
+    if (d.winner) parts.push(h("div", { class: "def-win" }, h("small", { text: "優勝" }), h("b", { text: d.winner.nick }), h("span", { text: `${d.winner.score} 点` })));
+    if (me && me.banned) parts.push(h("div", { class: "notice bad", text: "このスマホの参加は、運営が無効にしました。" }));
+    else if (!me || !me.joined) {
+      if (d.phase !== "over") parts.push(h("div", { class: "def-join" }, h("p", { text: d.phase === "before" ? "まだ始まっていませんが、先に参加しておけます。" : "参加して、得点1位を目指そう！" }),
+        h("button", { type: "button", class: "btn go", onclick: openDefJoin }, "参加する")));
+    } else {
+      const c = me.cards;
+      const can = d.phase === "open" && !busy;
+      const conv = { atk: 0, def: 0, luck: 0 };
+      parts.push(h("div", { class: "def-me" },
+        h("div", { class: "def-score" }, h("small", { text: `${me.nick}　${me.rank}位` }), h("b", { text: String(me.score) }), h("span", { text: "点" })),
+        h("div", { class: "def-stats" }, [["⚔️ 攻め", me.atk], ["🛡️ 守り", me.def], ["🍀 運", me.luck]].map(([k, v]) => h("div", {}, h("small", { text: k }), h("b", { text: String(v) })))),
+        h("div", { class: "def-left" },
+          h("span", { text: `攻める あと ${me.attacksLeft}/${me.attacksMax}回` }), h("span", { text: `ガチャ あと ${me.gachaLeft}/${me.gachaMax}回` }),
+          me.barrierLeft ? h("span", { class: "on", text: `バリア中（あと${me.barrierLeft}回）` }) : null),
+        h("button", { type: "button", class: "btn go", disabled: !can || me.gachaLeft <= 0, onclick: defDoGacha }, me.gachaLeft > 0 ? "🎰 ガチャを回す" : "今日のガチャは終わり"),
+        h("div", { class: "def-cards" }, [["barrier", "🛡️ バリア"], ["same", "🔁 同一"], ["extra", "➕ 攻め回数"], ["treaty", "🤝 交渉権"]].map(([k, label]) =>
+          h("div", { class: "def-card" + (c[k] ? "" : " none") }, h("span", { text: label }), h("b", { text: `×${c[k]}` }),
+            (k === "barrier" || k === "extra") && c[k] ? h("button", { type: "button", class: "btn sm", disabled: !can || (k === "barrier" && me.barrierLeft > 0), onclick: () => defCall({ action: "defUseCard", card: k }, k === "barrier" ? "バリアを張った！今日は2回まで必ず守れます" : "今日の攻める回数が＋1回！") }, "使う") : null))),
+        h("details", { class: "def-conv" }, h("summary", { text: `得点を振り分ける（今日あと ${me.convLeft} ポイント）` }),
+          h("div", { class: "def-convrow" }, [["atk", "攻め"], ["def", "守り"], ["luck", "運"]].map(([k, l]) => h("label", { class: "f" }, l, defNum(0, { max: String(me.convLeft), oninput: (e) => { conv[k] = Math.max(0, Math.floor(Number(e.target.value) || 0)); } })))),
+          h("p", { class: "small muted", text: "振り分けた分だけ得点がへります。" }),
+          h("button", { type: "button", class: "btn sm", disabled: !can || me.convLeft <= 0, onclick: () => defCall({ action: "defConvert", ...conv }, "振り分けました") }, "振り分ける"))));
+      // 申し込み
+      if (me.offersIn.length || me.offersOut.length) parts.push(h("div", { class: "def-offers" }, h("h3", { text: "申し込み" }),
+        me.offersIn.map((o) => h("div", { class: "def-offer" },
+          h("span", { text: o.type === "treaty" ? `${o.fromNick} さんから条約（おたがい攻めない）の申し込み` : `${o.fromNick} さんの会社へのお誘い（${o.pay}点もらえる）` }),
+          h("span", { class: "btns" },
+            h("button", { type: "button", class: "btn sm cash", disabled: !can, onclick: () => defCall({ action: "defAnswer", id: o.id, yes: true }, o.type === "treaty" ? "条約を結びました" : "会社に入りました") }, "受ける"),
+            h("button", { type: "button", class: "btn sm ghost", disabled: !can, onclick: () => defCall({ action: "defAnswer", id: o.id, yes: false }, "断りました") }, "断る")))),
+        me.offersOut.map((o) => h("div", { class: "def-offer out" },
+          h("span", { text: `${o.toNick} さんに${o.type === "treaty" ? "条約" : `会社のお誘い（${o.pay}点）`}を申し込み中` }),
+          h("button", { type: "button", class: "linkbtn", disabled: !can, onclick: () => defCall({ action: "defAnswer", id: o.id, yes: false }, "取り消しました") }, "取り消す")))));
+      // 会社
+      if (me.company) {
+        const co = me.company, split = {};
+        parts.push(h("div", { class: "def-co" }, h("h3", { text: `🏢 ${co.bossNick} さんの会社` }),
+          h("p", { class: "small" }, "会社の得点：", h("b", { text: `${co.pool} 点` }), co.boss ? "（社長のあなたがメンバーに分けられます）" : "（社長が分けます）"),
+          h("div", { class: "def-members" }, co.members.map((x) => h("div", {}, h("span", { text: (x.boss ? "👑 " : "") + x.nick }), h("small", { text: `${x.score}点` }),
+            co.boss && co.pool > 0 ? defNum(0, { max: String(co.pool), "aria-label": x.nick + "に分ける点", oninput: (e) => { split[x.pid] = Math.max(0, Math.floor(Number(e.target.value) || 0)); } }) : null))),
+          co.boss && co.pool > 0 ? h("button", { type: "button", class: "btn sm", disabled: !can, onclick: () => defCall({ action: "defSplit", split }, "会社の得点を分けました") }, "この数で分ける") : null));
+      }
+    }
+    // フィールド（ニックネームと得点だけ）
+    const meId = me && me.pid;
+    const clickable = me && me.joined && d.phase === "open";
+    parts.push(h("h3", { text: `フィールド（${d.field.length}人）` }));
+    parts.push(d.field.length ? h("ol", { class: "def-field" }, d.field.map((p) => {
+      const tags = me && me.joined ? [me.treaty.includes(p.pid) ? "🤝" : "", me.company && me.company.members.some((x) => x.pid === p.pid) ? "🏢" : "", me.hit.includes(p.pid) ? "✔︎攻めた" : ""].filter(Boolean).join(" ") : "";
+      const kids = [h("span", { class: "rk", text: String(p.rank) }), h("span", { class: "nk", text: p.nick }), tags ? h("small", { text: tags }) : null, h("b", { text: `${p.score}点` })];
+      if (p.pid === meId) return h("li", { class: "me" }, ...kids);
+      return h("li", {}, clickable ? h("button", { type: "button", onclick: () => openDefTarget(p) }, ...kids) : kids);
+    })) : h("div", { class: "empty", text: "まだ参加した人はいません。" }));
+    if (clickable) parts.push(h("p", { class: "small muted", text: "名前をタップすると、攻める・条約・会社のお誘いができます。" }));
+    if (me && me.log && me.log.length) parts.push(h("details", { class: "def-log" }, h("summary", { text: "自分の記録" }), h("ul", { class: "texts" }, me.log.map((x) => h("li", {}, h("small", { text: fmtTime(x.at) }), x.text)))));
+    parts.push(rules);
+    put(box, parts);
+  }
+
   const NAME_RULE = "イベントは本名で登録してね。本名でない登録（あだ名・うその名前など）は受け付けず、運営が無効にします。本名は運営（管理者）にしか表示されません。ほかの人に見えるのはニックネームだけです。";
   const DIG_RULE = "ニックネームに下ネタや、人がいやな気持ちになることば・禁止ワードを使った場合は、運営が無効にして消します（そのスマホからは掘れなくなります）。";
   S.digSel = -1;
@@ -2450,10 +2713,10 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     }
     if (!bring.childElementCount) bring.append(h("span", { text: "商品がありません" }));
     for (const b of document.querySelectorAll(".atabs button")) b.setAttribute("aria-selected", String(b.dataset.tab === A.tab));
-    $("ad-orders").hidden = A.tab !== "orders"; $("ad-products").hidden = A.tab !== "products"; $("ad-settings").hidden = A.tab !== "settings"; $("ad-survey").hidden = A.tab !== "survey"; const evOn = A.tab === "event"; $("ad-event").hidden = !evOn || A.evTab !== "roulette"; $("ad-chat").hidden = A.tab !== "chat"; $("ad-review").hidden = A.tab !== "review"; $("ad-gacha").hidden = !evOn || A.evTab !== "gacha"; $("ad-dig").hidden = !evOn || A.evTab !== "dig";
+    $("ad-orders").hidden = A.tab !== "orders"; $("ad-products").hidden = A.tab !== "products"; $("ad-settings").hidden = A.tab !== "settings"; $("ad-survey").hidden = A.tab !== "survey"; const evOn = A.tab === "event"; $("ad-event").hidden = !evOn || A.evTab !== "roulette"; $("ad-chat").hidden = A.tab !== "chat"; $("ad-review").hidden = A.tab !== "review"; $("ad-gacha").hidden = !evOn || A.evTab !== "gacha"; $("ad-dig").hidden = !evOn || A.evTab !== "dig"; $("ad-def").hidden = !evOn || A.evTab !== "def";
     const digPend = ((A.data.dig && A.data.dig.invites) || []).filter((x) => x.status === "pending" || x.status === "cap").length;
     const evBox = $("ad-evtabs"); evBox.hidden = !evOn;
-    put(evBox, [["roulette", "ルーレット", 0], ["dig", "穴掘り", digPend], ["gacha", "ガチャ", 0]].map(([id, label, n]) => h("button", { type: "button", role: "tab", class: "et-" + id, "aria-selected": String(A.evTab === id),
+    put(evBox, [["roulette", "ルーレット", 0], ["dig", "穴掘り", digPend], ["gacha", "ガチャ", 0], ["def", "防衛戦", 0]].map(([id, label, n]) => h("button", { type: "button", role: "tab", class: "et-" + id, "aria-selected": String(A.evTab === id),
       onclick: () => { A.evTab = id; renderAdmin(); } }, label, n ? h("span", { class: "badge", text: String(n) }) : null)));
     $("tab-event").textContent = digPend ? `イベント（${digPend}）` : "イベント";
     for (const b of document.querySelectorAll("#ad-filter button")) b.setAttribute("aria-pressed", String(b.dataset.f === A.filter));
@@ -2466,6 +2729,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     if (A.tab === "review") renderReviewAdmin();
     if (evOn && A.evTab === "gacha") renderGachaAdmin();
     if (evOn && A.evTab === "dig") renderDigAdmin();
+    if (evOn && A.evTab === "def") renderDefAdmin();
     const unread = ((A.data.chat || []).reduce((a, t) => a + (t.unread || 0), 0));
     $("tab-chat").textContent = unread ? `メッセージ（${unread}）` : "メッセージ";
     renderAdminBusy();
@@ -3767,6 +4031,65 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
             if (resetInput.value.trim() !== "リセット") { toast("「リセット」と入力してから押してください。", true); return; }
             adminCall("adminDigReset", { confirm: "リセット" });
           } }, "新しい地面にする"))));
+    renderAdminBusy();
+  }
+
+  function renderDefAdmin() {
+    const box = $("ad-def");
+    const g = A.data.defense;
+    if (!g) { put(box, h("div", { class: "empty", text: "Apps Script を新しいまとめ版に貼りかえると使えます。" })); return; }
+    const d = A.dfDraft || (A.dfDraft = { name: g.name, start: g.start, end: g.end, prize: g.prize });
+    const set = (k) => (e) => { d[k] = e.target.value; };
+    const inp = (attrs) => h("input", { ...attrs, style: "font:500 16px var(--font-body);padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%" });
+    const resetInput = inp({ type: "text", placeholder: "リセット", autocomplete: "off", "aria-label": "確認のための文字" });
+    const phase = { off: "止めています", before: "始まる前（参加だけできます）", open: "開催中", over: "終わりました（結果を出しています）" }[g.phase];
+    const top = g.players[0];
+    put(box,
+      h("div", { class: "panel openbox" },
+        h("div", {}, h("div", { class: "small muted", text: "いまの状態" }), h("div", { class: "state", text: g.on ? `防衛戦：${phase}` : "防衛戦は止めています" }),
+          h("div", { class: "small muted", text: `参加 ${g.players.length}人${top ? `・いまの1位 ${top.nick}（${top.name}）${top.score}点` : ""}` })),
+        h("button", { type: "button", class: g.on ? "btn danger" : "btn", onclick: () => adminCall("adminDefSave", { def: { on: !g.on } }) }, g.on ? "防衛戦を止める" : "防衛戦を出す")),
+      h("form", { class: "panel", onsubmit: async (e) => { e.preventDefault(); const r = await adminCall("adminDefSave", { def: { ...d } }); if (r && r.ok) { A.dfDraft = null; renderAdmin(); } } },
+        h("h3", { text: "期間と優勝賞品" }),
+        h("label", { class: "f" }, "ゲームの名前", inp({ type: "text", maxlength: "30", value: d.name, oninput: set("name") })),
+        h("div", { style: "display:grid;grid-template-columns:1fr 1fr;gap:8px" },
+          h("label", { class: "f" }, "始まる日", inp({ type: "date", value: d.start, oninput: set("start") })),
+          h("label", { class: "f" }, "終わる日（この日まで）", inp({ type: "date", value: d.end, oninput: set("end") }))),
+        h("label", { class: "f" }, "優勝賞品", inp({ type: "text", maxlength: "100", placeholder: "例：好きなグミ3個", value: d.prize, oninput: set("prize") })),
+        h("p", { class: "small muted", text: "終わる日の次の日になると、得点1位の人を優勝として表示します（同点なら先にその点数になった人）。始まる日の前は、参加だけできます。" }),
+        h("div", { class: "btns", style: "justify-content:flex-end" }, h("button", { type: "submit", class: "btn sm" }, "保存"))),
+      h("h3", { text: `ランキング（${g.players.length}人）` }),
+      h("p", { class: "small muted", text: "本名は管理画面にしか出ません。ニックネームが下ネタや禁止ワードの人、本名でない人は「無効にする」でフィールドから消せます。" }),
+      g.players.length ? h("div", { class: "ev-wrap" }, h("table", { class: "ev-table" },
+        h("thead", {}, h("tr", {}, ["順位", "ニックネーム", "得点", "攻/守/運", "本名", ""].map((t) => h("th", { text: t })))),
+        h("tbody", {}, g.players.map((p) => {
+          const k = "defban:" + p.pid;
+          return h("tr", {}, h("td", { class: "n", text: String(p.rank) }), h("td", { text: p.nick + (p.company ? " 🏢" : "") }), h("td", { class: "n", text: String(p.score) }),
+            h("td", { class: "n", text: `${p.atk}/${p.def}/${p.luck}` }), h("td", { text: p.name }),
+            h("td", {}, A.confirm === k
+              ? h("span", { class: "btns", style: "flex-wrap:nowrap" },
+                  h("button", { type: "button", class: "btn danger sm", onclick: () => { A.confirm = null; adminCall("adminDefBan", { pid: p.pid }); } }, "無効にする"),
+                  h("button", { type: "button", class: "btn ghost sm", onclick: () => { A.confirm = null; renderDefAdmin(); } }, "やめる"))
+              : h("button", { type: "button", class: "linkbtn", onclick: () => { A.confirm = k; renderDefAdmin(); } }, "無効にする")));
+        })))) : h("div", { class: "empty", text: "まだ参加した人はいません。" }),
+      g.banned.length ? h("div", { class: "panel" }, h("h3", { text: `無効にした人（${g.banned.length}人）` }),
+        h("ul", { class: "texts" }, g.banned.map((p) => h("li", {}, `${p.nick}（${p.name}）　`,
+          h("button", { type: "button", class: "linkbtn", onclick: () => adminCall("adminDefUnban", { pid: p.pid }) }, "もとにもどす"))))) : null,
+      g.companies.length || (g.treaties || []).length ? h("div", { class: "panel" }, h("h3", { text: "会社と条約" }),
+        h("ul", { class: "texts" },
+          g.companies.map((c) => h("li", { text: `🏢 社長 ${c.boss}：${c.members.join("・")}（会社の得点 ${c.pool}点）` })),
+          (g.treaties || []).map((t) => h("li", { text: `🤝 ${t[0]} と ${t[1]}` })))) : null,
+      h("h3", { text: "最近のできごと" }),
+      g.log.length ? h("ul", { class: "texts" }, g.log.map((x) => h("li", {}, h("small", { text: fmtTime(x.at) }), x.text))) : h("div", { class: "empty", text: "まだありません。" }),
+      h("div", { class: "panel danger" },
+        h("h3", { text: "最初からやり直す（リセット）" }),
+        h("p", { class: "small muted", text: "参加者・得点・会社・条約・記録を全部消します。期間と賞品の設定は残ります。" }),
+        h("label", { class: "f" }, "リセットするときは「リセット」と入力", resetInput),
+        h("div", { class: "btns", style: "justify-content:flex-end" },
+          h("button", { type: "button", class: "btn danger", onclick: () => {
+            if (resetInput.value.trim() !== "リセット") { toast("「リセット」と入力してから押してください。", true); return; }
+            adminCall("adminDefReset", { confirm: "リセット" });
+          } }, "リセットする"))));
     renderAdminBusy();
   }
 
