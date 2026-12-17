@@ -758,7 +758,8 @@ header.top .gummy.big { width: 70px; height: 64px; }
 .def-left .on { background: #2F5BFF; color: #fff; border-color: #2F5BFF; }
 .def-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .def-card { display: flex; align-items: center; gap: 6px; border: 2px solid var(--line); border-radius: 12px; padding: 6px 8px; font-size: 13px; background: var(--surface); }
-.def-card span { flex: 1; font-weight: 800; }
+.def-card span { flex: 1; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.def-card b { white-space: nowrap; }
 .def-card.none { opacity: .5; }
 .def-card .btn.sm { padding: 4px 10px; }
 .def-conv summary, .def-rules summary, .def-log summary { cursor: pointer; font-weight: 800; }
@@ -1842,6 +1843,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       h("li", { text: `はじめは ${R.start} 点。攻め・守り・運に ${R.points} ポイントを振り分けて参加。` }),
       h("li", { text: `1日 ${R.attacks} 回、ほかの人を攻められる。一度攻めた人は期間中もう攻められない（同一カードで例外）。` }),
       h("li", { text: `攻め ＞ 相手の守り なら、差の分の得点をうばう。守りの方が大きい（同じ）なら防衛成功で、守った人が ＋${R.win} 点。` }),
+      R.buyMax ? h("li", { text: `グミを受け取ると、ガチャが ${R.buyMin === R.buyMax ? R.buyMin : R.buyMin + "〜" + R.buyMax} 回もらえる（予約1件ごと。回さなくても次の日に残る）。` }) : null,
       h("li", { text: "ガチャは1日1回＋運5ごとに1回。攻め・守り・得点アップや、バリア・同一・攻め回数カード、交渉権が出る。" }),
       h("li", { text: `得点を1日 ${R.conv} ポイントまで、攻め・守り・運に振り分けられる（得点はその分へる）。` }),
       h("li", { text: `得点の高い人は、低い人を得点をわたして会社に誘える。入るたびに会社に「人数×${R.coBonus}点」が入り、社長がメンバーに分ける。同じ会社の人は攻められない。` }),
@@ -1860,7 +1862,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         h("div", { class: "def-score" }, h("small", { text: `${me.nick}　${me.rank}位` }), h("b", { text: String(me.score) }), h("span", { text: "点" })),
         h("div", { class: "def-stats" }, [["⚔️ 攻め", me.atk], ["🛡️ 守り", me.def], ["🍀 運", me.luck]].map(([k, v]) => h("div", {}, h("small", { text: k }), h("b", { text: String(v) })))),
         h("div", { class: "def-left" },
-          h("span", { text: `攻める あと ${me.attacksLeft}/${me.attacksMax}回` }), h("span", { text: `ガチャ あと ${me.gachaLeft}/${me.gachaMax}回` }),
+          h("span", { text: `攻める あと ${me.attacksLeft}/${me.attacksMax}回` }), h("span", { text: `ガチャ あと ${me.gachaLeft}回` + (me.gachaBonus ? `（グミ購入ぶん ${me.gachaBonus}回）` : "") }),
           me.barrierLeft ? h("span", { class: "on", text: `バリア中（あと${me.barrierLeft}回）` }) : null),
         h("button", { type: "button", class: "btn go", disabled: !can || me.gachaLeft <= 0, onclick: defDoGacha }, me.gachaLeft > 0 ? "🎰 ガチャを回す" : "今日のガチャは終わり"),
         h("div", { class: "def-cards" }, [["barrier", "🛡️ バリア"], ["same", "🔁 同一"], ["extra", "➕ 攻め回数"], ["treaty", "🤝 交渉権"]].map(([k, label]) =>
@@ -4038,7 +4040,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     const box = $("ad-def");
     const g = A.data.defense;
     if (!g) { put(box, h("div", { class: "empty", text: "Apps Script を新しいまとめ版に貼りかえると使えます。" })); return; }
-    const d = A.dfDraft || (A.dfDraft = { name: g.name, start: g.start, end: g.end, prize: g.prize });
+    const d = A.dfDraft || (A.dfDraft = { name: g.name, start: g.start, end: g.end, prize: g.prize, buyMin: g.buyMin == null ? 3 : g.buyMin, buyMax: g.buyMax == null ? 5 : g.buyMax });
     const set = (k) => (e) => { d[k] = e.target.value; };
     const inp = (attrs) => h("input", { ...attrs, style: "font:500 16px var(--font-body);padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%" });
     const resetInput = inp({ type: "text", placeholder: "リセット", autocomplete: "off", "aria-label": "確認のための文字" });
@@ -4056,6 +4058,11 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
           h("label", { class: "f" }, "始まる日", inp({ type: "date", value: d.start, oninput: set("start") })),
           h("label", { class: "f" }, "終わる日（この日まで）", inp({ type: "date", value: d.end, oninput: set("end") }))),
         h("label", { class: "f" }, "優勝賞品", inp({ type: "text", maxlength: "100", placeholder: "例：好きなグミ3個", value: d.prize, oninput: set("prize") })),
+        h("strong", { class: "small", text: "グミを受け取ったときにもらえるガチャの回数（予約1件ごと）" }),
+        h("div", { style: "display:grid;grid-template-columns:1fr 1fr;gap:8px" },
+          h("label", { class: "f" }, "最小", inp({ type: "number", inputmode: "numeric", min: "0", max: "20", step: "1", value: String(d.buyMin), oninput: set("buyMin") })),
+          h("label", { class: "f" }, "最大", inp({ type: "number", inputmode: "numeric", min: "0", max: "20", step: "1", value: String(d.buyMax), oninput: set("buyMax") }))),
+        h("p", { class: "small muted", text: "「受け取り」で受取済みにしたときに、防衛戦に参加している人へあげます（ガチャの予約と穴掘りで当たったグミはのぞく）。0にするとあげません。" }),
         h("p", { class: "small muted", text: "終わる日の次の日になると、得点1位の人を優勝として表示します（同点なら先にその点数になった人）。始まる日の前は、参加だけできます。" }),
         h("div", { class: "btns", style: "justify-content:flex-end" }, h("button", { type: "submit", class: "btn sm" }, "保存"))),
       h("h3", { text: `ランキング（${g.players.length}人）` }),
