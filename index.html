@@ -776,13 +776,58 @@ header.top .gummy.big { width: 70px; height: 64px; }
 .def-members { display: grid; gap: 6px; }
 .def-members div { display: grid; grid-template-columns: 1fr auto 80px; align-items: center; gap: 8px; }
 .def-members div:not(:has(input)) { grid-template-columns: 1fr auto; }
-.def-field { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
-.def-field li > button, .def-field li.me, .def-field li:not(:has(button)) { width: 100%; display: flex; align-items: center; gap: 8px; border: 2px solid var(--line); border-radius: 12px; padding: 8px 10px; background: var(--surface); color: var(--ink); font: inherit; text-align: left; }
-.def-field li > button { cursor: pointer; }
-.def-field li.me { border-color: #2F5BFF; background: #EAF0FF; color: #2B1340; }
-.def-field .rk { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--edge); color: #fff; font-weight: 800; font-size: 13px; flex: none; }
-.def-field .nk { flex: 1; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.def-field small { font-size: 11px; opacity: .8; }
+.def-fwrap { display: grid; gap: 8px; }
+.def-fhead { display: flex; align-items: baseline; justify-content: space-between; padding: 8px 14px; border-radius: 14px 14px 4px 4px;
+  background: linear-gradient(180deg, #4A3B2C, #2E241B); color: #FFE7A8; font-weight: 900; letter-spacing: .08em; border: 3px solid var(--edge); }
+.def-fhead span { font-family: var(--font-display, inherit); font-size: 18px; }
+.def-fhead small { color: #E8D3A2; font-weight: 700; letter-spacing: 0; }
+.def-field { --side: 4; position: relative; display: grid; grid-template-columns: repeat(var(--side), minmax(0, 1fr)); gap: 4px; padding: 14px;
+  aspect-ratio: 1 / 1; border: 3px solid var(--edge); border-radius: 6px;
+  background:
+    linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px) 0 0 / calc(100% / var(--side)) calc(100% / var(--side)),
+    linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px) 0 0 / calc(100% / var(--side)) calc(100% / var(--side)),
+    radial-gradient(circle at 30% 25%, #5E8A3A, #3E6527 55%, #2C4A1C);
+  box-shadow: inset 0 0 0 6px #7A6A55, inset 0 0 0 9px #4A3B2C, inset 0 0 30px rgba(0,0,0,.45), 5px 5px 0 #2B1340; }
+.def-field::before, .def-field::after { content: ""; position: absolute; left: 10px; right: 10px; height: 8px; pointer-events: none;
+  background: repeating-linear-gradient(90deg, #7A6A55 0 14px, transparent 14px 22px); }
+.def-field::before { top: -11px; }
+.def-field::after { bottom: -11px; transform: scaleY(-1); }
+.def-field.empty-f { place-items: center; }
+.def-field.empty-f p { grid-column: 1 / -1; color: #F3F7E8; font-weight: 800; text-align: center; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.def-cell { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; }
+.def-cell .deco { font-size: clamp(12px, 4vw, 20px); opacity: .55; filter: saturate(.7); }
+.def-shield { position: relative; width: 100%; height: 100%; padding: 0; border: 0; background: none; font: inherit; color: #fff; display: grid; place-items: center; }
+button.def-shield { cursor: pointer; }
+button.def-shield:active .sh { transform: scale(.94); }
+button.def-shield:focus-visible { outline: 3px solid #FFD23F; outline-offset: 1px; border-radius: 8px; }
+.def-shield .sh { --c1: #E2424E; --c2: #9E1F2D; width: 96%; height: 98%; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 7% 4% 0; gap: 1px;
+  clip-path: polygon(50% 100%, 6% 74%, 0 8%, 50% 0, 100% 8%, 94% 74%);
+  background: linear-gradient(160deg, var(--c1), var(--c2)); box-shadow: inset 0 0 0 3px rgba(255,255,255,.35); transition: transform .1s;
+  filter: drop-shadow(0 2px 0 rgba(0,0,0,.4)); }
+.def-shield.me .sh { --c1: #3D7BFF; --c2: #1D3FB0; }
+.def-shield.ally .sh { --c1: #2DBE7E; --c2: #157A4E; }
+.def-shield.mate .sh { --c1: #F2B632; --c2: #B07A0C; color: #2B1340; }
+.def-shield.hit .sh { filter: grayscale(.55) brightness(.85) drop-shadow(0 2px 0 rgba(0,0,0,.4)); }
+.def-shield.top .sh { box-shadow: inset 0 0 0 3px #FFD23F; }
+.def-shield .rk { font-size: clamp(8px, 2.3vw, 11px); font-weight: 900; opacity: .9; line-height: 1.1; }
+.def-shield .rk.medal { font-size: clamp(10px, 3vw, 14px); opacity: 1; line-height: 1; }
+.def-shield .nk { max-width: 100%; font-size: clamp(8px, 2.5vw, 12px); font-weight: 900; line-height: 1.15; overflow: hidden; word-break: break-all; text-align: center;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.def-field.dense .nk { -webkit-line-clamp: 1; }
+.def-field.dense { gap: 3px; padding: 12px; }
+.def-field.xdense .sh { padding-top: 4%; gap: 0; }
+.def-field.xdense .sc small { display: none; }
+.def-field.xdense b { font-size: clamp(11px, 3.6vw, 18px); }
+.def-shield .sc { display: flex; align-items: baseline; gap: 1px; }
+.def-shield b { font-size: clamp(12px, 4.2vw, 20px); font-weight: 900; line-height: 1.05; text-shadow: 0 1px 0 rgba(0,0,0,.35); }
+.def-shield.mate b { text-shadow: none; }
+.def-shield small { font-size: clamp(7px, 2vw, 10px); font-weight: 800; line-height: 1; }
+.def-shield .mk { position: absolute; bottom: -2px; right: -2px; z-index: 1; font-size: clamp(7px, 2.2vw, 10px); font-weight: 900; background: #fff; color: #2B1340; border: 2px solid #2B1340; border-radius: 999px; padding: 0 4px; line-height: 1.3; }
+.def-shield.me .mk { background: #FFD23F; }
+.def-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; font-weight: 800; }
+.def-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.def-legend .lg { width: 12px; height: 14px; clip-path: polygon(50% 100%, 6% 74%, 0 8%, 50% 0, 100% 8%, 94% 74%); background: #E2424E; }
+.def-legend .lg.me { background: #3D7BFF; } .def-legend .lg.ally { background: #2DBE7E; } .def-legend .lg.mate { background: #F2B632; }
 .def-rules ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; }
 .def-big { font-size: 18px; }
 .def-big b { font-size: 34px; }
@@ -1830,6 +1875,48 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: c }, "OK"))]);
     }
   }
+  // 戦場のマス目に置く場所。pid から決めるので、得点が変わっても場所は動かない
+  function defHash(str) { let x = 2166136261; for (const c of String(str)) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619); } return x >>> 0; }
+  function defFieldView(d, me) {
+    const list = d.field, n = list.length;
+    const meId = me && me.pid;
+    const clickable = !!(me && me.joined && d.phase === "open");
+    const head = h("div", { class: "def-fhead" }, h("span", { text: "⚔️ 戦場" }), h("small", { text: `${n}人が参戦中` }));
+    if (!n) return h("div", { class: "def-fwrap" }, head, h("div", { class: "def-field empty-f", style: "--side:3" }, h("p", { text: "まだだれもいません。一番乗りで陣地をとろう！" })));
+    let side = Math.max(3, Math.ceil(Math.sqrt(n * 1.2)));
+    if (side > 6) side = Math.max(6, Math.ceil(Math.sqrt(n)));
+    const cells = new Array(side * side).fill(null);
+    [...list].sort((a, b) => defHash(a.pid) - defHash(b.pid) || (a.pid < b.pid ? -1 : 1)).forEach((p) => {
+      let i = defHash(p.pid + "#") % cells.length;
+      while (cells[i]) i = (i + 1) % cells.length;
+      cells[i] = p;
+    });
+    const deco = ["🌲", "", "⛰️", "", "", "🌿", "", "🪨", ""];
+    const grid = h("div", { class: "def-field" + (side >= 5 ? " dense" : "") + (side >= 6 ? " xdense" : ""), style: `--side:${side}`, role: "list", "aria-label": "戦場" }, cells.map((p, i) => {
+      if (!p) return h("div", { class: "def-cell", "aria-hidden": "true" }, h("span", { class: "deco", text: deco[defHash("d" + i) % deco.length] }));
+      const ally = me && me.joined && me.treaty.includes(p.pid);
+      const mate = me && me.joined && me.company && me.company.members.some((x) => x.pid === p.pid);
+      const hit = me && me.joined && me.hit.includes(p.pid);
+      const cls = "def-shield" + (p.pid === meId ? " me" : mate ? " mate" : ally ? " ally" : "") + (hit ? " hit" : "") + (p.rank === 1 ? " top" : "");
+      const mark = p.pid === meId ? "あなた" : mate ? "🏢" : ally ? "🤝" : hit ? "✔︎" : "";
+      const inner = [
+        h("span", { class: "sh" },
+          h("span", { class: "rk" + (p.rank <= 3 ? " medal" : ""), text: p.rank <= 3 ? ["👑", "🥈", "🥉"][p.rank - 1] : p.rank + "位" }),
+          h("span", { class: "nk", text: p.nick, title: p.nick }),
+          h("span", { class: "sc" }, h("b", { text: String(p.score) }), h("small", { text: "点" }))),
+        mark ? h("span", { class: "mk", text: mark }) : null,
+      ];
+      const label = `${p.rank}位 ${p.nick} ${p.score}点`;
+      return h("div", { class: "def-cell", role: "listitem" }, clickable && p.pid !== meId
+        ? h("button", { type: "button", class: cls, "aria-label": label + "（タップで攻める・条約・会社）", onclick: () => openDefTarget(p) }, ...inner)
+        : h("div", { class: cls, "aria-label": label }, ...inner));
+    }));
+    return h("div", { class: "def-fwrap" }, head, grid,
+      h("div", { class: "def-legend" },
+        h("span", {}, h("i", { class: "lg me" }), "あなた"), h("span", {}, h("i", { class: "lg" }), "相手"),
+        h("span", {}, h("i", { class: "lg ally" }), "条約"), h("span", {}, h("i", { class: "lg mate" }), "同じ会社"), h("span", { text: "✔︎ 攻めた" })),
+      clickable ? h("p", { class: "small muted", text: "盾をタップすると、攻める・条約・会社のお誘いができます。" }) : null);
+  }
   function renderDef() {
     const box = $("def"); if (!box) return;
     const d = S.def;
@@ -1892,17 +1979,8 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
           co.boss && co.pool > 0 ? h("button", { type: "button", class: "btn sm", disabled: !can, onclick: () => defCall({ action: "defSplit", split }, "会社の得点を分けました") }, "この数で分ける") : null));
       }
     }
-    // フィールド（ニックネームと得点だけ）
-    const meId = me && me.pid;
-    const clickable = me && me.joined && d.phase === "open";
-    parts.push(h("h3", { text: `フィールド（${d.field.length}人）` }));
-    parts.push(d.field.length ? h("ol", { class: "def-field" }, d.field.map((p) => {
-      const tags = me && me.joined ? [me.treaty.includes(p.pid) ? "🤝" : "", me.company && me.company.members.some((x) => x.pid === p.pid) ? "🏢" : "", me.hit.includes(p.pid) ? "✔︎攻めた" : ""].filter(Boolean).join(" ") : "";
-      const kids = [h("span", { class: "rk", text: String(p.rank) }), h("span", { class: "nk", text: p.nick }), tags ? h("small", { text: tags }) : null, h("b", { text: `${p.score}点` })];
-      if (p.pid === meId) return h("li", { class: "me" }, ...kids);
-      return h("li", {}, clickable ? h("button", { type: "button", onclick: () => openDefTarget(p) }, ...kids) : kids);
-    })) : h("div", { class: "empty", text: "まだ参加した人はいません。" }));
-    if (clickable) parts.push(h("p", { class: "small muted", text: "名前をタップすると、攻める・条約・会社のお誘いができます。" }));
+    // フィールド（ニックネームと得点だけ）：四角い戦場に、盾の形で置く
+    parts.push(defFieldView(d, me));
     if (me && me.log && me.log.length) parts.push(h("details", { class: "def-log" }, h("summary", { text: "自分の記録" }), h("ul", { class: "texts" }, me.log.map((x) => h("li", {}, h("small", { text: fmtTime(x.at) }), x.text)))));
     parts.push(rules);
     put(box, parts);
