@@ -856,6 +856,87 @@ button.def-shield:focus-visible { outline: 3px solid #FFD23F; outline-offset: 1p
 .def-sub h3 { font-size: 16px; }
 .def-prize { font-size: 28px; font-weight: 900; padding: 18px; border: 3px solid var(--edge); border-radius: 18px; background: #FFF3C4; color: #2B1340; }
 .def-prize.card { background: linear-gradient(120deg, #2F5BFF, #8E5CF7); color: #fff; }
+/* ---- 防衛戦：戦いのデザイン（暗い戦場・はっきりした文字） ---- */
+.panel.defp { --dk: #150E2B; --gold: #FFD23F; --txt: #FFF6E2; --sub: #D9CCF2;
+  background: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 32px 32px, linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 32px 32px,
+    radial-gradient(ellipse at 50% 0%, #3A2A6E 0%, #22174A 45%, #120C26 100%);
+  color: var(--txt); border: 3px solid #0B0718; box-shadow: 5px 5px 0 #E2424E; }
+.panel.defp h3 { color: var(--gold); font: 900 17px var(--font-display); letter-spacing: .04em; }
+.panel.defp .small, .panel.defp .muted, .panel.defp .small.muted { color: var(--sub); }
+.panel.defp .empty { color: var(--sub); }
+.panel.defp .def-head h2 { font: 400 30px/1.1 "Dela Gothic One", var(--font-display); color: var(--gold); letter-spacing: .06em;
+  -webkit-text-stroke: 6px #0B0718; paint-order: stroke fill; text-shadow: 0 4px 0 #0B0718, 0 0 18px rgba(255,210,63,.35); }
+.panel.defp .def-head .small { color: var(--txt); }
+.panel.defp .pill.ok { background: #E2424E; color: #fff; }
+.panel.defp .pill.warn { background: #FFD23F; color: #2B1340; }
+.panel.defp .def-prizebox { background: linear-gradient(180deg, #FFE27A, #F5B93A); border-color: #0B0718; box-shadow: 0 4px 0 #0B0718; }
+.panel.defp .def-me { background: linear-gradient(180deg, rgba(61,123,255,.22), rgba(20,14,43,.9)); border: 3px solid #4D8BFF; box-shadow: 0 0 0 3px #0B0718, 0 0 22px rgba(77,139,255,.35); color: var(--txt); }
+.panel.defp .def-score small { color: var(--sub); font-size: 14px; }
+.panel.defp .def-score b { font: 400 48px/1 "Dela Gothic One", var(--font-display); color: var(--gold); -webkit-text-stroke: 5px #0B0718; paint-order: stroke fill; }
+.panel.defp .def-score span { font-weight: 900; }
+.panel.defp .def-stats div { background: #1B1338; border: 2px solid #0B0718; border-top: 5px solid #fff; color: var(--txt); padding: 8px 4px; }
+.panel.defp .def-stats .atk { border-top-color: #FF5A65; } .panel.defp .def-stats .def { border-top-color: #4D8BFF; } .panel.defp .def-stats .luck { border-top-color: #2DBE7E; }
+.panel.defp .def-stats small { font-weight: 800; font-size: 13px; color: var(--sub); }
+.panel.defp .def-stats b { font: 400 30px/1.1 "Dela Gothic One", var(--font-display); }
+.panel.defp .def-stats .atk b { color: #FF8A92; } .panel.defp .def-stats .def b { color: #8FB4FF; } .panel.defp .def-stats .luck b { color: #7FE3B5; }
+.panel.defp .def-left span { border-color: rgba(255,246,226,.35); background: rgba(0,0,0,.25); color: var(--txt); font-size: 14px; }
+.panel.defp .def-left .on { background: #3D7BFF; border-color: #8FB4FF; }
+.panel.defp .btn.go { background: linear-gradient(180deg, #FF6A3D, #E2424E); color: #fff; border: 3px solid #0B0718; box-shadow: 0 5px 0 #0B0718; font-size: 17px; letter-spacing: .04em; }
+.panel.defp .btn.go:disabled { background: #4A4166; color: #B9B0D0; }
+.panel.defp .btn:not(.go):not(.ghost) { background: var(--gold); color: #2B1340; border: 2px solid #0B0718; }
+.panel.defp .btn.ghost { background: transparent; color: var(--txt); border-color: rgba(255,246,226,.4); }
+.panel.defp .linkbtn { color: var(--sub); }
+.panel.defp .def-card { background: #1B1338; border: 2px solid #FFD23F; color: var(--txt); }
+.panel.defp .def-card.none { border-color: rgba(255,246,226,.2); opacity: .5; }
+.panel.defp .def-card b { color: var(--gold); }
+.panel.defp details summary { color: var(--gold); }
+.panel.defp .def-num { background: #0F0A22; color: #fff; border-color: rgba(255,246,226,.35); }
+.panel.defp .def-offers, .panel.defp .def-co { border: 2px solid var(--gold); background: rgba(255,210,63,.08); }
+.panel.defp .def-offers { animation: defPulse 1.8s ease-in-out infinite; }
+@keyframes defPulse { 50% { box-shadow: 0 0 18px rgba(255,210,63,.45); } }
+.panel.defp .texts li { background: rgba(255,255,255,.07); color: var(--txt); }
+.panel.defp .texts li small { color: var(--sub); }
+.panel.defp .def-rules ul { color: var(--txt); }
+.panel.defp .def-legend { color: var(--txt); }
+.panel.defp .def-join { padding: 18px; border: 3px dashed var(--gold); border-radius: 18px; background: rgba(255,210,63,.07); }
+.panel.defp .def-join p { font-weight: 900; font-size: 16px; }
+.panel.defp .notice.bad { background: #5A1220; color: #FFD0D5; }
+/* 攻めるときのカード */
+.evcard.def-modal { background: radial-gradient(ellipse at 50% 0%, #3A2A6E, #1B1236 70%); color: #FFF6E2; border: 3px solid #FFD23F; }
+.evcard.def-modal h2 { font: 400 26px/1.2 "Dela Gothic One", var(--font-display); color: #FFD23F; -webkit-text-stroke: 5px #0B0718; paint-order: stroke fill; }
+.evcard.def-modal .small, .evcard.def-modal .muted { color: #D9CCF2; }
+.evcard.def-modal .notice.warn { background: #4A3A10; color: #FFE7A0; }
+.evcard.def-modal .notice.ok { background: #123F2C; color: #B9F3D6; }
+.evcard.def-modal .notice.bad { background: #5A1220; color: #FFD0D5; }
+.evcard.def-modal .btn.go { background: linear-gradient(180deg, #FF6A3D, #E2424E); color: #fff; border: 3px solid #0B0718; box-shadow: 0 5px 0 #0B0718; font-size: 18px; }
+.evcard.def-modal .btn:not(.go):not(.ghost) { background: #FFD23F; color: #2B1340; border: 2px solid #0B0718; }
+.evcard.def-modal .btn.ghost { background: transparent; color: #FFF6E2; border-color: rgba(255,246,226,.4); }
+.evcard.def-modal .def-num, .evcard.def-modal input[type="text"] { background: #0F0A22; color: #fff; border-color: rgba(255,246,226,.35); }
+.evcard.def-modal .def-sub { border-top-color: rgba(255,246,226,.25); }
+.evcard.def-modal .def-sub h3 { color: #FFD23F; }
+.evcard.def-modal .f { color: #FFF6E2; font-weight: 800; }
+.evcard.def-modal .def-pt { display: grid; grid-template-columns: 1fr 96px; align-items: center; gap: 10px; }
+.evcard.def-modal .def-pt span { text-align: left; }
+.evcard.def-modal .def-pt b { font-size: 16px; }
+.evcard.def-modal .def-pt small { color: #D9CCF2; opacity: 1; }
+.evcard.def-modal .notice.warn { text-align: left; }
+.evcard.def-modal p[style*="--bad"] { color: #FF9AA2 !important; }
+.def-vs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; }
+.def-vs .side { display: grid; justify-items: center; gap: 2px; padding: 10px 6px; border-radius: 14px; border: 3px solid #0B0718; min-width: 0; }
+.def-vs .side.me { background: linear-gradient(180deg, #3D7BFF, #1D3FB0); }
+.def-vs .side.foe { background: linear-gradient(180deg, #E2424E, #9E1F2D); }
+.def-vs small { font-size: 11px; font-weight: 800; opacity: .9; }
+.def-vs .nm { max-width: 100%; font-weight: 900; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.def-vs .st { font-size: 13px; font-weight: 800; }
+.def-vs .st b { font: 400 22px "Dela Gothic One", var(--font-display); }
+.def-vs .vs { font: 400 28px "Dela Gothic One", var(--font-display); color: #FFD23F; -webkit-text-stroke: 5px #0B0718; paint-order: stroke fill; transform: rotate(-8deg); }
+.def-boom { font-size: 64px; line-height: 1; animation: defBoom .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes defBoom { from { transform: scale(.2) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.evcard.def-modal.win { border-color: #FFD23F; box-shadow: 0 0 40px rgba(255,210,63,.55); }
+.evcard.def-modal.win .def-big b { color: #FFD23F; font-family: "Dela Gothic One", var(--font-display); }
+.evcard.def-modal.lose { border-color: #8FB4FF; animation: defShake .4s; }
+@keyframes defShake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+@media (prefers-reduced-motion: reduce) { .def-boom, .evcard.def-modal.lose, .panel.defp .def-offers { animation: none; } }
 .evtabs .badge { position: absolute; top: -9px; right: -6px; border: 2px solid var(--edge); }
 .pnav .p-gacha[aria-current="page"] { background: linear-gradient(120deg, #FF8A00, #FFD23F); color: #2B1340; }
 .pnav .p-event[aria-current="page"] { background: var(--pop-purple); }
@@ -1795,10 +1876,10 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     finally { S.defBusy = false; renderDef(); renderEvTabs(); renderNav(); }
   }
   const defNum = (v, attrs) => h("input", { type: "number", inputmode: "numeric", min: "0", step: "1", value: String(v), class: "def-num", ...(attrs || {}) });
-  function defModal(title, build) {
+  function defModal(title, build, extra) {
     const m = h("div", { class: "evmodal", role: "dialog", "aria-modal": "true" });
     const close = () => m.remove();
-    m.append(h("div", { class: "evcard" }, h("h2", { text: title }), ...build(close)));
+    m.append(h("div", { class: "evcard def-modal" + (extra ? " " + extra : "") }, h("h2", { text: title }), ...build(close)));
     m.addEventListener("click", (e) => { if (e.target === m) close(); });
     document.body.append(m);
     return close;
@@ -1859,7 +1940,10 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       else if (hit && !me.cards.same) attack = h("div", { class: "notice warn", text: "この人はもう攻めました。同一カードがあれば、もう一度攻められます。" });
       else attack = h("button", { type: "button", class: "btn go", onclick: act(() => defDoAttack(p, hit)) }, hit ? "同一カードを使って攻める" : "⚔️ 攻める");
       return [
-        h("p", { class: "def-big" }, `${p.rank}位　`, h("b", { text: String(p.score) }), " 点"),
+        h("div", { class: "def-vs" },
+          h("div", { class: "side me" }, h("small", { text: "あなた" }), h("span", { class: "nm", text: me.nick }), h("span", { class: "st" }, "⚔️ 攻め ", h("b", { text: String(me.atk) }))),
+          h("div", { class: "vs", text: "VS" }),
+          h("div", { class: "side foe" }, h("small", { text: `${p.rank}位・${p.score}点` }), h("span", { class: "nm", text: p.nick }), h("span", { class: "st" }, "🛡️ 守り ", h("b", { text: "？" })))),
         h("p", { class: "small muted", text: `あなたの攻め ${me.atk}。相手の守りは見えません。攻めが守りより大きければ、差の分の得点をうばえます。` }),
         attack,
         !tr && !mate ? h("div", { class: "def-sub" },
@@ -1881,8 +1965,8 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     const r = await defCall({ action: "defAttack", target: p.pid, same: !!same });
     if (r && r.ok && r.result) {
       const x = r.result;
-      if (x.kind === "win") { SND.fanfare(x.take >= 5 ? "SR" : "R"); defModal("攻撃成功！", (c) => [h("p", { class: "def-big" }, h("b", { text: `＋${x.take}` }), " 点"), h("p", { text: `${x.targetNick} さんから ${x.take} 点うばった！` }), h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: c }, "OK"))]); }
-      else defModal(x.kind === "barrier" ? "バリアにはじかれた！" : "防がれた…", (c) => [h("p", { text: `${x.targetNick} さんが守り切りました（相手に＋${S.def.rules.win}点）。` }), h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: c }, "OK"))]);
+      if (x.kind === "win") { SND.fanfare(x.take >= 5 ? "SR" : "R"); defModal("攻撃成功！", (c) => [h("div", { class: "def-boom", text: "💥" }), h("p", { class: "def-big" }, h("b", { text: `＋${x.take}` }), " 点"), h("p", { text: `${x.targetNick} さんから ${x.take} 点うばった！` }), h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: c }, "OK"))], "win"); }
+      else defModal(x.kind === "barrier" ? "バリアにはじかれた！" : "防がれた…", (c) => [h("div", { class: "def-boom", text: "🛡️" }), h("p", { text: `${x.targetNick} さんが守り切りました（相手に＋${S.def.rules.win}点）。` }), h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: c }, "OK"))], "lose");
     }
     return r;
   }
@@ -1980,7 +2064,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
       const conv = { atk: 0, def: 0, luck: 0 };
       parts.push(h("div", { class: "def-me" },
         h("div", { class: "def-score" }, h("small", { text: `${me.nick}　${me.rank}位` }), h("b", { text: String(me.score) }), h("span", { text: "点" })),
-        h("div", { class: "def-stats" }, [["⚔️ 攻め", me.atk], ["🛡️ 守り", me.def], ["🍀 運", me.luck]].map(([k, v]) => h("div", {}, h("small", { text: k }), h("b", { text: String(v) })))),
+        h("div", { class: "def-stats" }, [["atk", "⚔️ 攻め", me.atk], ["def", "🛡️ 守り", me.def], ["luck", "🍀 運", me.luck]].map(([c, k, v]) => h("div", { class: c }, h("small", { text: k }), h("b", { text: String(v) })))),
         h("div", { class: "def-left" },
           h("span", { text: `攻める あと ${me.attacksLeft}/${me.attacksMax}回` }), h("span", { text: `ガチャ あと ${me.gachaLeft}回` + (me.gachaBonus ? `（グミ購入ぶん ${me.gachaBonus}回）` : "") }),
           me.barrierLeft ? h("span", { class: "on", text: `バリア中（あと${me.barrierLeft}回）` }) : null),
