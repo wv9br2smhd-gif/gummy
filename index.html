@@ -777,6 +777,27 @@ header.top .gummy.big { width: 70px; height: 64px; }
 .def-members div { display: grid; grid-template-columns: 1fr auto 80px; align-items: center; gap: 8px; }
 .def-members div:not(:has(input)) { grid-template-columns: 1fr auto; }
 .def-fwrap { display: grid; gap: 8px; }
+.def-podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 6px; padding: 12px 10px 0; border: 3px solid var(--edge); border-radius: 18px;
+  background: radial-gradient(circle at 50% 0%, #FFF6D0, #FFE08A 45%, #F5B93A); overflow: hidden; }
+.def-podium .pd { display: grid; justify-items: center; gap: 2px; min-width: 0; color: #2B1340; }
+.def-podium .md { font-size: 26px; line-height: 1; filter: drop-shadow(0 2px 0 rgba(0,0,0,.2)); }
+.def-podium .r1 .md { font-size: 36px; animation: defCrown 2.4s ease-in-out infinite; }
+@keyframes defCrown { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-3px) rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .def-podium .r1 .md { animation: none; } }
+.def-podium .nk { max-width: 100%; font-weight: 900; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.def-podium .r1 .nk { font-size: 16px; }
+.def-podium .sc b { font-size: 22px; font-weight: 900; }
+.def-podium .r1 .sc b { font-size: 28px; }
+.def-podium .sc small { font-weight: 800; font-size: 11px; }
+.def-podium .base { width: 100%; display: grid; place-items: center; margin-top: 2px; border: 3px solid var(--edge); border-bottom: 0; border-radius: 10px 10px 0 0;
+  font-weight: 900; color: #fff; font-size: 16px; text-shadow: 0 1px 0 rgba(0,0,0,.35); }
+.def-podium .r1 .base { height: 70px; background: linear-gradient(180deg, #FFCF33, #E0A100); font-size: 20px; }
+.def-podium .r2 .base { height: 50px; background: linear-gradient(180deg, #D5DCE6, #9AA6B5); }
+.def-podium .r3 .base { height: 36px; background: linear-gradient(180deg, #E5A26B, #B36A2E); }
+.def-podium .you { font-size: 10px; font-weight: 900; color: #fff; background: #3D7BFF; border-radius: 999px; padding: 0 8px; }
+.def-podium .pd.vacant .nk { font-size: 11px; opacity: .6; }
+.def-podium .pd.vacant .base { opacity: .45; }
+.def-podium::before { content: "🏆 トップ3"; grid-column: 1 / -1; justify-self: center; font-weight: 900; font-size: 13px; color: #7A4A00; letter-spacing: .1em; }
 .def-fhead { display: flex; align-items: baseline; justify-content: space-between; padding: 8px 14px; border-radius: 14px 14px 4px 4px;
   background: linear-gradient(180deg, #4A3B2C, #2E241B); color: #FFE7A8; font-weight: 900; letter-spacing: .08em; border: 3px solid var(--edge); }
 .def-fhead span { font-family: var(--font-display, inherit); font-size: 18px; }
@@ -1911,7 +1932,19 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         ? h("button", { type: "button", class: cls, "aria-label": label + "（タップで攻める・条約・会社）", onclick: () => openDefTarget(p) }, ...inner)
         : h("div", { class: cls, "aria-label": label }, ...inner));
     }));
-    return h("div", { class: "def-fwrap" }, head, grid,
+    // トップ3（表彰台）：2位・1位・3位の順にならべる
+    const top = list.slice(0, 3);
+    const podium = h("div", { class: "def-podium", "aria-label": "トップ3" }, [1, 0, 2].map((i) => {
+      const p = top[i];
+      if (!p) return h("div", { class: `pd r${i + 1} vacant` }, h("span", { class: "nk", text: "まだいない" }), h("span", { class: "base", text: `${i + 1}位` }));
+      return h("div", { class: `pd r${i + 1}` + (p.pid === meId ? " me" : "") },
+        h("span", { class: "md", text: ["👑", "🥈", "🥉"][i] }),
+        h("span", { class: "nk", text: p.nick, title: p.nick }),
+        p.pid === meId ? h("span", { class: "you", text: "あなた" }) : null,
+        h("span", { class: "sc" }, h("b", { text: String(p.score) }), h("small", { text: "点" })),
+        h("span", { class: "base", text: `${i + 1}位` }));
+    }));
+    return h("div", { class: "def-fwrap" }, podium, head, grid,
       h("div", { class: "def-legend" },
         h("span", {}, h("i", { class: "lg me" }), "あなた"), h("span", {}, h("i", { class: "lg" }), "相手"),
         h("span", {}, h("i", { class: "lg ally" }), "条約"), h("span", {}, h("i", { class: "lg mate" }), "同じ会社"), h("span", { text: "✔︎ 攻めた" })),
