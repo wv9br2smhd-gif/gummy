@@ -937,6 +937,55 @@ button.def-shield:focus-visible { outline: 3px solid #FFD23F; outline-offset: 1p
 .evcard.def-modal.lose { border-color: #8FB4FF; animation: defShake .4s; }
 @keyframes defShake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
 @media (prefers-reduced-motion: reduce) { .def-boom, .evcard.def-modal.lose, .panel.defp .def-offers { animation: none; } }
+.evtabs .et-jk[aria-selected="true"] { background: linear-gradient(120deg, #FF8A00, #E2424E); }
+.panel.defp.jkp { box-shadow: 5px 5px 0 #FF8A00; }
+.jk-card { display: inline-grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 14px; border: 3px solid #0B0718;
+  color: #fff; font-weight: 900; box-shadow: 0 4px 0 #0B0718; min-width: 0; }
+.jk-card.g { background: linear-gradient(180deg, #FF6A6A, #C8283A); }
+.jk-card.c { background: linear-gradient(180deg, #4D8BFF, #1D3FB0); }
+.jk-card.p { background: linear-gradient(180deg, #3DD68C, #138A55); }
+.jk-card .em { font-size: 24px; line-height: 1; }
+.jk-card .nm { font-size: 14px; }
+.jk-card b { font: 400 20px "Dela Gothic One", var(--font-display); color: #FFD23F; -webkit-text-stroke: 4px #0B0718; paint-order: stroke fill; }
+.jk-card.none { filter: grayscale(1) brightness(.6); opacity: .6; }
+.jk-card.big { grid-template-columns: 1fr; justify-items: center; width: 104px; height: 138px; align-content: center; border-radius: 16px; gap: 4px; }
+.jk-card.big .em { font-size: 56px; }
+.jk-card.big .nm { font-size: 18px; }
+.jk-card.won { box-shadow: 0 0 0 4px #FFD23F, 0 0 26px rgba(255,210,63,.75); animation: defBoom .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+.jk-card.lost { filter: grayscale(.7) brightness(.7); transform: rotate(-6deg) scale(.92); }
+.jk-hand { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.jk-hand .jk-card { grid-template-columns: 1fr; justify-items: center; padding: 8px 4px; gap: 2px; }
+.jk-hand .jk-card .em { font-size: 32px; }
+.jk-guard { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.jk-gbtn { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; border: 2px solid rgba(255,246,226,.3); background: #1B1338; color: #FFF6E2; font: 900 22px var(--font-display); cursor: pointer; }
+.jk-gbtn small { font-size: 11px; }
+.jk-gbtn.on { border-color: #FFD23F; background: #3A2A10; box-shadow: 0 0 12px rgba(255,210,63,.5); }
+.jk-gbtn:disabled { opacity: .35; cursor: default; }
+.jk-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.jk-pickbtn { padding: 0; border: 0; background: none; cursor: pointer; display: grid; }
+.jk-pickbtn .jk-card { grid-template-columns: 1fr; justify-items: center; padding: 12px 4px; }
+.jk-pickbtn .jk-card .em { font-size: 40px; }
+.jk-pickbtn:not(:disabled):active .jk-card { transform: translateY(3px); box-shadow: 0 1px 0 #0B0718; }
+.jk-pickbtn:disabled .jk-card { filter: grayscale(1) brightness(.5); opacity: .5; }
+.jk-pickbtn:disabled { cursor: default; }
+.jk-show { display: flex; justify-content: center; align-items: center; gap: 10px; }
+.jk-show .who { display: grid; justify-items: center; gap: 4px; min-width: 0; }
+.jk-show .who small { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; color: #D9CCF2; }
+.jk-show .vs { font: 400 26px "Dela Gothic One", var(--font-display); color: #FFD23F; -webkit-text-stroke: 5px #0B0718; paint-order: stroke fill; }
+.jk-deal { display: flex; justify-content: center; }
+.def-field.jk-arena { background:
+    linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px) 0 0 / calc(100% / var(--side)) calc(100% / var(--side)),
+    linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px) 0 0 / calc(100% / var(--side)) calc(100% / var(--side)),
+    radial-gradient(circle at 50% 50%, #C98A4B, #9A6431 60%, #6E4420);
+  box-shadow: inset 0 0 0 6px #5A3A20, inset 0 0 0 9px #2E1D10, inset 0 0 30px rgba(0,0,0,.45), 5px 5px 0 #2B1340; }
+.jk-arena .def-cell .deco { opacity: .25; filter: grayscale(1); }
+.def-shield.jk-tile .sh { --c1: #FF8A3D; --c2: #B8421A; clip-path: none; border-radius: 10px; box-shadow: inset 0 0 0 3px rgba(255,255,255,.35); padding-top: 6%; }
+.def-shield.jk-tile.me .sh { --c1: #3D7BFF; --c2: #1D3FB0; }
+.def-shield.jk-tile .cd { font-size: clamp(7px, 2.2vw, 11px); font-weight: 900; line-height: 1.1; }
+.def-field.xdense .jk-tile .cd { display: none; }
+.def-legend .lg.jk { background: #FF8A3D; clip-path: none; border-radius: 3px; }
+.evtabs { flex-wrap: wrap; row-gap: 12px; }
+.evtabs button { flex: 1 1 28%; min-width: 0; }
 .evtabs .badge { position: absolute; top: -9px; right: -6px; border: 2px solid var(--edge); }
 .pnav .p-gacha[aria-current="page"] { background: linear-gradient(120deg, #FF8A00, #FFD23F); color: #2B1340; }
 .pnav .p-event[aria-current="page"] { background: var(--pop-purple); }
@@ -1108,6 +1157,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     <section class="asec" id="ad-event" hidden></section>
     <section class="asec" id="ad-dig" hidden></section>
     <section class="asec" id="ad-def" hidden></section>
+    <section class="asec" id="ad-jk" hidden></section>
     <section class="asec" id="ad-gacha" hidden></section>
     <section class="asec" id="ad-settings" hidden></section>
   </div>
@@ -1154,6 +1204,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     <section class="panel event" id="event" hidden></section>
     <section class="panel dig" id="dig" hidden></section>
     <section class="panel defp" id="def" hidden></section>
+    <section class="panel defp jkp" id="jk" hidden></section>
     <section class="panel gacha" id="gacha" hidden></section>
   </div>
   <div class="page" data-page="review" hidden><section class="panel reviews" id="reviews"></section></div>
@@ -1549,6 +1600,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     S.gacha = d.gacha || null;
     S.dig = d.dig || null;
     S.def = d.def || null;
+    S.jk = d.jk || null;
     S.coupons = d.coupons || null;
     S.loaded = true;
     checkNewProducts();
@@ -1587,7 +1639,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     else if (S.error) b.append(h("div", { class: "notice bad" }, "予約の情報を読み込めませんでした。通信を確認してください。 ", h("button", { type: "button", class: "btn ghost sm", onclick: loadCatalog }, "もう一度読み込む")));
     else if (S.loaded && s.open === false) b.append(h("div", { class: "notice warn", text: "いまは予約を受け付けていません。" }));
 
-    renderGrid(); renderTotal(); renderTicket(); renderSurvey(); renderEvent(); renderChat(); renderReviews(); renderGacha(); renderDig(); renderDef(); renderEvTabs(); renderNav();
+    renderGrid(); renderTotal(); renderTicket(); renderSurvey(); renderEvent(); renderChat(); renderReviews(); renderGacha(); renderDig(); renderDef(); renderJk(); renderEvTabs(); renderNav();
     const lim = Number(s.limit) || 0;
     $("limitnote").textContent = (lim ? `1回の予約で ${lim} 個まで選べます。` : "") + "受け取りのときは、予約した名前を伝えてください。";
   }
@@ -1728,7 +1780,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   function pagesAvailable() {
     return [
       ["shop", "グミ", true],
-      ["event", "イベント", !!S.event || !!S.dig || !!S.gacha || !!S.def],
+      ["event", "イベント", !!S.event || !!S.dig || !!S.gacha || !!S.def || !!S.jk],
       ["review", "レビュー", !!S.reviews && S.products.length > 0],
       ["survey", "アンケート", !!(S.survey && S.survey.questions && S.survey.questions.length)],
       ["chat", "メッセージ", !!S.chat],
@@ -1738,12 +1790,13 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   S.evTab = "";
   function renderEvTabs() {
     const box = $("evtabs"); if (!box) return;
-    const tabs = [["roulette", "ルーレット", !!S.event, evCanSpin()], ["dig", "穴掘り", !!S.dig, digCan() || digSpins() > 0], ["gacha", "ガチャ", !!S.gacha, false], ["def", "防衛戦", !!S.def, defCan()]].filter((t) => t[2]);
+    const tabs = [["roulette", "ルーレット", !!S.event, evCanSpin()], ["dig", "穴掘り", !!S.dig, digCan() || digSpins() > 0], ["gacha", "ガチャ", !!S.gacha, false], ["def", "防衛戦", !!S.def, defCan()], ["jk", "じゃんけん", !!S.jk, jkCan()]].filter((t) => t[2]);
     if (!tabs.some((t) => t[0] === S.evTab)) S.evTab = tabs.length ? (tabs.find((t) => t[3]) || tabs[0])[0] : "";
     $("event").hidden = !S.event || S.evTab !== "roulette";
     $("dig").hidden = !S.dig || S.evTab !== "dig";
     $("gacha").hidden = !S.gacha || S.evTab !== "gacha";
     $("def").hidden = !S.def || S.evTab !== "def";
+    $("jk").hidden = !S.jk || S.evTab !== "jk";
     put(box, tabs.length > 1 ? tabs.map(([id, label, , todo]) => h("button", { type: "button", role: "tab", class: "et-" + id, "aria-selected": String(S.evTab === id),
       onclick: () => { S.evTab = id; S.digSel = -1; renderEvTabs(); } }, label, todo ? h("span", { class: "badge", text: "!" }) : null)) : []);
     box.hidden = tabs.length < 2;
@@ -1754,7 +1807,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     if (!pages.some((x) => x[0] === S.page)) goPage("shop", true);
     const rv = S.reviews;
     const rvTodo = rv ? rv.canReview.filter((id) => !rv.mine[id] && S.products.some((p) => p.id === id)).length : 0;
-    const badge = { chat: S.chat && S.chat.unread, review: rvTodo, survey: surveyOpen() ? "!" : 0, event: (evCanSpin() || digCan() || digSpins() || defCan()) ? "!" : 0 };
+    const badge = { chat: S.chat && S.chat.unread, review: rvTodo, survey: surveyOpen() ? "!" : 0, event: (evCanSpin() || digCan() || digSpins() || defCan() || jkCan()) ? "!" : 0 };
     put(nav, pages.map(([id, label]) => h("button", { type: "button", class: "p-" + id, "aria-current": S.page === id ? "page" : null, onclick: () => goPage(id) },
       label, badge[id] ? h("span", { class: "badge", text: String(badge[id]) }) : null)));
     nav.hidden = pages.length < 2;
@@ -1982,6 +2035,20 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
   }
   // 戦場のマス目に置く場所。pid から決めるので、得点が変わっても場所は動かない
   function defHash(str) { let x = 2166136261; for (const c of String(str)) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619); } return x >>> 0; }
+  function defPodium(list, meId) {
+    // トップ3（表彰台）：2位・1位・3位の順にならべる
+    const top = list.slice(0, 3);
+    return h("div", { class: "def-podium", "aria-label": "トップ3" }, [1, 0, 2].map((i) => {
+      const p = top[i];
+      if (!p) return h("div", { class: `pd r${i + 1} vacant` }, h("span", { class: "nk", text: "まだいない" }), h("span", { class: "base", text: `${i + 1}位` }));
+      return h("div", { class: `pd r${i + 1}` + (p.pid === meId ? " me" : "") },
+        h("span", { class: "md", text: ["👑", "🥈", "🥉"][i] }),
+        h("span", { class: "nk", text: p.nick, title: p.nick }),
+        p.pid === meId ? h("span", { class: "you", text: "あなた" }) : null,
+        h("span", { class: "sc" }, h("b", { text: String(p.score) }), h("small", { text: "点" })),
+        h("span", { class: "base", text: `${i + 1}位` }));
+    }));
+  }
   function defFieldView(d, me) {
     const list = d.field, n = list.length;
     const meId = me && me.pid;
@@ -2016,19 +2083,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
         ? h("button", { type: "button", class: cls, "aria-label": label + "（タップで攻める・条約・会社）", onclick: () => openDefTarget(p) }, ...inner)
         : h("div", { class: cls, "aria-label": label }, ...inner));
     }));
-    // トップ3（表彰台）：2位・1位・3位の順にならべる
-    const top = list.slice(0, 3);
-    const podium = h("div", { class: "def-podium", "aria-label": "トップ3" }, [1, 0, 2].map((i) => {
-      const p = top[i];
-      if (!p) return h("div", { class: `pd r${i + 1} vacant` }, h("span", { class: "nk", text: "まだいない" }), h("span", { class: "base", text: `${i + 1}位` }));
-      return h("div", { class: `pd r${i + 1}` + (p.pid === meId ? " me" : "") },
-        h("span", { class: "md", text: ["👑", "🥈", "🥉"][i] }),
-        h("span", { class: "nk", text: p.nick, title: p.nick }),
-        p.pid === meId ? h("span", { class: "you", text: "あなた" }) : null,
-        h("span", { class: "sc" }, h("b", { text: String(p.score) }), h("small", { text: "点" })),
-        h("span", { class: "base", text: `${i + 1}位` }));
-    }));
-    return h("div", { class: "def-fwrap" }, podium, head, grid,
+    return h("div", { class: "def-fwrap" }, defPodium(list, meId), head, grid,
       h("div", { class: "def-legend" },
         h("span", {}, h("i", { class: "lg me" }), "あなた"), h("span", {}, h("i", { class: "lg" }), "相手"),
         h("span", {}, h("i", { class: "lg ally" }), "条約"), h("span", {}, h("i", { class: "lg mate" }), "同じ会社"), h("span", { text: "✔︎ 攻めた" })),
@@ -2100,6 +2155,175 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     parts.push(defFieldView(d, me));
     if (me && me.log && me.log.length) parts.push(h("details", { class: "def-log" }, h("summary", { text: "自分の記録" }), h("ul", { class: "texts" }, me.log.map((x) => h("li", {}, h("small", { text: fmtTime(x.at) }), x.text)))));
     parts.push(rules);
+    put(box, parts);
+  }
+
+  /* ---- じゃんけん大会 ---- */
+  const JK_EMO = { g: "✊", c: "✌️", p: "✋" }, JK_NM = { g: "グー", c: "チョキ", p: "パー" };
+  const JK_ERR = {
+    closed: "いまはじゃんけん大会をしていません。", not_yet: "まだ始まっていません。", over: "じゃんけん大会は終わりました。", banned: "このスマホの参加は、運営が無効にしました。",
+    already: "もう参加しています。", no_nick: "ニックネームを入れてね。", no_name: "本名を入れてね。", dup_nick: "そのニックネームはもう使われています。",
+    not_joined: "先に参加してね。", no_target: "その人は見つかりません。", self: "自分には挑戦できません。", no_battles: "今日の挑戦はもう終わりです。また明日！",
+    already_today: "この人には今日もう挑戦しました。", no_card: "そのカードを持っていません。", no_spin: "回せるルーレットがありません。", busy: "混み合っています。もう一度押してね。",
+  };
+  function jkCan() { const d = S.jk, m = d && d.me; return !!(d && d.phase === "open" && m && m.joined && (m.left > 0 || m.spins > 0)); }
+  async function jkCall(payload, okText) {
+    if (S.jkBusy) return null;
+    S.jkBusy = true; renderJk();
+    try {
+      const r = await api("POST", payload);
+      if (r && r.jk) S.jk = r.jk;
+      if (!r || !r.ok) { toast(JK_ERR[r && r.error] || "できませんでした。もう一度ためしてね。", true); return r; }
+      if (okText) toast(okText);
+      return r;
+    } catch (_) { toast("通信を確認して、もう一度ためしてね。", true); return null; }
+    finally { S.jkBusy = false; renderJk(); renderEvTabs(); renderNav(); }
+  }
+  const jkCard = (k, n, extra) => h("span", { class: "jk-card " + k + (extra ? " " + extra : "") }, h("span", { class: "em", text: JK_EMO[k] }), h("span", { class: "nm", text: JK_NM[k] }), n != null ? h("b", { text: `×${n}` }) : null);
+  function openJkJoin() {
+    const d = S.jk, last = S.last || {};
+    const nick = h("input", { type: "text", maxlength: "12", placeholder: "例：グー使い" });
+    const name = h("input", { type: "text", maxlength: "40", autocomplete: "name", placeholder: "例：山田 花子", value: $("f-name").value || last.name || "" });
+    const msgBox = h("div", { "aria-live": "polite" });
+    const go = h("button", { type: "submit", class: "btn go" }, "参加してカードを引く");
+    defModal(`${d.name}に参加`, (close) => [
+      h("p", { text: `持ち点 ${d.rules.start} 点と、グー・チョキ・パーのどれかのカードが1枚配られます。` }),
+      h("div", { class: "notice warn", text: NAME_RULE }),
+      h("form", { class: "asec", style: "gap:10px", novalidate: true, onsubmit: async (e) => {
+        e.preventDefault();
+        if (!nick.value.trim() || !name.value.trim()) { msgBox.replaceChildren(h("div", { class: "notice bad", text: "ニックネームと本名を入れてください。" })); return; }
+        go.disabled = true;
+        const r = await jkCall({ action: "jkJoin", nick: nick.value.trim(), name: name.value.trim() });
+        go.disabled = false;
+        if (r && r.ok) { close(); SND.fanfare("R"); defModal("カードが配られた！", (c) => [h("div", { class: "jk-deal" }, jkCard(r.card, null, "big")), h("p", { text: `はじめのカードは「${JK_NM[r.card]}」！ほかの人に挑戦してカードを増やそう。` }), h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: c }, "OK"))], "win"); }
+        else msgBox.replaceChildren(h("div", { class: "notice bad", text: JK_ERR[r && r.error] || "参加できませんでした。" }));
+      } },
+        h("label", { class: "f" }, "ニックネーム（フィールドに出ます）", nick),
+        h("label", { class: "f" }, "本名（運営にだけ表示されます。賞品を渡すために使います）", name),
+        h("p", { class: "small", style: "text-align:left;color:var(--bad)", text: DIG_RULE.replace("掘れなくなります", "参加できなくなります") }),
+        msgBox,
+        h("div", { class: "btns" }, go, h("button", { type: "button", class: "btn ghost", onclick: close }, "やめる"))),
+    ]);
+  }
+  function openJkTarget(p) {
+    const d = S.jk, me = d.me;
+    const done = me.hit.includes(p.pid);
+    defModal(p.nick, (close) => {
+      let body;
+      if (me.left <= 0) body = h("div", { class: "notice warn", text: "今日の挑戦はもう終わりです。また明日！" });
+      else if (done) body = h("div", { class: "notice warn", text: "この人には今日もう挑戦しました。" });
+      else body = [h("p", { class: "small muted", text: "出すカードを選んでね。相手は「守りのカード」で受けます（見えません）。" }),
+        h("div", { class: "jk-pick" }, ["g", "c", "p"].map((k) => h("button", { type: "button", class: "jk-pickbtn", disabled: !me.hand[k],
+          onclick: async () => { const r = await jkDoBattle(p, k); if (r && r.ok) close(); } }, jkCard(k, me.hand[k]))))];
+      return [
+        h("div", { class: "def-vs" },
+          h("div", { class: "side me" }, h("small", { text: "あなた" }), h("span", { class: "nm", text: me.nick }), h("span", { class: "st" }, "🃏 ", h("b", { text: String(me.hand.g + me.hand.c + me.hand.p) }), "枚")),
+          h("div", { class: "vs", text: "VS" }),
+          h("div", { class: "side foe" }, h("small", { text: `${p.rank}位・${p.score}点` }), h("span", { class: "nm", text: p.nick }), h("span", { class: "st" }, "🃏 ", h("b", { text: String(p.cards) }), "枚"))),
+        body,
+        h("div", { class: "btns" }, h("button", { type: "button", class: "btn ghost", onclick: close }, "とじる")),
+      ];
+    });
+  }
+  async function jkDoBattle(p, k) {
+    const r = await jkCall({ action: "jkBattle", target: p.pid, hand: k });
+    if (!(r && r.ok && r.result)) return r;
+    const x = r.result;
+    const title = { win: "勝ち！", lose: "負け…", draw: "あいこ！" }[x.kind];
+    const text = x.kind === "win" ? `${x.targetNick} さんの「${JK_NM[x.theirs]}」と ${x.take} 点を奪った！`
+      : x.kind === "lose" ? `「${JK_NM[x.mine]}」と ${x.take} 点を奪われた…代わりに「${JK_NM[x.drew]}」を引いた。`
+      : "引き分け。カードも点数もそのまま。";
+    if (x.kind === "win") SND.fanfare(x.take >= 3 ? "SR" : "R");
+    defModal(title, (c) => [
+      h("div", { class: "jk-show" }, h("div", { class: "who" }, h("small", { text: "あなた" }), jkCard(x.mine, null, "big" + (x.kind === "win" ? " won" : x.kind === "lose" ? " lost" : ""))),
+        h("span", { class: "vs", text: "VS" }),
+        h("div", { class: "who" }, h("small", { text: x.targetNick }), jkCard(x.theirs, null, "big" + (x.kind === "lose" ? " won" : x.kind === "win" ? " lost" : "")))),
+      x.kind !== "draw" ? h("p", { class: "def-big" }, h("b", { text: (x.kind === "win" ? "＋" : "−") + x.take }), " 点") : null,
+      h("p", { text }),
+      h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: c }, "OK")),
+    ], x.kind === "win" ? "win" : x.kind === "lose" ? "lose" : "");
+    return r;
+  }
+  async function jkDoSpin() {
+    const r = await jkCall({ action: "jkSpin" });
+    if (r && r.ok) { SND.fanfare(r.gain >= r.max ? "SR" : "R"); defModal("得点ルーレット", (c) => [h("div", { class: "def-boom", text: "🎯" }), h("p", { class: "def-big" }, h("b", { text: `＋${r.gain}` }), " 点"), h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: c }, "OK"))], "win"); }
+  }
+  function jkFieldView(d, me) {
+    const list = d.field, n = list.length, meId = me && me.pid;
+    const clickable = !!(me && me.joined && d.phase === "open");
+    const head = h("div", { class: "def-fhead" }, h("span", { text: "✊ 闘技場" }), h("small", { text: `${n}人が参戦中` }));
+    if (!n) return h("div", { class: "def-fwrap" }, head, h("div", { class: "def-field jk-arena empty-f", style: "--side:3" }, h("p", { text: "まだだれもいません。一番乗りで参戦しよう！" })));
+    let side = Math.max(3, Math.ceil(Math.sqrt(n * 1.2)));
+    if (side > 6) side = Math.max(6, Math.ceil(Math.sqrt(n)));
+    const cells = new Array(side * side).fill(null);
+    [...list].sort((a, b) => defHash(a.pid) - defHash(b.pid) || (a.pid < b.pid ? -1 : 1)).forEach((p) => {
+      let i = defHash(p.pid + "#") % cells.length;
+      while (cells[i]) i = (i + 1) % cells.length;
+      cells[i] = p;
+    });
+    const deco = ["✊", "", "✌️", "", "", "✋", "", "", ""];
+    const grid = h("div", { class: "def-field jk-arena" + (side >= 5 ? " dense" : "") + (side >= 6 ? " xdense" : ""), style: `--side:${side}`, role: "list", "aria-label": "闘技場" }, cells.map((p, i) => {
+      if (!p) return h("div", { class: "def-cell", "aria-hidden": "true" }, h("span", { class: "deco", text: deco[defHash("j" + i) % deco.length] }));
+      const hit = me && me.joined && me.hit.includes(p.pid);
+      const cls = "def-shield jk-tile" + (p.pid === meId ? " me" : "") + (hit ? " hit" : "") + (p.rank === 1 ? " top" : "");
+      const mark = p.pid === meId ? "あなた" : hit ? "✔︎" : "";
+      const inner = [
+        h("span", { class: "sh" },
+          h("span", { class: "rk" + (p.rank <= 3 ? " medal" : ""), text: p.rank <= 3 ? ["👑", "🥈", "🥉"][p.rank - 1] : p.rank + "位" }),
+          h("span", { class: "nk", text: p.nick, title: p.nick }),
+          h("span", { class: "sc" }, h("b", { text: String(p.score) }), h("small", { text: "点" })),
+          h("span", { class: "cd", text: `🃏${p.cards}` })),
+        mark ? h("span", { class: "mk", text: mark }) : null,
+      ];
+      const label = `${p.rank}位 ${p.nick} ${p.score}点 カード${p.cards}枚`;
+      return h("div", { class: "def-cell", role: "listitem" }, clickable && p.pid !== meId
+        ? h("button", { type: "button", class: cls, "aria-label": label + "（タップで挑戦）", onclick: () => openJkTarget(p) }, ...inner)
+        : h("div", { class: cls, "aria-label": label }, ...inner));
+    }));
+    return h("div", { class: "def-fwrap" }, defPodium(list, meId), head, grid,
+      h("div", { class: "def-legend" }, h("span", {}, h("i", { class: "lg me" }), "あなた"), h("span", {}, h("i", { class: "lg jk" }), "相手"), h("span", { text: "🃏 カードの枚数" }), h("span", { text: "✔︎ 今日挑戦した" })),
+      clickable ? h("p", { class: "small muted", text: "相手のカードをタップすると挑戦できます。" }) : null);
+  }
+  function renderJk() {
+    const box = $("jk"); if (!box) return;
+    const d = S.jk;
+    if (!d) { box.replaceChildren(); return; }
+    const me = d.me, R = d.rules, busy = !!S.jkBusy;
+    const period = d.start || d.end ? `${defMD(d.start) || "?"} 〜 ${defMD(d.end) || "?"}` : "";
+    const parts = [h("div", { class: "def-head" },
+      h("div", {}, h("h2", { text: `✊ ${d.name}` }), h("div", { class: "small" }, h("span", { class: "pill " + (d.phase === "open" ? "ok" : "warn"), text: DEF_PHASE[d.phase] }), period ? `　${period}` : "")),
+      d.prize ? h("div", { class: "def-prizebox" }, h("small", { text: "優勝賞品" }), h("b", { text: d.prize })) : null)];
+    if (d.winner) parts.push(h("div", { class: "def-win" }, h("small", { text: "優勝" }), h("b", { text: d.winner.nick }), h("span", { text: `${d.winner.score} 点` })));
+    if (me && me.banned) parts.push(h("div", { class: "notice bad", text: "このスマホの参加は、運営が無効にしました。" }));
+    else if (!me || !me.joined) {
+      if (d.phase !== "over") parts.push(h("div", { class: "def-join" }, h("p", { text: d.phase === "before" ? "まだ始まっていませんが、先に参加しておけます。" : "カードを引いて参戦しよう！" }),
+        h("button", { type: "button", class: "btn go", onclick: openJkJoin }, "参加する")));
+    } else {
+      const can = d.phase === "open" && !busy;
+      const total = me.hand.g + me.hand.c + me.hand.p;
+      parts.push(h("div", { class: "def-me jk-me" },
+        h("div", { class: "def-score" }, h("small", { text: `${me.nick}　${me.rank}位` }), h("b", { text: String(me.score) }), h("span", { text: "点" })),
+        h("div", { class: "def-left" }, h("span", { text: `挑戦 あと ${me.left}/${R.perDay}回` }), h("span", { text: `カード ${total}枚` }), me.spins ? h("span", { class: "on", text: `ルーレット ${me.spins}回` }) : null),
+        h("h3", { text: "手持ちのカード" }),
+        h("div", { class: "jk-hand" }, ["g", "c", "p"].map((k) => jkCard(k, me.hand[k], me.hand[k] ? "" : "none"))),
+        h("h3", { text: "🛡️ 守りのカード（挑まれたときに出す）" }),
+        h("div", { class: "jk-guard" },
+          ["g", "c", "p"].map((k) => h("button", { type: "button", class: "jk-gbtn" + (me.guard === k ? " on" : ""), "aria-pressed": String(me.guard === k), disabled: busy || !me.hand[k],
+            onclick: () => jkCall({ action: "jkGuard", hand: k }, `守りのカードを「${JK_NM[k]}」にしました`) }, JK_EMO[k], h("small", { text: JK_NM[k] }))),
+          h("button", { type: "button", class: "jk-gbtn" + (!me.guard ? " on" : ""), "aria-pressed": String(!me.guard), disabled: busy,
+            onclick: () => jkCall({ action: "jkGuard", hand: "" }, "守りのカードをランダムにしました") }, "🎲", h("small", { text: "ランダム" }))),
+        me.spins ? h("button", { type: "button", class: "btn go", disabled: !can, onclick: jkDoSpin }, `🎯 得点ルーレットを回す（あと${me.spins}回）`) : null));
+    }
+    parts.push(jkFieldView(d, me));
+    if (me && me.log && me.log.length) parts.push(h("details", { class: "def-log" }, h("summary", { text: "自分の記録" }), h("ul", { class: "texts" }, me.log.map((x) => h("li", {}, h("small", { text: fmtTime(x.at) }), x.text)))));
+    parts.push(h("details", { class: "def-rules" }, h("summary", { text: "ルール" }), h("ul", {},
+      h("li", { text: `参加すると持ち点 ${R.start} 点と、グー・チョキ・パーのどれかのカードが1枚配られる。` }),
+      h("li", { text: `1日 ${R.perDay} 回、ほかの人に挑戦できる（同じ人には1日1回）。挑むときは手持ちから1枚選ぶ。` }),
+      h("li", { text: "挑まれたときは「守りのカード」で受ける。セットしていなければ手持ちからランダム。" }),
+      h("li", { text: `勝ったら、出したカードはそのままで、相手の出したカードと ${R.take} 点を奪える。負けた人はカードを1枚自動で引く。` }),
+      h("li", { text: "あいこは引き分け（カードも点数もそのまま）。" }),
+      h("li", { text: `グミを受け取ると、個数ぶん得点ルーレット（${R.rMin === R.rMax ? R.rMin : R.rMin + "〜" + R.rMax}点）が回せる。` }),
+      h("li", { text: "期間の最後に得点1位の人が優勝！同点なら先にその点数になった人。" }))));
     put(box, parts);
   }
 
@@ -2910,10 +3134,10 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     }
     if (!bring.childElementCount) bring.append(h("span", { text: "商品がありません" }));
     for (const b of document.querySelectorAll(".atabs button")) b.setAttribute("aria-selected", String(b.dataset.tab === A.tab));
-    $("ad-orders").hidden = A.tab !== "orders"; $("ad-products").hidden = A.tab !== "products"; $("ad-settings").hidden = A.tab !== "settings"; $("ad-survey").hidden = A.tab !== "survey"; const evOn = A.tab === "event"; $("ad-event").hidden = !evOn || A.evTab !== "roulette"; $("ad-chat").hidden = A.tab !== "chat"; $("ad-review").hidden = A.tab !== "review"; $("ad-gacha").hidden = !evOn || A.evTab !== "gacha"; $("ad-dig").hidden = !evOn || A.evTab !== "dig"; $("ad-def").hidden = !evOn || A.evTab !== "def";
+    $("ad-orders").hidden = A.tab !== "orders"; $("ad-products").hidden = A.tab !== "products"; $("ad-settings").hidden = A.tab !== "settings"; $("ad-survey").hidden = A.tab !== "survey"; const evOn = A.tab === "event"; $("ad-event").hidden = !evOn || A.evTab !== "roulette"; $("ad-chat").hidden = A.tab !== "chat"; $("ad-review").hidden = A.tab !== "review"; $("ad-gacha").hidden = !evOn || A.evTab !== "gacha"; $("ad-dig").hidden = !evOn || A.evTab !== "dig"; $("ad-def").hidden = !evOn || A.evTab !== "def"; $("ad-jk").hidden = !evOn || A.evTab !== "jk";
     const digPend = ((A.data.dig && A.data.dig.invites) || []).filter((x) => x.status === "pending" || x.status === "cap").length;
     const evBox = $("ad-evtabs"); evBox.hidden = !evOn;
-    put(evBox, [["roulette", "ルーレット", 0], ["dig", "穴掘り", digPend], ["gacha", "ガチャ", 0], ["def", "防衛戦", 0]].map(([id, label, n]) => h("button", { type: "button", role: "tab", class: "et-" + id, "aria-selected": String(A.evTab === id),
+    put(evBox, [["roulette", "ルーレット", 0], ["dig", "穴掘り", digPend], ["gacha", "ガチャ", 0], ["def", "防衛戦", 0], ["jk", "じゃんけん", 0]].map(([id, label, n]) => h("button", { type: "button", role: "tab", class: "et-" + id, "aria-selected": String(A.evTab === id),
       onclick: () => { A.evTab = id; renderAdmin(); } }, label, n ? h("span", { class: "badge", text: String(n) }) : null)));
     $("tab-event").textContent = digPend ? `イベント（${digPend}）` : "イベント";
     for (const b of document.querySelectorAll("#ad-filter button")) b.setAttribute("aria-pressed", String(b.dataset.f === A.filter));
@@ -2927,6 +3151,7 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
     if (evOn && A.evTab === "gacha") renderGachaAdmin();
     if (evOn && A.evTab === "dig") renderDigAdmin();
     if (evOn && A.evTab === "def") renderDefAdmin();
+    if (evOn && A.evTab === "jk") renderJkAdmin();
     const unread = ((A.data.chat || []).reduce((a, t) => a + (t.unread || 0), 0));
     $("tab-chat").textContent = unread ? `メッセージ（${unread}）` : "メッセージ";
     renderAdminBusy();
@@ -4291,6 +4516,65 @@ h2.sec span { background: linear-gradient(transparent 58%, var(--pop-yellow) 58%
           h("button", { type: "button", class: "btn danger", onclick: () => {
             if (resetInput.value.trim() !== "リセット") { toast("「リセット」と入力してから押してください。", true); return; }
             adminCall("adminDefReset", { confirm: "リセット" });
+          } }, "リセットする"))));
+    renderAdminBusy();
+  }
+
+  function renderJkAdmin() {
+    const box = $("ad-jk");
+    const g = A.data.jk;
+    if (!g) { put(box, h("div", { class: "empty", text: "Apps Script を新しいまとめ版に貼りかえると使えます。" })); return; }
+    const d = A.jkDraft || (A.jkDraft = { name: g.name, start: g.start, end: g.end, prize: g.prize, rMin: g.rMin, rMax: g.rMax });
+    const set = (k) => (e) => { d[k] = e.target.value; };
+    const inp = (attrs) => h("input", { ...attrs, style: "font:500 16px var(--font-body);padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%" });
+    const resetInput = inp({ type: "text", placeholder: "リセット", autocomplete: "off", "aria-label": "確認のための文字" });
+    const phase = { off: "止めています", before: "始まる前（参加だけできます）", open: "開催中", over: "終わりました（結果を出しています）" }[g.phase];
+    const top = g.players[0];
+    put(box,
+      h("div", { class: "panel openbox" },
+        h("div", {}, h("div", { class: "small muted", text: "いまの状態" }), h("div", { class: "state", text: g.on ? `じゃんけん大会：${phase}` : "じゃんけん大会は止めています" }),
+          h("div", { class: "small muted", text: `参加 ${g.players.length}人${top ? `・いまの1位 ${top.nick}（${top.name}）${top.score}点` : ""}` })),
+        h("button", { type: "button", class: g.on ? "btn danger" : "btn", onclick: () => adminCall("adminJkSave", { jk: { on: !g.on } }) }, g.on ? "じゃんけん大会を止める" : "じゃんけん大会を出す")),
+      h("form", { class: "panel", onsubmit: async (e) => { e.preventDefault(); const r = await adminCall("adminJkSave", { jk: { ...d } }); if (r && r.ok) { A.jkDraft = null; renderAdmin(); } } },
+        h("h3", { text: "期間と優勝賞品" }),
+        h("label", { class: "f" }, "大会の名前", inp({ type: "text", maxlength: "30", value: d.name, oninput: set("name") })),
+        h("div", { style: "display:grid;grid-template-columns:1fr 1fr;gap:8px" },
+          h("label", { class: "f" }, "始まる日", inp({ type: "date", value: d.start, oninput: set("start") })),
+          h("label", { class: "f" }, "終わる日（この日まで）", inp({ type: "date", value: d.end, oninput: set("end") }))),
+        h("label", { class: "f" }, "優勝賞品", inp({ type: "text", maxlength: "100", placeholder: "例：好きなグミ3個", value: d.prize, oninput: set("prize") })),
+        h("strong", { class: "small", text: "グミを受け取ったときの得点ルーレット（1個につき1回）で出る点数" }),
+        h("div", { style: "display:grid;grid-template-columns:1fr 1fr;gap:8px" },
+          h("label", { class: "f" }, "最小", inp({ type: "number", inputmode: "numeric", min: "1", max: "20", step: "1", value: String(d.rMin), oninput: set("rMin") })),
+          h("label", { class: "f" }, "最大", inp({ type: "number", inputmode: "numeric", min: "1", max: "20", step: "1", value: String(d.rMax), oninput: set("rMax") }))),
+        h("p", { class: "small muted", text: "終わる日の次の日になると、得点1位の人を優勝として表示します（同点なら先にその点数になった人）。始まる日の前は、参加だけできます。" }),
+        h("div", { class: "btns", style: "justify-content:flex-end" }, h("button", { type: "submit", class: "btn sm" }, "保存"))),
+      h("h3", { text: `ランキング（${g.players.length}人）` }),
+      h("p", { class: "small muted", text: "本名は管理画面にしか出ません。ニックネームが下ネタや禁止ワードの人、本名でない人は「無効にする」で消せます。" }),
+      g.players.length ? h("div", { class: "ev-wrap" }, h("table", { class: "ev-table" },
+        h("thead", {}, h("tr", {}, ["順位", "ニックネーム", "得点", "✊/✌️/✋", "本名", ""].map((t) => h("th", { text: t })))),
+        h("tbody", {}, g.players.map((p) => {
+          const k = "jkban:" + p.pid;
+          return h("tr", {}, h("td", { class: "n", text: String(p.rank) }), h("td", { text: p.nick }), h("td", { class: "n", text: String(p.score) }),
+            h("td", { class: "n", text: `${p.hand.g}/${p.hand.c}/${p.hand.p}` }), h("td", { text: p.name }),
+            h("td", {}, A.confirm === k
+              ? h("span", { class: "btns", style: "flex-wrap:nowrap" },
+                  h("button", { type: "button", class: "btn danger sm", onclick: () => { A.confirm = null; adminCall("adminJkBan", { pid: p.pid }); } }, "無効にする"),
+                  h("button", { type: "button", class: "btn ghost sm", onclick: () => { A.confirm = null; renderJkAdmin(); } }, "やめる"))
+              : h("button", { type: "button", class: "linkbtn", onclick: () => { A.confirm = k; renderJkAdmin(); } }, "無効にする")));
+        })))) : h("div", { class: "empty", text: "まだ参加した人はいません。" }),
+      g.banned.length ? h("div", { class: "panel" }, h("h3", { text: `無効にした人（${g.banned.length}人）` }),
+        h("ul", { class: "texts" }, g.banned.map((p) => h("li", {}, `${p.nick}（${p.name}）　`,
+          h("button", { type: "button", class: "linkbtn", onclick: () => adminCall("adminJkUnban", { pid: p.pid }) }, "もとにもどす"))))) : null,
+      h("h3", { text: "最近のできごと" }),
+      g.log.length ? h("ul", { class: "texts" }, g.log.map((x) => h("li", {}, h("small", { text: fmtTime(x.at) }), x.text))) : h("div", { class: "empty", text: "まだありません。" }),
+      h("div", { class: "panel danger" },
+        h("h3", { text: "最初からやり直す（リセット）" }),
+        h("p", { class: "small muted", text: "参加者・得点・カード・記録を全部消します。期間と賞品の設定は残ります。" }),
+        h("label", { class: "f" }, "リセットするときは「リセット」と入力", resetInput),
+        h("div", { class: "btns", style: "justify-content:flex-end" },
+          h("button", { type: "button", class: "btn danger", onclick: () => {
+            if (resetInput.value.trim() !== "リセット") { toast("「リセット」と入力してから押してください。", true); return; }
+            adminCall("adminJkReset", { confirm: "リセット" });
           } }, "リセットする"))));
     renderAdminBusy();
   }
